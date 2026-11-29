@@ -1,0 +1,55 @@
+-- Cipher: the encoding tools players use in the terminal (and the level data uses to hide messages).
+local C = {}
+local B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+
+function C.b64enc(s)
+	local out = {}
+	for i = 1, #s, 3 do
+		local a, b, c = s:byte(i, i + 2)
+		local n = a * 65536 + (b or 0) * 256 + (c or 0)
+		for k = 3, 0, -1 do
+			local idx = math.floor(n / 64 ^ k) % 64
+			table.insert(out, B64:sub(idx + 1, idx + 1))
+		end
+		if not c then out[#out] = "=" end
+		if not b then out[#out - 1] = "=" end
+	end
+	return table.concat(out)
+end
+
+function C.b64dec(s)
+	s = s:gsub("[^%w%+/]", "")
+	local out = {}
+	for i = 1, #s, 4 do
+		local n, count = 0, 0
+		for k = 0, 3 do
+			local ch = s:sub(i + k, i + k)
+			local idx = ch ~= "" and B64:find(ch, 1, true)
+			n = n * 64 + (idx and idx - 1 or 0)
+			if idx then count += 1 end
+		end
+		local bytes = { math.floor(n / 65536) % 256, math.floor(n / 256) % 256, n % 256 }
+		for k = 1, count - 1 do table.insert(out, string.char(bytes[k])) end
+	end
+	return table.concat(out)
+end
+
+function C.caesar(s, n)
+	return (s:gsub("%a", function(ch)
+		local base = ch:match("%l") and 97 or 65
+		return string.char((ch:byte() - base + n) % 26 + base)
+	end))
+end
+
+function C.rot13(s) return C.caesar(s, 13) end
+
+function C.hexenc(s)
+	return (s:gsub(".", function(c) return string.format("%02x", c:byte()) end))
+end
+
+function C.hexdec(s)
+	s = s:gsub("[^%x]", "")
+	return (s:gsub("%x%x", function(h) return string.char(tonumber(h, 16)) end))
+end
+
+return C
