@@ -4,7 +4,3 @@ sourcemap.json
 .DS_Store
 Thumbs.db
 
-# Cyber City answers: never commit the real level data or a place file that contains it
-cyber-city/src/server/Levels.luau
-cyber-city/*.rbxl
-cyber-city/*.rbxlx

@@ -36,7 +36,7 @@ XP and captured flags save in a DataStore. Ranks: Script Kiddie (0), Apprentice 
 
 The same rules as the smart house: the client only sends a line of text. Every file, password, code and flag lives in a server-only module, every command is rate limited, terminals only answer players standing next to them, and wrong guesses lock you out.
 
-**The answers are not in this repo.** `src/server/Levels.luau` holds every password and flag, so it is git-ignored and lives only in the place. `Levels.example.luau` shows its shape. If you sync with Rojo, keep your own `Levels.luau` in `src/server`, or Rojo will remove the module from the place.
+`src/server/Levels.luau` holds every mission, password, code and flag (all invented for the game). It sits in ServerScriptService, so players' clients can never read it in game, but **reading it here spoils the levels**: play first.
 
 ## Layout
 
