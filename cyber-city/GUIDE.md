@@ -57,7 +57,7 @@ All flags total 2600 XP, which is Cyber Legend. Getaways add up to 150 more. The
 - Router sticker, seen through the glass: the default router login.
 
 **Steps**
-1. Front door: `login kevin <DogYear>`, for example LUNA / adopted 2015 gives `Luna2015`.
+1. Front door: `login kevin <DogYear>`, for example a plaque reading "Luna / adopted 2015" gives `Luna2015` (the plaque spells the name exactly as the password does).
 2. Dodge the sweeping laser tripwires in the hallway.
 3. Laptop: `ls`, `cat notes.txt` (he never changed the router password).
 4. `scan`, then `connect router`.
@@ -131,7 +131,7 @@ The smart house (`../smart-house`). Get into the cave, beat the laser corridor, 
 **Steps**
 1. Collect the four digits.
 2. In the cave, scan your hand at the scanner by the rock wall: the rock door drops for 15 s.
-3. Run the laser corridor (the beams sweep up and down).
+3. Run the laser corridor: four beams sweep up and down, and there's a safe spot past the last one, by the keypad.
 4. At the round vault door, enter the four digits.
 5. Walk into the vault: the hologram shows the flag.
 6. Out again with the "Open vault door" button inside and the exit scanner.
