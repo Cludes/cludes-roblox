@@ -17,6 +17,8 @@ Cyber Court is a round garden town, laid out like Brondby Haveby in Denmark: a r
 | **West: FINAL BOSS, The Tower** | Five floors: a phishing inbox (poison gas), a hash-cracking hall (laser sweep), a lava run, a timed bomb, and a roof with a spinning blade. Each floor gives a piece of the master password. Needs Levels 1, 2, 4 and 5 |
 | **The other lots** | Modern houses with pools, terraces, flower beds, sheds and vegetable patches |
 
+Levels 4 and 5 are walk-in: the front door slides open as you approach (any part tagged `AutoDoor` does this, see `AutoDoors.server.luau`). The Web Lab is a server room with racks and a live dashboard screen; the Detective Den has a corkboard of red-string clues, filing cabinets and the hacked server.
+
 Trees and parked cars are Creator Store models with every script stripped out before use. The place owner spawns in a batsuit; anyone can suit up at the display in the mansion's cave.
 
 ## The terminal
@@ -49,7 +51,7 @@ The same rules as the smart house: the client only sends a line of text. Every f
 ## Layout
 
 ```
-src/server/   ServerScriptService.CyberCity (Cipher, Progress, World modules; Terminal and Boards scripts)
+src/server/   ServerScriptService.CyberCity (Cipher, Progress, World, Tower, Levels modules; Terminal, Boards, Batsuit, AutoDoors scripts)
 src/client/   StarterPlayerScripts.CyberCityClient (HUD, missions panel, terminal window, toasts)
 ```
 
