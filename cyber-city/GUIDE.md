@@ -221,6 +221,7 @@ Three wrong logins or codes on a host lock that host for 20 s and fire its `trap
 | Audi Hatchback-Cabriolet | hub bay 45 | 45 studs/s (speedo 90 km/h) |
 | Minicooper Paceman | hub bay 120 | 45 |
 | Supercar (Lamborghini Sian Roadster model) | pits podium | 70 (`TopSpeed` attribute; speedo 140) |
+| RocketCar (built from parts) | Track.RocketLot, x -134 z -27, east of the pits | 120 (`TopSpeed` 120, `Accel` 60; speedo 240); a flat-out lap is about 17 s |
 
 - **How it works:** any model tagged `DriveCar` drives. Its parts are an invisible `Chassis` (the PrimaryPart; it fills the body so you can stand on the car), four invisible `WheelBall`s, a `DriverSeat` (VehicleSeat, `CanTouch` off) and a "Drive" ProximityPrompt.
 - **Physics:** the server gives the driver network ownership. The client sets `AssemblyLinearVelocity` and `AssemblyAngularVelocity` from the seat's throttle and steer: arcade handling that always stays upright.
@@ -293,6 +294,10 @@ game:GetService("DataStoreService"):GetOrderedDataStore("CyberCity_laps_v1"):Rem
 **Remotes** (ReplicatedStorage.CyberCityRemotes, place only): `Terminal` (RemoteFunction), `OpenTerminal`, `Progress`, `Toast`, `Race` (RemoteEvents).
 
 **Tags:** `Terminal` (attributes `Host`, optional `PromptText`), `AutoDoor` (`SlideX`), `DriveCar` (`TopSpeed`, `Locked`, `KeyFlag`), `Taxi`, `GasVent`, `BlinkStone`.
+
+**Grouping:** every building and group in `workspace.CyberCity` and `workspace.SmartHouse` is a **Model** (no Folders), so each one can be selected, moved and pivoted as a unit. Names didn't change, so scripts find them the same way.
+
+**Exhaust flames:** any car can have them. Put ParticleEmitters with `DriveRate` and `IdleRate` attributes, plus Fire and PointLight, in parts named `Exhaust`; `Cars.server.luau` turns them up while someone drives.
 
 **Place-only content:** all the buildings, the Track model, cars, trees and the Imports in ServerStorage. Back them up by saving the place; they are not in this repo.
 
