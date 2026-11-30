@@ -127,7 +127,8 @@ local function setText(part, text)
 	local label = part and part:FindFirstChildWhichIsA("TextLabel", true)
 	if label then label.Text = text end
 end
-setText(city.PasswordHouse:FindFirstChild("KennelPlaque", true), S.dog:upper() .. "\nadopted " .. S.year)
+-- the name exactly as it appears in the password (passwords are case-sensitive)
+setText(city.PasswordHouse:FindFirstChild("KennelPlaque", true), S.dog .. "\nadopted " .. S.year)
 setText(city.PasswordHouse:FindFirstChild("RouterSticker", true), "NETGEAR-ish R7\nDefault login\nuser: admin\npass: " .. S.router)
 setText(city.CipherCottage:FindFirstChild("Chalkboard", true),
 	'Visitors, the door\ncode is:\n<font face="Code" size="25">' .. C.b64enc("code is " .. S.door) .. "</font>")
