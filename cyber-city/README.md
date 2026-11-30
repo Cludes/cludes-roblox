@@ -57,6 +57,8 @@ The same rules as the smart house: the client only sends a line of text. Every f
 
 `src/server/Levels.luau` holds every mission, password, code and flag (all invented for the game). It sits in ServerScriptService, so players' clients can never read it in game, but **reading it here spoils the levels**: play first.
 
+[GUIDE.md](GUIDE.md) is the owner's guide: every walkthrough, code and flag, where everything is, and how each system works (full spoilers).
+
 ## Layout
 
 ```
