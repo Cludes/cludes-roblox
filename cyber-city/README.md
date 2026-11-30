@@ -4,16 +4,16 @@ A small town built around the [smart house](../smart-house), turned into a hacki
 
 ## The town
 
-Cyber Court is a cul-de-sac: an entry road from the south (shops on one side, the park on the other, an arch at the entrance) ends in a turning circle with a landscaped island. Everything faces the circle:
+Cyber Court is a round garden town, laid out like Brondby Haveby in Denmark: a ring of hedged, wedge-shaped lots with long gardens running in to a hub roundabout with parking, and one road out to the mansion. Each house sits at the rim facing the hub. The shops sit just outside the ring to the east and the park to the west.
 
 | Lot | What it is |
 |---|---|
-| **East: Cyber HQ** | The spawn. Mission board, leaderboard, rank ladder, and the terminal where flags are submitted |
+| **South: Cyber HQ** | The spawn, on a triple lot facing up the road. Mission board, leaderboard, rank ladder, and the terminal where flags are submitted |
 | **North-west: Level 1, Password House** | Breaking logins: clues around the yard, a smart lock, a laser hallway, a laptop and a router |
 | **North-east: Level 2, Cipher Cottage** | Codebreaking: a base64 door code, then four messages hidden with ROT13, hex, Caesar and base64 |
-| **North: Level 3, The Mansion** | The smart house, up the short road past the plaza: the cave, the laser corridor and the vault |
+| **North: Level 3, The Mansion** | The smart house, out along the road to the plaza: the cave, the laser corridor and the vault |
 | **West: FINAL BOSS, The Tower** | Five floors: a phishing inbox (poison gas), a hash-cracking hall (laser sweep), a lava run, a timed bomb, and a roof with a spinning blade. Each floor gives a piece of the master password. Needs Levels 1 and 2 |
-| **South-west and south-east** | Two modern houses with pools |
+| **The other lots** | Nine modern houses with pools and terraces |
 
 The place owner spawns in a batsuit; anyone can suit up at the display in the mansion's cave.
 
