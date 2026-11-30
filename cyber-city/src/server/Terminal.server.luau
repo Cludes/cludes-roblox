@@ -28,6 +28,9 @@ local HELP = table.concat({
 	"hash <text>                one-way hash of some text",
 	"access                     scan your agent badge on a badge reader",
 	"cut <colour>               cut a wire (careful...)",
+	"curl <path>                fetch a page from this device's web server",
+	"cookie <name>=<value>      set a cookie that curl sends from now on",
+	"grep <word> <file>         show only the lines of a file containing a word",
 	"submit <FLAG{...}>         hand in a flag (Cyber HQ only)",
 	"whoami  /  clear  /  exit",
 }, "\n")
@@ -167,6 +170,36 @@ local function run(p, s, line)
 		if not ok then return "*** BOOM ***" end
 		if h.onSuccess then World.action(h.onSuccess, p) end
 		return "Snip. The timer stops. Bomb defused!" .. (h.successText and ("\n" .. h.successText) or "")
+	elseif cmd == "curl" then
+		if not h.pages then return "curl: there is no web server on this device." end
+		local path = (a[2] or "/"):gsub("^https?://[^/]+", "")
+		if path == "" then path = "/" end
+		local page = h.pages[path]
+		if not page then return "404 Not Found: " .. path end
+		if type(page) == "table" then
+			local jar = (s.cookies and s.cookies[s.host]) or {}
+			if page.cookie and jar[page.cookie[1]] ~= page.cookie[2] then return page.denied end
+			return page.body
+		end
+		return page
+	elseif cmd == "cookie" then
+		if not h.pages then return "cookie: there is no website here." end
+		local k, v = (a[2] or ""):match("^([%w_]+)=([%w_]+)$")
+		if not k then return "usage: cookie <name>=<value>   e.g. cookie theme=dark" end
+		s.cookies = s.cookies or {}
+		s.cookies[s.host] = s.cookies[s.host] or {}
+		s.cookies[s.host][k] = v
+		return "Cookie set: " .. k .. "=" .. v .. "  (curl sends it from now on)"
+	elseif cmd == "grep" then
+		local word, f = a[2], a[3]
+		if not word or not f then return "usage: grep <word> <file>" end
+		local body = (h.files or {})[f]
+		if not body then return "grep: " .. f .. ": no such file" end
+		local hits = {}
+		for ln in (body .. "\n"):gmatch("(.-)\n") do
+			if ln:lower():find(word:lower(), 1, true) then table.insert(hits, ln) end
+		end
+		return #hits > 0 and table.concat(hits, "\n") or "(no matches)"
 	elseif cmd == "submit" then
 		if not h.hq then return "Flags are handed in at Cyber HQ." end
 		if not a[2] then return "usage: submit FLAG{...}" end

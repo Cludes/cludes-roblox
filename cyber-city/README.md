@@ -11,11 +11,13 @@ Cyber Court is a round garden town, laid out like Brondby Haveby in Denmark: a r
 | **South: Cyber HQ** | The spawn, on a triple lot facing up the road. Mission board, leaderboard, rank ladder, and the terminal where flags are submitted |
 | **North-west: Level 1, Password House** | Breaking logins: clues around the yard, a smart lock, a laser hallway, a laptop and a router |
 | **North-east: Level 2, Cipher Cottage** | Codebreaking: a base64 door code, then four messages hidden with ROT13, hex, Caesar and base64 |
+| **East: Level 4, The Web Lab** | Websites: read the page source, follow robots.txt to a hidden admin panel, and get in by changing a cookie (curl, cookie) |
+| **South-west: Level 5, The Detective Den** | Forensics: dig through a hacked server's login log and name the attacker's IP (grep) |
 | **North: Level 3, The Mansion** | The smart house, out along the road to the plaza: the cave, the laser corridor and the vault |
-| **West: FINAL BOSS, The Tower** | Five floors: a phishing inbox (poison gas), a hash-cracking hall (laser sweep), a lava run, a timed bomb, and a roof with a spinning blade. Each floor gives a piece of the master password. Needs Levels 1 and 2 |
-| **The other lots** | Nine modern houses with pools and terraces |
+| **West: FINAL BOSS, The Tower** | Five floors: a phishing inbox (poison gas), a hash-cracking hall (laser sweep), a lava run, a timed bomb, and a roof with a spinning blade. Each floor gives a piece of the master password. Needs Levels 1, 2, 4 and 5 |
+| **The other lots** | Modern houses with pools, terraces, flower beds, sheds and vegetable patches |
 
-The place owner spawns in a batsuit; anyone can suit up at the display in the mansion's cave.
+Trees and parked cars are Creator Store models with every script stripped out before use. The place owner spawns in a batsuit; anyone can suit up at the display in the mansion's cave.
 
 ## The terminal
 
@@ -24,6 +26,7 @@ Walk up to any screen, keypad or laptop and press **E**. Commands:
 ```
 help, missions, hint, whoami, clear, exit
 hash <text>, access, cut <colour>
+curl <path>, cookie <name>=<value>, grep <word> <file>
 ls, cat <file>
 scan, connect <device>, disconnect
 login <user> <password>, unlock <code>
@@ -35,7 +38,7 @@ Three wrong logins or codes trigger a lockout and a trap. Press **M** for the mi
 
 ## Progress
 
-XP and captured flags save in a DataStore. Ranks: Script Kiddie (0), Apprentice (150), Hacker (350), Elite (850), Cyber Legend (1850, every flag).
+XP and captured flags save in a DataStore. Ranks: Script Kiddie (0), Apprentice (150), Hacker (600), Elite (1300), Cyber Legend (2400, every flag).
 
 ## Security design
 

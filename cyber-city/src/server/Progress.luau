@@ -4,7 +4,7 @@ local DSS = game:GetService("DataStoreService")
 local Levels = require(script.Parent:WaitForChild("Levels"))
 
 local P = {}
-P.RANKS = { { 0, "Script Kiddie" }, { 150, "Apprentice" }, { 350, "Hacker" }, { 850, "Elite" }, { 1850, "Cyber Legend" } }
+P.RANKS = { { 0, "Script Kiddie" }, { 150, "Apprentice" }, { 600, "Hacker" }, { 1300, "Elite" }, { 2400, "Cyber Legend" } }
 P.Changed = Instance.new("BindableEvent")
 
 local store
