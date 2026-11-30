@@ -102,7 +102,9 @@ local closeB = new("TextButton", { Size = UDim2.fromOffset(28, 28), Position = U
 corner(closeB, 6)
 local scroll = new("ScrollingFrame", { Size = UDim2.new(1, -24, 1, -86), Position = UDim2.fromOffset(12, 40), BackgroundTransparency = 1, BorderSizePixel = 0,
 	CanvasSize = UDim2.new(), ScrollingDirection = Enum.ScrollingDirection.Y, ScrollBarThickness = 10, ScrollBarImageColor3 = C.green, Parent = term })
-local out = new("TextLabel", { Size = UDim2.new(1, -20, 0, 0), BackgroundTransparency = 1, Text = "", TextWrapped = true,
+-- a read-only TextBox rather than a TextLabel, so players can select the output and copy it (Ctrl+C)
+local out = new("TextBox", { Size = UDim2.new(1, -20, 0, 0), BackgroundTransparency = 1, Text = "", TextWrapped = true,
+	TextEditable = false, ClearTextOnFocus = false, MultiLine = true,
 	TextColor3 = C.green, Font = Enum.Font.Code, TextSize = 16, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, Parent = scroll })
 local inputRow = new("Frame", { Size = UDim2.new(1, -24, 0, 34), Position = UDim2.new(0, 12, 1, -42), BackgroundColor3 = Color3.fromRGB(10, 20, 14), Parent = term })
 corner(inputRow, 6)
