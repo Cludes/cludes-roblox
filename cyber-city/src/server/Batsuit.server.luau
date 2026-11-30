@@ -59,13 +59,23 @@ local function dress(char)
 		desc.TorsoColor, desc.LeftArmColor, desc.RightArmColor, desc.LeftLegColor, desc.RightLegColor = DARK, DARK, DARK, DARK, DARK
 		pcall(function() hum:ApplyDescription(desc) end)
 	end
+	-- and set it directly as well: ApplyDescription doesn't always take (R6 bodies, Studio's default avatar)
+	for _, c in char:GetChildren() do
+		if c:IsA("Shirt") or c:IsA("Pants") or c:IsA("ShirtGraphic") then c:Destroy() end
+	end
+	local bc = char:FindFirstChildOfClass("BodyColors") or Instance.new("BodyColors")
+	bc.TorsoColor3, bc.LeftArmColor3, bc.RightArmColor3, bc.LeftLegColor3, bc.RightLegColor3 = DARK, DARK, DARK, DARK, DARK
+	bc.Parent = char
 	for _, old in char:GetChildren() do
 		if old.Name:match("^Batsuit_") then old:Destroy() end
 	end
 	local head = char:WaitForChild("Head")
 	local torso = char:FindFirstChild("UpperTorso") or char:WaitForChild("Torso")
 	local lower = char:FindFirstChild("LowerTorso")
-	local hs, ts = head.Size, torso.Size
+	-- size the cowl to the head you see: an R15 head is a MeshPart at its real size, but an R6 head is a
+	-- 2x1x1 part whose mesh (classic or file mesh) draws it about 1.3 studs across
+	local hs = hum.RigType == Enum.HumanoidRigType.R6 and Vector3.new(1.4, 1.3, 1.4) or head.Size
+	local ts = torso.Size
 	-- cowl with ears
 	attach(piece("Cowl", Vector3.new(hs.X * 1.08, hs.Y * 0.62, hs.Z * 1.08), DARK), head, CFrame.new(0, hs.Y * 0.22, 0))
 	for _, s in { -1, 1 } do
