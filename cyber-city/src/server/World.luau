@@ -51,7 +51,11 @@ end
 
 function W.action(action, p)
 	local kind, arg = action:match("^(%w+):(.+)$")
-	if kind == "open" then openDoor(arg) end
+	if kind == "open" then
+		openDoor(arg)
+	else
+		require(script.Parent.Tower).action(kind, arg, p)
+	end
 end
 
 function W.trap(name, p)
@@ -68,6 +72,8 @@ function W.trap(name, p)
 		task.delay(15, function()
 			if p.Parent and p.Character then p.Character:PivotTo(cage.CageExit.CFrame) end
 		end)
+	else
+		require(script.Parent.Tower).trap(name, p)
 	end
 end
 

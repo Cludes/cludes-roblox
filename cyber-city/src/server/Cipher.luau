@@ -47,6 +47,16 @@ function C.hexenc(s)
 	return (s:gsub(".", function(c) return string.format("%02x", c:byte()) end))
 end
 
+-- FNV-1a: a small one-way hash (32-bit, shown as 8 hex characters)
+function C.hash(s)
+	local h = 2166136261
+	for i = 1, #s do
+		h = bit32.bxor(h, s:byte(i))
+		h = (h * 403 + bit32.lshift(h, 24)) % 4294967296
+	end
+	return string.format("%08x", h)
+end
+
 function C.hexdec(s)
 	s = s:gsub("[^%x]", "")
 	return (s:gsub("%x%x", function(h) return string.char(tonumber(h, 16)) end))

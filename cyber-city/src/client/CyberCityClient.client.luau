@@ -67,8 +67,7 @@ end
 remotes.Progress.OnClientEvent:Connect(function(d)
 	rankLbl.Text = d.rank
 	if d.nextXp then
-		local prev = 0
-		for _, m in { 0, 150, 350, 600, 850 } do if d.xp >= m then prev = m end end
+		local prev = d.prevXp or 0
 		TweenService:Create(fill, TweenInfo.new(0.6), { Size = UDim2.fromScale((d.xp - prev) / (d.nextXp - prev), 1) }):Play()
 		xpLbl.Text = d.xp .. " XP   (next: " .. d.nextRank .. " at " .. d.nextXp .. ")"
 	else

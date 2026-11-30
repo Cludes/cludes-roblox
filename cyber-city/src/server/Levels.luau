@@ -11,9 +11,12 @@ L.missions = {
 	{ id = "L2", name = "Level 2: Cipher Cottage", topic = "Codebreaking", xp = 200, where = "East along Main Street",
 		brief = "Grandma hides everything in codes. Crack the door code, then decode her four messages.",
 		flag = "FLAG{never_roll_your_own_crypto}" },
-	{ id = "BOSS", name = "Final Boss: The Mansion", topic = "Everything", xp = 500, where = "North, across the street",
+	{ id = "BOSS", name = "Level 3: The Mansion", topic = "Everything so far", xp = 500, where = "North, across the street",
 		brief = "Find a way into the cave under the mansion, beat the laser corridor and open the vault.",
 		flag = "FLAG{i_am_the_night}" },
+	{ id = "TOWER", name = "FINAL BOSS: The Tower", topic = "Phishing, hashes, traps, bombs", xp = 1000, where = "Far east along Main Street",
+		brief = "Five floors of puzzles and death traps. Clear Levels 1 and 2 to get in. Each floor gives you one piece of the master password.",
+		flag = "FLAG{you_beat_the_tower}" },
 }
 
 L.hosts = {
@@ -74,6 +77,68 @@ L.hosts = {
 			["msg4.txt"] = C.b64enc("word four is own_crypto"),
 		},
 		hint = "One message per tool. For the Caesar one, Grandma's favourite number is on the wall, and you need to shift BACK.",
+	},
+
+	-- FINAL BOSS: the tower
+	["tower-gate"] = {
+		title = "TOWER GATE",
+		banner = "Badge reader. Only agents who cleared Levels 1 and 2 may enter. Type 'access'.",
+		requires = { "L1", "L2" },
+		onSuccess = "open:Tower", successText = "The gate grinds open. Good luck.",
+		hint = "Finish the Password House and the Cipher Cottage, hand in both flags, then come back.",
+	},
+	["tower-f1"] = {
+		title = "LOBBY MAIL",
+		banner = "The lobby's mail terminal. The lift code is in this week's email from the Tower admin. Type 'ls'.",
+		files = {
+			["email1.txt"] = "From: IT Support <support@tower-helpdesk.net>\nSubject: URGENT!!! account deleted in 10 minutes\n\nVerify NOW with the lift code 1337 and reply with your password!!!",
+			["email2.txt"] = "From: Tower Admin <admin@thetower.local>\nSubject: Weekly lift code\n\nHi all, the lift code this week is 7714. Don't share it outside the building.\n- Admin",
+			["email3.txt"] = "From: Tower Admin <admin@thetovver.local>\nSubject: NEW lift code, use it right now\n\nThe code changed! Use 9001 immediately.",
+		},
+		code = "7714", trapCodes = { "1337", "9001" }, trapCodeTrap = "gas",
+		onSuccess = "lift:2", successText = "Lift unlocked.\nMASTER PASSWORD, piece 1 of 4: Never",
+		trap = "gas",
+		hint = "Only one email really came from the admin. Read the sender's address letter by letter.",
+	},
+	["tower-f2"] = {
+		title = "HASH HALL",
+		banner = "The admin's password is stored as a hash. Type 'ls'.",
+		files = {
+			["readme.txt"] = "Passwords are never stored as plain text, only as hashes.\nA hash is one-way: you can't reverse it, but you CAN hash guesses and compare.\nUse: hash <word>",
+			["shadow.txt"] = "admin:" .. C.hash("dragon"),
+			["wordlist.txt"] = "sunshine\nprincess\nfootball\nletmein\nmonkey\ndragon\nshadow\nmaster\nqwerty\niloveyou\npassword1\n123456",
+		},
+		users = { admin = "dragon" },
+		onSuccess = "lift:3", successText = "Lift unlocked.\nMASTER PASSWORD, piece 2 of 4: Trust",
+		trap = "laser",
+		hint = "Hash each word in wordlist.txt until one matches the hash in shadow.txt. That's a dictionary attack.",
+	},
+	["tower-f3"] = {
+		title = "LAVA CONTROL",
+		banner = "You made it across. Type 'ls'.",
+		files = { ["rules.txt"] = "The lift code is the number of stepping stones in the lava." },
+		code = "5",
+		onSuccess = "lift:4", successText = "Lift unlocked.\nMASTER PASSWORD, piece 3 of 4: The",
+		trap = "lava",
+		hint = "Count every stone, even the ones that keep disappearing.",
+	},
+	["tower-f4"] = {
+		title = "BOMB CONTROL",
+		banner = "A bomb is wired to the lift. Reading the defuse sheet starts the timer. Type 'ls'.",
+		files = {
+			["bomb.txt"] = "SERIAL: CT-4X7    WIRES: red, blue, green, yellow\n\nFollow the FIRST rule that applies:\n1. If the serial number ends in a letter, cut blue.\n2. If there is a yellow wire and the serial ends in an even number, cut yellow.\n3. If there are exactly four wires, cut the wire that is the same colour as the beacon on top of this tower.\n4. Otherwise cut red.\n\nType: cut <colour>",
+		},
+		bomb = { wire = "green" },
+		onSuccess = "lift:5", successText = "The lift to the roof opens.\nMASTER PASSWORD, piece 4 of 4: Client",
+		hint = "Work through the rules in order. You saw the beacon on your way in.",
+	},
+	["tower-roof"] = {
+		title = "TOWER ROOT",
+		banner = "Root console. Log in as root with the master password (four pieces, joined, capitals kept).",
+		users = { root = "NeverTrustTheClient" },
+		onSuccess = "win:Tower", successText = "ROOT ACCESS GRANTED.\nFLAG{you_beat_the_tower}\nHand it in at Cyber HQ.",
+		trap = "lightning",
+		hint = "Never + Trust + The + Client. It's also the golden rule of game security: never trust the client.",
 	},
 }
 

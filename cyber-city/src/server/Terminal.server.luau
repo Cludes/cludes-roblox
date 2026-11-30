@@ -8,6 +8,7 @@ local Levels = require(script.Parent:WaitForChild("Levels"))
 local C = require(script.Parent:WaitForChild("Cipher"))
 local Progress = require(script.Parent:WaitForChild("Progress"))
 local World = require(script.Parent:WaitForChild("World"))
+local Tower = require(script.Parent:WaitForChild("Tower"))
 local remotes = RS:WaitForChild("CyberCityRemotes")
 
 World.toast = function(p, text, kind) remotes.Toast:FireClient(p, text, kind) end
@@ -24,6 +25,9 @@ local HELP = table.concat({
 	"unlock <code>              enter a code on a lock",
 	"decode b64|rot13|hex <text>",
 	"caesar <shift> <text>      shift every letter (try negative numbers)",
+	"hash <text>                one-way hash of some text",
+	"access                     scan your agent badge on a badge reader",
+	"cut <colour>               cut a wire (careful...)",
 	"submit <FLAG{...}>         hand in a flag (Cyber HQ only)",
 	"whoami  /  clear  /  exit",
 }, "\n")
@@ -75,6 +79,7 @@ local function run(p, s, line)
 			if not s.auth[s.host] then return "Permission denied. Log in first." end
 			body = h.protectedFiles[f]
 		end
+		if body and h.bomb and f == "bomb.txt" then body = body .. "\n\n" .. Tower.arm(p) end
 		return body or ("cat: " .. f .. ": no such file")
 	elseif cmd == "scan" then
 		local base = Levels.hosts[s.base]
@@ -103,6 +108,10 @@ local function run(p, s, line)
 		if not isLogin and not h.code then return "There is no lock here." end
 		if os.clock() < (s.lock[s.host] or 0) then
 			return "LOCKED OUT. Try again in " .. math.ceil(s.lock[s.host] - os.clock()) .. "s."
+		end
+		if not isLogin and h.trapCodes and a[2] and table.find(h.trapCodes, a[2]) then
+			task.defer(Tower.trap, h.trapCodeTrap, p)
+			return "Code accepted... wait. That's not the lift. The vents are hissing!"
 		end
 		local ok
 		if isLogin then
@@ -139,6 +148,25 @@ local function run(p, s, line)
 		local text = after(line, 2)
 		if not n or not text or text == "" then return "usage: caesar <shift> <text>   e.g. caesar -3 khoor" end
 		return C.caesar(text, n)
+	elseif cmd == "hash" then
+		local text = after(line, 1)
+		if not text or text == "" then return "usage: hash <text>" end
+		return C.hash(text)
+	elseif cmd == "access" then
+		if not h.requires then return "There is no badge reader here." end
+		local missing = Progress.missing(p, h.requires)
+		if #missing > 0 then return "ACCESS DENIED. Clear these first: " .. table.concat(missing, ", ") end
+		if h.onSuccess then World.action(h.onSuccess, p) end
+		return "Badge accepted." .. (h.successText and ("\n" .. h.successText) or "")
+	elseif cmd == "cut" then
+		if not h.bomb then return "There is nothing to cut here." end
+		local colour = (a[2] or ""):lower()
+		if colour == "" then return "usage: cut <colour>" end
+		local ok, msg = Tower.cut(p, colour, h.bomb)
+		if ok == nil then return msg end
+		if not ok then return "*** BOOM ***" end
+		if h.onSuccess then World.action(h.onSuccess, p) end
+		return "Snip. The timer stops. Bomb defused!" .. (h.successText and ("\n" .. h.successText) or "")
 	elseif cmd == "submit" then
 		if not h.hq then return "Flags are handed in at Cyber HQ." end
 		if not a[2] then return "usage: submit FLAG{...}" end

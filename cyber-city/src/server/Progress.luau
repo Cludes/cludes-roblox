@@ -4,7 +4,7 @@ local DSS = game:GetService("DataStoreService")
 local Levels = require(script.Parent:WaitForChild("Levels"))
 
 local P = {}
-P.RANKS = { { 0, "Script Kiddie" }, { 150, "Apprentice" }, { 350, "Hacker" }, { 600, "Elite" }, { 850, "Cyber Legend" } }
+P.RANKS = { { 0, "Script Kiddie" }, { 150, "Apprentice" }, { 350, "Hacker" }, { 850, "Elite" }, { 1850, "Cyber Legend" } }
 P.Changed = Instance.new("BindableEvent")
 
 local store
@@ -23,6 +23,16 @@ local function nextRank(xp)
 end
 
 function P.xp(p) return data[p] and data[p].xp or 0 end
+function P.has(p, id) return data[p] ~= nil and data[p].flags[id] == true end
+function P.missing(p, ids)
+	local out = {}
+	for _, id in ids do
+		if not P.has(p, id) then
+			for _, m in Levels.missions do if m.id == id then table.insert(out, m.name) end end
+		end
+	end
+	return out
+end
 function P.rank(p) return P.rankOf(P.xp(p)) end
 
 local function count(d) local n = 0 for _ in d.flags do n += 1 end return n end
@@ -45,8 +55,10 @@ function P.push(p)
 		ls.Flags.Value = count(d)
 	end
 	local nr, nx = nextRank(d.xp)
+	local prevXp = 0
+	for _, x in P.RANKS do if d.xp >= x[1] then prevXp = x[1] end end
 	if remotes then
-		remotes.Progress:FireClient(p, { xp = d.xp, rank = P.rankOf(d.xp), nextRank = nr, nextXp = nx, flags = count(d), total = #Levels.missions, missions = publicMissions(d) })
+		remotes.Progress:FireClient(p, { xp = d.xp, rank = P.rankOf(d.xp), nextRank = nr, nextXp = nx, prevXp = prevXp, flags = count(d), total = #Levels.missions, missions = publicMissions(d) })
 	end
 	P.Changed:Fire()
 end
