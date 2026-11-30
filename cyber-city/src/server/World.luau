@@ -54,7 +54,7 @@ function W.action(action, p)
 	if kind == "open" then
 		openDoor(arg)
 	elseif kind == "carkey" then
-		p:SetAttribute("CarKey_" .. arg, true)
+		require(script.Parent.Progress).giveKey(p, arg)
 	else
 		require(script.Parent.Tower).action(kind, arg, p)
 	end

@@ -252,8 +252,9 @@ Three wrong logins or codes on a host lock that host for 20 s and fire its `trap
 ## Progress and saving
 
 - **Ranks:** Script Kiddie 0, Apprentice 150, Hacker 600, Elite 1300, Cyber Legend 2600.
-- **Progress store:** the DataStore `CyberCity_v1`, key `u<userId>`, value `{ xp, flags = { [id] = true }, bonus = { getaway_L1 = true, ... } }`. Saved on submit, on bonus, on leaving and on shutdown.
-- **Studio:** DataStores only work in Studio if API access is enabled (it isn't), so progress and laps reset every Studio session.
+- **Progress store:** the DataStore `CyberCity_v1`, key `u<userId>`, value `{ xp, flags = { [id] = true }, bonus = { getaway_L1 = true, ... }, keys = { Supercar = true } }`. Saved on submit, on bonus, on winning a car key, on leaving and on shutdown (everyone in parallel). Failed saves retry three times, then the 60 s autosave tries again.
+- **Load failures:** if a player's save can't be read (three tries), that visit is never saved, so a hiccup can't overwrite real progress with zero. The player gets a toast telling them to rejoin.
+- **Studio:** with Game Settings > Security > Enable Studio Access to API Services on, Studio playtests read and write the **real** saves. Turn it off, or reset your own entry afterwards, if you test with your own account.
 - **Resetting a player:** from the live game's server console, or in Studio with API access on:
 
 ```lua

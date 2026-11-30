@@ -101,8 +101,8 @@ local titleBar = new("TextLabel", { Size = UDim2.new(1, -60, 0, 32), Position = 
 local closeB = new("TextButton", { Size = UDim2.fromOffset(28, 28), Position = UDim2.new(1, -38, 0, 6), BackgroundColor3 = C.red, Text = "X", TextColor3 = C.text, Font = Enum.Font.GothamBold, TextSize = 14, Parent = term })
 corner(closeB, 6)
 local scroll = new("ScrollingFrame", { Size = UDim2.new(1, -24, 1, -86), Position = UDim2.fromOffset(12, 40), BackgroundTransparency = 1, BorderSizePixel = 0,
-	CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollingDirection = Enum.ScrollingDirection.Y, ScrollBarThickness = 10, ScrollBarImageColor3 = C.green, Parent = term })
-local out = new("TextLabel", { Size = UDim2.new(1, -10, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, Text = "", TextWrapped = true,
+	CanvasSize = UDim2.new(), ScrollingDirection = Enum.ScrollingDirection.Y, ScrollBarThickness = 10, ScrollBarImageColor3 = C.green, Parent = term })
+local out = new("TextLabel", { Size = UDim2.new(1, -20, 0, 0), BackgroundTransparency = 1, Text = "", TextWrapped = true,
 	TextColor3 = C.green, Font = Enum.Font.Code, TextSize = 16, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, Parent = scroll })
 local inputRow = new("Frame", { Size = UDim2.new(1, -24, 0, 34), Position = UDim2.new(0, 12, 1, -42), BackgroundColor3 = Color3.fromRGB(10, 20, 14), Parent = term })
 corner(inputRow, 6)
@@ -110,11 +110,22 @@ new("TextLabel", { Size = UDim2.fromOffset(24, 34), Position = UDim2.fromOffset(
 local box = new("TextBox", { Size = UDim2.new(1, -36, 1, 0), Position = UDim2.fromOffset(30, 0), BackgroundTransparency = 1, Text = "", PlaceholderText = "type 'help' and press Enter",
 	PlaceholderColor3 = Color3.fromRGB(60, 120, 80), TextColor3 = C.text, Font = Enum.Font.Code, TextSize = 17, TextXAlignment = Enum.TextXAlignment.Left, ClearTextOnFocus = false, Parent = inputRow })
 
+-- size the output to its text by hand: an AutomaticSize label inside a ScrollingFrame stops growing
+-- at the frame's height, which cut the output off and left nothing to scroll
+local TextService = game:GetService("TextService")
+local function layout()
+	local w = math.max(50, scroll.AbsoluteSize.X - 20)
+	local h = TextService:GetTextSize(out.Text, out.TextSize, out.Font, Vector2.new(w, 1e6)).Y + 8
+	out.Size = UDim2.new(1, -20, 0, h)
+	scroll.CanvasSize = UDim2.fromOffset(0, h)
+end
+
 local buffer, history, hpos = {}, {}, 0
 local function print_(s)
 	table.insert(buffer, s)
 	while #buffer > 200 do table.remove(buffer, 1) end
 	out.Text = table.concat(buffer, "\n")
+	layout()
 	task.defer(function() scroll.CanvasPosition = Vector2.new(0, scroll.AbsoluteCanvasSize.Y) end)
 end
 -- scrolling: the mouse wheel scrolls the terminal (not the camera) while it's open, wherever the
@@ -152,7 +163,7 @@ box.FocusLost:Connect(function(enter)
 	table.insert(history, line); hpos = #history + 1
 	print_("> " .. line)
 	local cmd = line:match("^%s*(%S+)"):lower()
-	if cmd == "clear" then buffer = {}; out.Text = ""; box:CaptureFocus() return end
+	if cmd == "clear" then buffer = {}; out.Text = ""; layout(); box:CaptureFocus() return end
 	if cmd == "exit" then closeTerm() return end
 	if busy then return end
 	busy = true
@@ -164,15 +175,15 @@ box.FocusLost:Connect(function(enter)
 end)
 
 UIS.InputBegan:Connect(function(input, processed)
+	if term.Visible and (input.KeyCode == Enum.KeyCode.PageUp or input.KeyCode == Enum.KeyCode.PageDown) then
+		scrollBy((input.KeyCode == Enum.KeyCode.PageUp and -0.8 or 0.8) * scroll.AbsoluteWindowSize.Y)
+		return
+	end
 	if term.Visible and box:IsFocused() then
 		if input.KeyCode == Enum.KeyCode.Up and #history > 0 then
 			hpos = math.max(1, hpos - 1); box.Text = history[hpos]; box.CursorPosition = #box.Text + 1
 		elseif input.KeyCode == Enum.KeyCode.Down and #history > 0 then
 			hpos = math.min(#history + 1, hpos + 1); box.Text = history[hpos] or ""; box.CursorPosition = #box.Text + 1
-		elseif input.KeyCode == Enum.KeyCode.PageUp then
-			scrollBy(-scroll.AbsoluteWindowSize.Y * 0.8)
-		elseif input.KeyCode == Enum.KeyCode.PageDown then
-			scrollBy(scroll.AbsoluteWindowSize.Y * 0.8)
 		end
 		return
 	end

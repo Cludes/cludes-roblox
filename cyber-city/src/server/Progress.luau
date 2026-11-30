@@ -1,6 +1,7 @@
 -- Progress: XP, ranks and captured flags, saved in a DataStore.
 local Players = game:GetService("Players")
 local DSS = game:GetService("DataStoreService")
+local RunService = game:GetService("RunService")
 local Levels = require(script.Parent:WaitForChild("Levels"))
 
 local P = {}
@@ -72,10 +73,29 @@ function P.missionText(p)
 	return table.concat(out, "\n")
 end
 
+-- never save a player whose progress failed to load (that would overwrite it with zero);
+-- retry a failed save, and leave it marked dirty for the autosave if it still fails
 local function save(p)
 	local d = data[p]
-	if not d or not store then return end
-	pcall(function() store:SetAsync("u" .. p.UserId, { xp = d.xp, flags = d.flags, bonus = d.bonus }) end)
+	if not d or not store or not d.loaded then return end
+	d.dirty = false
+	local value = { xp = d.xp, flags = d.flags, bonus = d.bonus, keys = d.keys }
+	for attempt = 1, 3 do
+		if pcall(function() store:SetAsync("u" .. p.UserId, value) end) then return end
+		task.wait(2 * attempt)
+	end
+	d.dirty = true
+	warn("[CyberCity] could not save progress for " .. p.Name)
+end
+
+-- car keys won in a level (the supercar), kept even before the flag is handed in
+function P.giveKey(p, name)
+	p:SetAttribute("CarKey_" .. name, true)
+	local d = data[p]
+	if d and not d.keys[name] then
+		d.keys[name] = true
+		task.spawn(save, p)
+	end
 end
 
 function P.submit(p, flag)
@@ -117,10 +137,22 @@ local function onJoin(p)
 	local xp = Instance.new("IntValue"); xp.Name = "XP"; xp.Parent = ls
 	local rank = Instance.new("StringValue"); rank.Name = "Rank"; rank.Parent = ls
 	local flags = Instance.new("IntValue"); flags.Name = "Flags"; flags.Parent = ls
-	local saved
-	if store then pcall(function() saved = store:GetAsync("u" .. p.UserId) end) end
-	data[p] = { xp = saved and saved.xp or 0, flags = saved and saved.flags or {}, bonus = saved and saved.bonus or {} }
+	local saved, ok = nil, false
+	if store then
+		for attempt = 1, 3 do
+			ok = pcall(function() saved = store:GetAsync("u" .. p.UserId) end)
+			if ok then break end
+			task.wait(2 * attempt)
+		end
+	end
+	if not p.Parent then return end
+	data[p] = { xp = saved and saved.xp or 0, flags = saved and saved.flags or {}, bonus = saved and saved.bonus or {},
+		keys = saved and saved.keys or {}, loaded = ok }
+	for name in data[p].keys do p:SetAttribute("CarKey_" .. name, true) end
 	P.push(p)
+	if not ok and remotes and not RunService:IsStudio() then
+		remotes.Toast:FireClient(p, "Couldn't load your saved progress, so this visit won't be saved. Rejoin to try again.", "alarm")
+	end
 end
 
 function P.init(r)
@@ -128,7 +160,23 @@ function P.init(r)
 	for _, p in Players:GetPlayers() do task.spawn(onJoin, p) end
 	Players.PlayerAdded:Connect(onJoin)
 	Players.PlayerRemoving:Connect(function(p) save(p); data[p] = nil end)
-	game:BindToClose(function() for p in data do save(p) end end)
+	-- on shutdown, save everyone at once and wait (Roblox allows about 30 s)
+	game:BindToClose(function()
+		local pending = 0
+		for p in data do
+			pending += 1
+			task.spawn(function() save(p); pending -= 1 end)
+		end
+		local t0 = os.clock()
+		while pending > 0 and os.clock() - t0 < 25 do task.wait(0.2) end
+	end)
+	-- autosave: retry anything that failed to save
+	task.spawn(function()
+		while true do
+			task.wait(60)
+			for p, d in data do if d.dirty then task.spawn(save, p) end end
+		end
+	end)
 end
 
 function P.top(n)
