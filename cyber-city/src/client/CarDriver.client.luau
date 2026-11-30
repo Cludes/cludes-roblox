@@ -49,6 +49,7 @@ local function drive(hum, seat)
 	local car = seat.Parent
 	local root = car.PrimaryPart
 	local top = car:GetAttribute("TopSpeed") or TOP
+	local accel = car:GetAttribute("Accel") or ACCEL
 	local speed = 0
 	gui.Enabled = true
 	local conn
@@ -60,7 +61,7 @@ local function drive(hum, seat)
 
 		local throttle = seat.ThrottleFloat
 		local target = throttle > 0 and top or throttle < 0 and -REVERSE or 0
-		local rate = target == 0 and COAST or speed * target < 0 and BRAKE or ACCEL
+		local rate = target == 0 and COAST or speed * target < 0 and BRAKE or accel
 		speed += math.clamp(target - speed, -rate * dt, rate * dt)
 		local actual = v:Dot(flat) -- don't keep pushing at full speed into a wall
 		speed = math.clamp(speed, actual - 8, actual + 8)

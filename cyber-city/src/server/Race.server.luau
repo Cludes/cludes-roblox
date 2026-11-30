@@ -9,7 +9,7 @@ local remotes = RS:WaitForChild("CyberCityRemotes")
 local track = workspace:WaitForChild("CyberCity"):WaitForChild("Track")
 local rows = track:WaitForChild("LapBoard").SurfaceGui.BG.Rows
 local N = 8
-local MIN_LAP = 20000 -- ms; a flat-out supercar lap is about 29.5 s
+local MIN_LAP = 12000 -- ms; a flat-out rocket car lap is about 18 s
 local gates = {}
 for i = 0, N - 1 do gates[i] = track.Gates["Gate" .. i] end
 

@@ -16,6 +16,25 @@ for _, m in CS:GetTagged("DriveCar") do
 	local left, driver = 0, nil
 	root:SetNetworkOwner(nil)
 
+	-- exhaust flames (emitters with DriveRate/IdleRate attributes, fires and lights in Exhaust parts):
+	-- roaring while someone drives, a low flicker when parked
+	local flames = {}
+	for _, d in m:GetDescendants() do
+		if (d:IsA("ParticleEmitter") and d:GetAttribute("DriveRate")) or ((d:IsA("Fire") or d:IsA("PointLight")) and d.Parent.Name == "Exhaust") then
+			table.insert(flames, d)
+		end
+	end
+	local function burn(on)
+		for _, f in flames do
+			if f:IsA("ParticleEmitter") then
+				f.Rate = on and f:GetAttribute("DriveRate") or (f:GetAttribute("IdleRate") or 0)
+			else
+				f.Enabled = on
+			end
+		end
+	end
+	burn(false)
+
 	prompt.Triggered:Connect(function(p)
 		local hum = p.Character and p.Character:FindFirstChildOfClass("Humanoid")
 		if m:GetAttribute("Locked") and not p:GetAttribute("CarKey_" .. m.Name) and not Progress.has(p, m:GetAttribute("KeyFlag")) then
@@ -28,6 +47,7 @@ for _, m in CS:GetTagged("DriveCar") do
 	seat:GetPropertyChangedSignal("Occupant"):Connect(function()
 		local hum = seat.Occupant
 		prompt.Enabled = hum == nil
+		burn(hum ~= nil)
 		root:SetNetworkOwner(hum and Players:GetPlayerFromCharacter(hum.Parent) or nil)
 		if hum then driver = hum return end
 		-- step out beside the driver's door rather than inside the car

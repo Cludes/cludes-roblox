@@ -101,7 +101,7 @@ local titleBar = new("TextLabel", { Size = UDim2.new(1, -60, 0, 32), Position = 
 local closeB = new("TextButton", { Size = UDim2.fromOffset(28, 28), Position = UDim2.new(1, -38, 0, 6), BackgroundColor3 = C.red, Text = "X", TextColor3 = C.text, Font = Enum.Font.GothamBold, TextSize = 14, Parent = term })
 corner(closeB, 6)
 local scroll = new("ScrollingFrame", { Size = UDim2.new(1, -24, 1, -86), Position = UDim2.fromOffset(12, 40), BackgroundTransparency = 1, BorderSizePixel = 0,
-	CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollBarThickness = 6, ScrollBarImageColor3 = C.green, Parent = term })
+	CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollingDirection = Enum.ScrollingDirection.Y, ScrollBarThickness = 10, ScrollBarImageColor3 = C.green, Parent = term })
 local out = new("TextLabel", { Size = UDim2.new(1, -10, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, Text = "", TextWrapped = true,
 	TextColor3 = C.green, Font = Enum.Font.Code, TextSize = 16, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, Parent = scroll })
 local inputRow = new("Frame", { Size = UDim2.new(1, -24, 0, 34), Position = UDim2.new(0, 12, 1, -42), BackgroundColor3 = Color3.fromRGB(10, 20, 14), Parent = term })
@@ -117,7 +117,18 @@ local function print_(s)
 	out.Text = table.concat(buffer, "\n")
 	task.defer(function() scroll.CanvasPosition = Vector2.new(0, scroll.AbsoluteCanvasSize.Y) end)
 end
-local function closeTerm() term.Visible = false; box:ReleaseFocus() end
+-- scrolling: the mouse wheel scrolls the terminal (not the camera) while it's open, wherever the
+-- mouse is, and PageUp/PageDown scroll while you type
+local CAS = game:GetService("ContextActionService")
+local function scrollBy(dy)
+	local max = math.max(0, scroll.AbsoluteCanvasSize.Y - scroll.AbsoluteWindowSize.Y)
+	scroll.CanvasPosition = Vector2.new(0, math.clamp(scroll.CanvasPosition.Y + dy, 0, max))
+end
+local function wheel(_, state, input)
+	if state == Enum.UserInputState.Change then scrollBy(-input.Position.Z * 60) end
+	return Enum.ContextActionResult.Sink
+end
+local function closeTerm() term.Visible = false; box:ReleaseFocus(); CAS:UnbindAction("TerminalScroll") end
 closeB.Activated:Connect(closeTerm)
 
 remotes.OpenTerminal.OnClientEvent:Connect(function(title, banner)
@@ -128,6 +139,7 @@ remotes.OpenTerminal.OnClientEvent:Connect(function(title, banner)
 	print_(banner)
 	print_("")
 	term.Visible = true
+	CAS:BindActionAtPriority("TerminalScroll", wheel, false, Enum.ContextActionPriority.High.Value, Enum.UserInputType.MouseWheel)
 	box:CaptureFocus()
 end)
 
@@ -157,6 +169,10 @@ UIS.InputBegan:Connect(function(input, processed)
 			hpos = math.max(1, hpos - 1); box.Text = history[hpos]; box.CursorPosition = #box.Text + 1
 		elseif input.KeyCode == Enum.KeyCode.Down and #history > 0 then
 			hpos = math.min(#history + 1, hpos + 1); box.Text = history[hpos] or ""; box.CursorPosition = #box.Text + 1
+		elseif input.KeyCode == Enum.KeyCode.PageUp then
+			scrollBy(-scroll.AbsoluteWindowSize.Y * 0.8)
+		elseif input.KeyCode == Enum.KeyCode.PageDown then
+			scrollBy(scroll.AbsoluteWindowSize.Y * 0.8)
 		end
 		return
 	end
