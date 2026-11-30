@@ -5,10 +5,10 @@ local C = require(script.Parent:WaitForChild("Cipher"))
 local L = {}
 
 L.missions = {
-	{ id = "L1", name = "Level 1: Password House", topic = "Breaking logins", xp = 150, where = "West along Main Street",
+	{ id = "L1", name = "Level 1: Password House", topic = "Breaking logins", xp = 150, where = "North-west side of the ring",
 		brief = "Kevin uses one password for everything. Get into his house, then into his router, and bring back the flag.",
 		flag = "FLAG{default_passwords_are_dangerous}" },
-	{ id = "L2", name = "Level 2: Cipher Cottage", topic = "Codebreaking", xp = 200, where = "East along Main Street",
+	{ id = "L2", name = "Level 2: Cipher Cottage", topic = "Codebreaking", xp = 200, where = "North-east side of the ring",
 		brief = "Grandma hides everything in codes. Crack the door code, then decode her four messages.",
 		flag = "FLAG{never_roll_your_own_crypto}" },
 	{ id = "L4", name = "Level 4: The Web Lab", topic = "Websites and cookies", xp = 250, where = "East side of the ring",
@@ -17,6 +17,9 @@ L.missions = {
 	{ id = "L5", name = "Level 5: The Detective Den", topic = "Logs and forensics", xp = 300, where = "South-west side of the ring",
 		brief = "Someone broke into a server last night. Dig through the login log and name the attacker's IP address.",
 		flag = "FLAG{203_0_113_66}" },
+	{ id = "L6", name = "Level 6: The Key Fob", topic = "Radio replay attacks", xp = 200, where = "Race track pits: up the road, then west past the mansion",
+		brief = "A supercar sits locked in the race track pits. Its key fob talks to it by radio. Listen in, then make the car think you're the owner.",
+		flag = "FLAG{replay_attack_unlocked}" },
 	{ id = "BOSS", name = "Level 3: The Mansion", topic = "Everything so far", xp = 500, where = "North, across the street",
 		brief = "Find a way into the cave under the mansion, beat the laser corridor and open the vault.",
 		flag = "FLAG{i_am_the_night}" },
@@ -121,6 +124,33 @@ L.hosts = {
 			end)(),
 		},
 		hint = "grep Accepted auth.log shows who got in. grep Failed auth.log shows who was guessing. Which IP is in both?",
+	},
+
+	-- Level 6: the key fob
+	["car-fob"] = {
+		title = "SNIFFER 433",
+		banner = "A software radio someone left next to the supercar. It can listen to key fobs. Try: sniff",
+		sniff = "Listening on 433.92 MHz... captured 4 packets from the owner's key fob:\n\n  [09:14:02]  LOCK     a3f1 9c2e\n  [13:47:55]  UNLOCK   7be0 41d5\n  [13:52:31]  LOCK     a3f1 9c2e\n  [17:20:08]  UNLOCK   7be0 41d5\n\nSend a code yourself with: replay <code>",
+		code = "7be041d5",
+		onSuccess = "carkey:Supercar",
+		successText = "*beep beep* The supercar's lights flash and the doors unlock!\nFLAG{replay_attack_unlocked}\n\nThis fob sends the SAME code every time, so a recording works forever. Real cars use rolling codes: every press sends a new code, so a replayed one is rejected.\nThe car is yours now: press E on it to drive.",
+		trap = "car-alarm",
+		hint = "Run 'sniff'. Notice anything about the codes? Which one did the owner send to UNLOCK? Send it again with 'replay'.",
+	},
+
+	-- the self-driving taxi
+	taxi = {
+		title = "CYBERCAB AUTOPILOT",
+		banner = "Welcome aboard! Type 'stops' to see where I go, then 'ride <stop>'. Jump to get out.",
+		taxi = true,
+		files = {
+			["readme.txt"] = "CyberCab autopilot v2.1\nstops         list the stops\nride <stop>   drive there\nService technicians: settings are in service.cfg",
+			["service.cfg"] = "# CyberCab service settings\n# TODO: take the tech login out of this file before the cabs go live!\ntech_user = tech\ntech_pin  = 4417\nturbo     = off   (techs only: 'turbo on')",
+		},
+		users = { tech = "4417" },
+		successText = "Service mode unlocked. Try 'turbo on'.",
+		trap = "taxi-eject",
+		hint = "Read the files. Technicians sometimes leave their login in a config file...",
 	},
 
 	-- FINAL BOSS: the tower

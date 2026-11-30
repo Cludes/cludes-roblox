@@ -3,6 +3,8 @@
 -- the server hands the driver physics ownership and parks the car back in its bay once it is left.
 local CS = game:GetService("CollectionService")
 local Players = game:GetService("Players")
+local Progress = require(script.Parent:WaitForChild("Progress"))
+local remotes = game:GetService("ReplicatedStorage"):WaitForChild("CyberCityRemotes")
 
 local RETURN_AFTER = 60
 
@@ -16,6 +18,10 @@ for _, m in CS:GetTagged("DriveCar") do
 
 	prompt.Triggered:Connect(function(p)
 		local hum = p.Character and p.Character:FindFirstChildOfClass("Humanoid")
+		if m:GetAttribute("Locked") and not p:GetAttribute("CarKey_" .. m.Name) and not Progress.has(p, m:GetAttribute("KeyFlag")) then
+			remotes.Toast:FireClient(p, "LOCKED. Its key fob talks to it by radio... the sniffer next to it might help. (Level 6)", "alarm")
+			return
+		end
 		if hum and hum.Health > 0 and not hum.SeatPart and not seat.Occupant then seat:Sit(hum) end
 	end)
 

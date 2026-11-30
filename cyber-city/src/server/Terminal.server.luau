@@ -9,6 +9,8 @@ local C = require(script.Parent:WaitForChild("Cipher"))
 local Progress = require(script.Parent:WaitForChild("Progress"))
 local World = require(script.Parent:WaitForChild("World"))
 local Tower = require(script.Parent:WaitForChild("Tower"))
+local Taxi = require(script.Parent:WaitForChild("Taxi"))
+local Chase = require(script.Parent:WaitForChild("Chase"))
 local remotes = RS:WaitForChild("CyberCityRemotes")
 
 World.toast = function(p, text, kind) remotes.Toast:FireClient(p, text, kind) end
@@ -31,6 +33,8 @@ local HELP = table.concat({
 	"curl <path>                fetch a page from this device's web server",
 	"cookie <name>=<value>      set a cookie that curl sends from now on",
 	"grep <word> <file>         show only the lines of a file containing a word",
+	"sniff  /  replay <code>    listen to radio key fobs / send a code again",
+	"stops  /  ride <stop>      the self-driving taxi ('turbo on' for techs)",
 	"submit <FLAG{...}>         hand in a flag (Cyber HQ only)",
 	"whoami  /  clear  /  exit",
 }, "\n")
@@ -53,6 +57,12 @@ local function run(p, s, line)
 	local h = Levels.hosts[s.host]
 	local a = words(line)
 	local cmd = (a[1] or ""):lower()
+	if cmd == "replay" then
+		if not h.sniff then return "replay: there is no radio here." end
+		a = { "unlock", ((after(line, 1) or ""):gsub("%s+", ""):lower()) }
+		if a[2] == "" then return "usage: replay <code>   e.g. replay 1234 abcd" end
+		cmd = "unlock"
+	end
 
 	if cmd == "help" then
 		return HELP
@@ -200,6 +210,14 @@ local function run(p, s, line)
 			if ln:lower():find(word:lower(), 1, true) then table.insert(hits, ln) end
 		end
 		return #hits > 0 and table.concat(hits, "\n") or "(no matches)"
+	elseif cmd == "sniff" then
+		return h.sniff or "sniff: there is no radio here."
+	elseif cmd == "stops" or cmd == "ride" or cmd == "turbo" then
+		if not h.taxi then return "There's no taxi here." end
+		if cmd == "stops" then return Taxi.stopsText() end
+		if cmd == "ride" then return Taxi.ride(p, a[2]) end
+		if not s.auth[s.host] then return "turbo: service technicians only. Log in first." end
+		return Taxi.turbo(a[2])
 	elseif cmd == "submit" then
 		if not h.hq then return "Flags are handed in at Cyber HQ." end
 		if not a[2] then return "usage: submit FLAG{...}" end
@@ -218,7 +236,7 @@ for _, t in CS:GetTagged("Terminal") do
 	local info = Levels.hosts[host]
 	if info then
 		local pr = Instance.new("ProximityPrompt")
-		pr.ActionText = "Use terminal"
+		pr.ActionText = t:GetAttribute("PromptText") or "Use terminal"
 		pr.ObjectText = info.title
 		pr.MaxActivationDistance = 8
 		pr.RequiresLineOfSight = false
@@ -239,6 +257,7 @@ remotes.Terminal.OnServerInvoke = function(p, line)
 	if os.clock() - s.last < 0.15 then return "Slow down." end
 	s.last = os.clock()
 	local ok, out = pcall(run, p, s, line)
+	if ok and type(out) == "string" and out:find("FLAG{", 1, true) and not Levels.hosts[s.host].hq then Chase.flagSeen(p, out, s.part) end
 	return ok and out or "Error running that command."
 end
 

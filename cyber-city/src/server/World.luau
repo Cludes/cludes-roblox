@@ -53,6 +53,8 @@ function W.action(action, p)
 	local kind, arg = action:match("^(%w+):(.+)$")
 	if kind == "open" then
 		openDoor(arg)
+	elseif kind == "carkey" then
+		p:SetAttribute("CarKey_" .. arg, true)
 	else
 		require(script.Parent.Tower).action(kind, arg, p)
 	end
@@ -72,6 +74,13 @@ function W.trap(name, p)
 		task.delay(15, function()
 			if p.Parent and p.Character then p.Character:PivotTo(cage.CageExit.CFrame) end
 		end)
+	elseif name == "car-alarm" then
+		W.toast(p, "CAR ALARM! Three wrong codes. The sniffer is locked for 20 seconds.", "alarm")
+	elseif name == "taxi-eject" then
+		local hum = char:FindFirstChildOfClass("Humanoid")
+		local weld = hum and hum.SeatPart and hum.SeatPart:FindFirstChild("SeatWeld")
+		if weld then weld:Destroy() end
+		W.toast(p, "Three wrong PINs. The CyberCab threw you out.", "alarm")
 	else
 		require(script.Parent.Tower).trap(name, p)
 	end

@@ -4,7 +4,7 @@ local DSS = game:GetService("DataStoreService")
 local Levels = require(script.Parent:WaitForChild("Levels"))
 
 local P = {}
-P.RANKS = { { 0, "Script Kiddie" }, { 150, "Apprentice" }, { 600, "Hacker" }, { 1300, "Elite" }, { 2400, "Cyber Legend" } }
+P.RANKS = { { 0, "Script Kiddie" }, { 150, "Apprentice" }, { 600, "Hacker" }, { 1300, "Elite" }, { 2600, "Cyber Legend" } }
 P.Changed = Instance.new("BindableEvent")
 
 local store
@@ -75,7 +75,7 @@ end
 local function save(p)
 	local d = data[p]
 	if not d or not store then return end
-	pcall(function() store:SetAsync("u" .. p.UserId, { xp = d.xp, flags = d.flags }) end)
+	pcall(function() store:SetAsync("u" .. p.UserId, { xp = d.xp, flags = d.flags, bonus = d.bonus }) end)
 end
 
 function P.submit(p, flag)
@@ -98,6 +98,20 @@ function P.submit(p, flag)
 	return "That flag is not valid. Flags are case sensitive and include FLAG{ }."
 end
 
+-- one-off bonus XP (getaways), keyed so it can only be earned once
+function P.hasBonus(p, key) return data[p] ~= nil and data[p].bonus[key] == true end
+function P.bonus(p, key, xp)
+	local d = data[p]
+	if not d or d.bonus[key] then return false end
+	local before = P.rankOf(d.xp)
+	d.bonus[key] = true
+	d.xp += xp
+	P.push(p)
+	task.spawn(save, p)
+	if remotes and P.rankOf(d.xp) ~= before then remotes.Toast:FireClient(p, "RANK UP: " .. P.rankOf(d.xp), "rank") end
+	return true
+end
+
 local function onJoin(p)
 	local ls = Instance.new("Folder"); ls.Name = "leaderstats"; ls.Parent = p
 	local xp = Instance.new("IntValue"); xp.Name = "XP"; xp.Parent = ls
@@ -105,7 +119,7 @@ local function onJoin(p)
 	local flags = Instance.new("IntValue"); flags.Name = "Flags"; flags.Parent = ls
 	local saved
 	if store then pcall(function() saved = store:GetAsync("u" .. p.UserId) end) end
-	data[p] = { xp = saved and saved.xp or 0, flags = saved and saved.flags or {} }
+	data[p] = { xp = saved and saved.xp or 0, flags = saved and saved.flags or {}, bonus = saved and saved.bonus or {} }
 	P.push(p)
 end
 
