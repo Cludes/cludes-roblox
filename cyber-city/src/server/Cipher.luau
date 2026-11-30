@@ -29,7 +29,11 @@ function C.b64dec(s)
 			if idx then count += 1 end
 		end
 		local bytes = { math.floor(n / 65536) % 256, math.floor(n / 256) % 256, n % 256 }
-		for k = 1, count - 1 do table.insert(out, string.char(bytes[k])) end
+		for k = 1, count - 1 do
+			-- a typo usually decodes to unprintable bytes: show them as ? so the mistake is visible
+			local c = bytes[k]
+			table.insert(out, (c == 10 or (c >= 32 and c <= 126)) and string.char(c) or "?")
+		end
 	end
 	return table.concat(out)
 end
