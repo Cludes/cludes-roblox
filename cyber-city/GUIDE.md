@@ -8,7 +8,7 @@ How to run the game and help a player through it: one section per level, then th
 
 - [Running the game](#running-the-game)
 - [Levels at a glance](#levels-at-a-glance)
-- Levels: [1 Password House](#level-1-password-house) · [2 Cipher Cottage](#level-2-cipher-cottage) · [3 The Mansion](#level-3-the-mansion) · [4 The Web Lab](#level-4-the-web-lab) · [5 The Detective Den](#level-5-the-detective-den) · [6 The Key Fob](#level-6-the-key-fob) · [Final boss: The Tower](#final-boss-the-tower)
+- Levels: [1 Password House](#level-1-password-house) · [2 Cipher Cottage](#level-2-cipher-cottage) · [3 The Mansion](#level-3-the-mansion) · [4 The Web Lab](#level-4-the-web-lab) · [5 The Detective Den](#level-5-the-detective-den) · [6 The Key Fob](#level-6-the-key-fob) · [7 to 16: the course levels](#levels-7-to-16-the-course-levels) · [Final boss: The Tower](#final-boss-the-tower)
 - [Around town](#around-town): cars, the rocket car, the taxi, time trials, getaways
 - [The terminal](#the-terminal)
 - [Progress and saving](#progress-and-saving)
@@ -22,7 +22,9 @@ How to run the game and help a player through it: one section per level, then th
 - **Players join from the Roblox app**, not Studio: https://www.roblox.com/games/98808864342119. Give a player **Play** permission in Game Settings > Permissions; only people who build with you need **Edit**, and an editor can read every answer the server knows.
 - **Publishing:** saving in Studio doesn't reach players. Use **File > Publish to Roblox** after changes.
 - **Helping a player:** join their server, type `secrets` at a terminal, and use the clue column in each level below to nudge them before giving an answer away.
-- **Flags must be earned:** HQ only accepts a flag the player has actually uncovered in the level (it has to have appeared on their screen; for the mansion, they have to stand by the vault hologram). A copied flag gets "Nice try!".
+- **Flags must be earned:** HQ only accepts a flag the player has actually uncovered in the level (it has to have appeared on their screen; for the mansion, they have to stand by the vault hologram). A copied flag gets "Nice try!". For the mansion the vault has to be open.
+- **Steps must be earned in order:** a device behind a locked door (Kevin's laptop, Grandma's PC, every Tower floor) ignores anyone who didn't get through that door themselves in the same session, so teleporting or flying to a later step gets nothing.
+- **Nobody wins without everything:** the Tower opens only once every other level (all 15) is handed in.
 - **Your batsuit:** the place owner spawns in it (R6 and R15 both fit). Anyone can put it on at the suit display in the mansion's cave.
 
 ## Levels at a glance
@@ -35,9 +37,19 @@ How to run the game and help a player through it: one section per level, then th
 | 4 | The Web Lab | Page source, robots.txt, cookies | 250 | East side of the ring | Yes |
 | 5 | The Detective Den | Reading logs, spotting brute force | 300 | South-west side of the ring | No |
 | 6 | The Key Fob | Radio replay attacks | 200 | Race track pits, west of the mansion plaza | Yes |
+| 7 | The Server Farm | Ports and services (W2) | 200 | ByteShop (east shops) | Yes |
+| 8 | The Bank | SQL injection (W4) | 300 | North-west side of the ring | Yes |
+| 9 | The Post Office | Layers of encoding (W5) | 250 | Corner Store (east shops) | Yes |
+| 10 | The Archive | File forensics (W6/W9) | 300 | North side of the ring | Yes |
+| 11 | Cafe 404 Wi-Fi | Packet sniffing (W6) | 300 | Cafe 404 (east shops) | Yes |
+| 12 | The Arcade | Reverse engineering (W7) | 350 | North-east side of the ring | Yes |
+| 13 | Pixel Pizza | Client-side checks (W8) | 250 | Pixel Pizza (east shops) | Yes |
+| 14 | The Gallery | Hidden data in images (W9) | 300 | East side, south of the Web Lab | Yes |
+| 15 | The Guessing Vault | Binary search (W10) | 250 | South-east side of the ring | Yes |
+| 16 | The Library | Vigenere cipher (W11) | 350 | South-west side of the ring | Yes |
 | Boss | The Tower | Phishing, hash cracking, traps, a bomb | 1000 | West side of the ring (the skyscraper) | No |
 
-All flags total 2600 XP, which is Cyber Legend. Getaways add up to 150 more. The Tower opens once Levels 1, 2, 4 and 5 are handed in.
+All flags total 5450 XP, which is Cyber Legend. The Tower opens once every other level is handed in. Week numbers (W) refer to the 12-week course.
 
 ---
 
@@ -217,9 +229,66 @@ The smart house (`../smart-house`). Get into the cave, beat the laser corridor, 
 
 ---
 
+## Levels 7 to 16: the course levels
+
+Each one has a terminal kiosk and a LEVEL sign outside its building. Every answer is random per server (`secrets` shows them).
+
+### Level 7: The Server Farm (ByteShop, `farm-console`)
+- **Teaches:** finding open ports and talking to services (week 2).
+- **Steps:** `nmap` lists ports 22, 80, 8080 and one random high port. `nc 8080` shows a dev note with the backdoor port and its password. `nc <port> <password>` prints the flag.
+- **Hint ladder:** "What doors are open on this machine?" then "Read what each port says."
+
+### Level 8: The Bank (`bank-login`)
+- **Teaches:** SQL injection (week 4).
+- **Steps:** any login shows the SQL query it runs. `login admin'-- x` (or a password of `' OR '1'='1`) turns the password check into a comment and logs in.
+- **Hint ladder:** "Look at the query: where does your typing go?" then "How do you end a piece of text early in SQL, and how do you comment out the rest?"
+
+### Level 9: The Post Office (Corner Store, `post-parcel`)
+- **Teaches:** recognising encodings (week 5).
+- **Steps:** `cat parcel.txt`, then `peel <type>` three times. ROT13 is always the inner layer; the outer two are a random pair of base64, hex and binary. `peel reset` undoes a wrong guess.
+- **Hint ladder:** "What characters does it use?" Binary is 0/1, hex is 0-9 and a-f, base64 mixes cases and may end in =.
+
+### Level 10: The Archive (`archive-pc`)
+- **Teaches:** a file's name can lie; its bytes don't (weeks 6 and 9).
+- **Steps:** `file` on each file finds the one that's really a zip (random name). `unzip` it, `file inner.zip`, `unzip inner.zip`, `cat flag.txt`.
+- **Hint ladder:** "Is every file what its name says?"
+
+### Level 11: Cafe 404 Wi-Fi (`cafe-pcap`, then `cafe-router`)
+- **Teaches:** sniffing plain-text logins (week 6).
+- **Steps:** `pcap` lists 8 packets; one is `HTTP POST /login`. `follow <n>` shows `user=...&pass=...`. `scan`, `connect cafe-router`, log in with those, `cat flag.txt`.
+- **Hint ladder:** "Which packet isn't encrypted and looks like a login?"
+
+### Level 12: The Arcade (`arcade-cabinet`)
+- **Teaches:** reading a program to find its secret (week 7).
+- **Steps:** `strings arcade.bin` points to check.lua. `cat check.lua` shows three pieces a, b and c, and that the key is `c .. a .. b`. `unlock` that.
+- **Hint ladder:** "What order does it join the pieces in?"
+
+### Level 13: Pixel Pizza (`pizza-site`)
+- **Teaches:** never check passwords in the browser (week 8).
+- **Steps:** `curl /` shows `<script src="/staff.js">`. `curl /staff.js` shows a base64 SECRET. `decode b64` it, then `unlock` the code.
+- **Hint ladder:** "What else does the page load?" then "atob means decode base64."
+
+### Level 14: The Gallery (`gallery-pc`)
+- **Teaches:** metadata and hidden data in images (week 9).
+- **Steps:** `exif` each photo; one has "Comment: the passphrase is my name" and an artist. `steghide <that photo> <artist>` prints the flag (passphrase not case-sensitive).
+- **Hint ladder:** "Photos carry hidden details. Check them all."
+
+### Level 15: The Guessing Vault (`guess-vault`)
+- **Teaches:** binary search (week 10).
+- **Steps:** `guess` a number from 1 to 1000; 10 tries with HIGHER/LOWER. Always guess the middle of what's left. Running out picks a new number.
+- **Hint ladder:** "Each guess should cut what's left in half."
+
+### Level 16: The Library (`library-pc`)
+- **Teaches:** the Vigenere cipher needs its key (week 11).
+- **Clue:** the FEATURED BOOK poster outside the library shows the key (random each server).
+- **Steps:** `cat note.txt`, then `vigenere <book> <note text>`.
+- **Hint ladder:** "The readme says where the key is." then "Look outside."
+
+---
+
 ## Final boss: The Tower
 
-The 230-stud skyscraper. Badge reader at the gate (`tower-gate`): type `access` once Levels 1, 2, 4 and 5 are handed in. Each floor's terminal sends them up in the lift, and dying puts them back on the highest floor they reached.
+The 230-stud skyscraper. Badge reader at the gate (`tower-gate`): type `access` once every other level is handed in. Each floor's terminal only answers someone who beat the floor below in the same session. Each floor's terminal sends them up in the lift, and dying puts them back on the highest floor they reached.
 
 | | |
 |---|---|
@@ -301,7 +370,13 @@ Walk up and press **E** (Drive), steer with WASD, jump to get out (you land besi
 | `scan`, `connect <device>`, `disconnect` | find and jump to other devices | Kevin's laptop |
 | `login <user> <password>`, `unlock <code>` | log in, open a lock | doors, routers, the Tower |
 | `access` | badge reader | the Tower gate |
-| `decode b64/rot13/hex <text>`, `caesar <shift> <text>`, `hash <text>` | codebreaking tools | everywhere |
+| `decode b64/rot13/hex/bin <text>`, `caesar <shift> <text>`, `hash <text>`, `vigenere <key> <text>` | codebreaking tools | everywhere |
+| `nmap`, `nc <port> [password]` | find and talk to services | the Server Farm |
+| `peel b64/hex/rot13/bin`, `peel reset` | unwrap a parcel | the Post Office |
+| `file`, `strings`, `unzip <file>` | file forensics | the Archive, the Arcade |
+| `pcap`, `follow <n>` | read captured traffic | Cafe 404 |
+| `exif <image>`, `steghide <image> <passphrase>` | image metadata, hidden messages | the Gallery |
+| `guess <number>` | the higher/lower vault | the Guessing Vault |
 | `curl <path>`, `cookie <name>=<value>` | browse a website | the Web Lab |
 | `grep <word> <file>` | search a file | devices with files |
 | `sniff`, `replay <code>` | radio | the Key Fob sniffer |
@@ -312,7 +387,7 @@ Walk up and press **E** (Drive), steer with WASD, jump to get out (you land besi
 
 ## Progress and saving
 
-- **Ranks:** Script Kiddie 0, Apprentice 150, Hacker 600, Elite 1300, Cyber Legend 2600.
+- **Ranks:** Script Kiddie 0, Apprentice 300, Hacker 1200, Elite 2800, Cyber Legend 5450 (every flag).
 - **What's saved:** XP, handed-in flags, found flags, getaway bonuses and car keys go in the DataStore `CyberCity_v1` (key `u<userId>`). Best laps go in the OrderedDataStore `CyberCity_laps_v1`.
 - **When:** on every hand-in, bonus and key, when leaving, and at shutdown. Failed saves retry, and a 60 s autosave tries again.
 - **Safety:** if a player's save can't be loaded, that visit is never saved, so a glitch can't wipe them to zero. They get a message to rejoin.

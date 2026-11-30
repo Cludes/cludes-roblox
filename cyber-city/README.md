@@ -15,7 +15,8 @@ Cyber Court is a round garden town, laid out like Brondby Haveby in Denmark: a r
 | **South-west: Level 5, The Detective Den** | Forensics: dig through a hacked server's login log and name the attacker's IP (grep) |
 | **North: Level 3, The Mansion** | The smart house, out along the road to the plaza: the cave, the laser corridor and the vault |
 | **Race track pits: Level 6, The Key Fob** | Radio replay attacks: a locked supercar and a key fob sniffer. Record the owner's unlock code and send it again (sniff, replay). The supercar is the prize, and the fastest car on the track |
-| **West: FINAL BOSS, The Tower** | A 230-stud neon skyscraper that looms over the whole town. Five floors: a phishing inbox (poison gas), a hash-cracking hall (laser sweep), a lava run, a timed bomb, and a roof with a spinning blade. Each floor gives a piece of the master password. Needs Levels 1, 2, 4 and 5 |
+| **Levels 7 to 16** | Ten more levels from the mentoring course, in the modern houses and the shops: ports and nc, SQL injection, layered encodings, file forensics, packet sniffing, reverse engineering, client-side checks, image steganography, binary search and the Vigenere cipher |
+| **West: FINAL BOSS, The Tower** | A 230-stud neon skyscraper that looms over the whole town. Five floors: a phishing inbox (poison gas), a hash-cracking hall (laser sweep), a lava run, a timed bomb, and a roof with a spinning blade. Each floor gives a piece of the master password. Needs every other level |
 | **The other lots** | Modern houses with pools, terraces, flower beds, sheds and vegetable patches |
 
 Levels 4 and 5 are walk-in: the front door slides open as you approach (any part tagged `AutoDoor` does this, see `AutoDoors.server.luau`). The Web Lab is a server room with racks and a live dashboard screen; the Detective Den has a corkboard of red-string clues, filing cabinets and the hacked server.
@@ -49,7 +50,7 @@ Three wrong logins or codes trigger a lockout and a trap. Press **M** for the mi
 
 ## Progress
 
-XP and captured flags save in a DataStore. Getaway bonuses add to it. Ranks: Script Kiddie (0), Apprentice (150), Hacker (600), Elite (1300), Cyber Legend (2600, every flag). Best lap times save in an OrderedDataStore.
+XP and captured flags save in a DataStore. Getaway bonuses add to it. Ranks: Script Kiddie (0), Apprentice (300), Hacker (1200), Elite (2800), Cyber Legend (5450, every flag). Best lap times save in an OrderedDataStore.
 
 ## Security design
 
