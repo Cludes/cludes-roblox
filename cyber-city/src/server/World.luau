@@ -119,4 +119,37 @@ task.spawn(function()
 	end
 end)
 
+---------------- this server's secrets on the clues around town ----------------
+-- Levels rolls new passwords and codes for every server; the clues have to match them.
+local S = require(script.Parent.Levels).secrets
+local C = require(script.Parent.Cipher)
+local function setText(part, text)
+	local label = part and part:FindFirstChildWhichIsA("TextLabel", true)
+	if label then label.Text = text end
+end
+setText(city.PasswordHouse:FindFirstChild("KennelPlaque", true), S.dog:upper() .. "\nadopted " .. S.year)
+setText(city.PasswordHouse:FindFirstChild("RouterSticker", true), "NETGEAR-ish R7\nDefault login\nuser: admin\npass: " .. S.router)
+setText(city.CipherCottage:FindFirstChild("Chalkboard", true),
+	'Visitors, the door\ncode is:\n<font face="Code" size="25">' .. C.b64enc("code is " .. S.door) .. "</font>")
+setText(city.CipherCottage:FindFirstChild("FamilyPhoto", true), "Grandma\n+ my " .. S.shift .. " favourite grandkids")
+for _, note in city.Modern:GetDescendants() do
+	if note:IsA("TextLabel") and note.Text:find("203.0.113.", 1, true) then note.Text = S.ip .. " ??" end
+end
+setText(city.Tower:FindFirstChild("Serial"), "SN " .. S.serial)
+
+-- the mansion's flag is a hologram inside the vault: standing next to it counts as finding it
+local HOLO_RANGE = 7 -- only reaches inside the vault (the keypad outside is 11 studs away)
+local holo = workspace:FindFirstChild("SmartHouse") and workspace.SmartHouse:FindFirstChild("FlagHolo", true)
+if holo then
+	task.spawn(function()
+		while true do
+			for _, p in Players:GetPlayers() do
+				local root = p.Character and p.Character:FindFirstChild("HumanoidRootPart")
+				if root and (root.Position - holo.Position).Magnitude < HOLO_RANGE then require(script.Parent.Progress).earn(p, "BOSS") end
+			end
+			task.wait(1)
+		end
+	end)
+end
+
 return W

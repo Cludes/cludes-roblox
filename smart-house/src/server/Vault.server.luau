@@ -14,8 +14,9 @@ local start = wing:WaitForChild("LaserStart")
 -- vault code: a ServerStorage attribute, like the alarm code
 local CODE = game:GetService("ServerStorage"):GetAttribute("VaultCode")
 if typeof(CODE) ~= "string" or #CODE ~= 4 then
+	-- no fixed code: a new random one every server (the clue notes always show the current code)
 	CODE = tostring(math.random(1000, 9999))
-	warn("[SmartHouse] No 4-digit VaultCode attribute on ServerStorage. Using random code " .. CODE)
+	game:GetService("ServerStorage"):SetAttribute("VaultCode", CODE)
 end
 Core.VAULT_CODE = CODE
 

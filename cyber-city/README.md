@@ -55,7 +55,7 @@ XP and captured flags save in a DataStore. Getaway bonuses add to it. Ranks: Scr
 
 The same rules as the smart house: the client only sends a line of text. Every file, password, code and flag lives in a server-only module, every command is rate limited, terminals only answer players standing next to them, and wrong guesses lock you out.
 
-`src/server/Levels.luau` holds every mission, password, code and flag (all invented for the game). It sits in ServerScriptService, so players' clients can never read it in game, but **reading it here spoils the levels**: play first.
+`src/server/Levels.luau` holds every mission and puzzle, but **not the answers**: every password, code and PIN is rolled fresh each time a server starts, and the clues around town are rewritten to match. HQ also only accepts a flag the player has actually uncovered in the level, so copying answers from here gets you nowhere. The place owner can type `secrets` at a terminal to see the current server's values.
 
 [GUIDE.md](GUIDE.md) is the owner's guide: every walkthrough, code and flag, where everything is, and how each system works (full spoilers).
 

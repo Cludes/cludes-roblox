@@ -218,6 +218,9 @@ local function run(p, s, line)
 		if cmd == "ride" then return Taxi.ride(p, a[2]) end
 		if not s.auth[s.host] then return "turbo: service technicians only. Log in first." end
 		return Taxi.turbo(a[2])
+	elseif cmd == "secrets" and p.UserId == game.CreatorId then
+		-- the place owner only: this server's random answers
+		return Levels.secretsText()
 	elseif cmd == "submit" then
 		if not h.hq then return "Flags are handed in at Cyber HQ." end
 		if not a[2] then return "usage: submit FLAG{...}" end
@@ -257,7 +260,10 @@ remotes.Terminal.OnServerInvoke = function(p, line)
 	if os.clock() - s.last < 0.15 then return "Slow down." end
 	s.last = os.clock()
 	local ok, out = pcall(run, p, s, line)
-	if ok and type(out) == "string" and out:find("FLAG{", 1, true) and not Levels.hosts[s.host].hq then Chase.flagSeen(p, out, s.part) end
+	if ok and type(out) == "string" and not Levels.hosts[s.host].hq then
+		Progress.notice(p, out)
+		if out:find("FLAG{", 1, true) then Chase.flagSeen(p, out, s.part) end
+	end
 	return ok and out or "Error running that command."
 end
 

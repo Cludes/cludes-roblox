@@ -79,13 +79,38 @@ local function save(p)
 	local d = data[p]
 	if not d or not store or not d.loaded then return end
 	d.dirty = false
-	local value = { xp = d.xp, flags = d.flags, bonus = d.bonus, keys = d.keys }
+	local value = { xp = d.xp, flags = d.flags, bonus = d.bonus, keys = d.keys, found = d.found }
 	for attempt = 1, 3 do
 		if pcall(function() store:SetAsync("u" .. p.UserId, value) end) then return end
 		task.wait(2 * attempt)
 	end
 	d.dirty = true
 	warn("[CyberCity] could not save progress for " .. p.Name)
+end
+
+-- flags only count once the player has uncovered them in the level (so a flag copied from
+-- somewhere else is refused at HQ). Terminal shows every output line to notice(); a level is
+-- found once all of its proof lines (default: the flag itself) have appeared on that player's screen.
+function P.earn(p, id)
+	local d = data[p]
+	if not d or d.found[id] then return end
+	d.found[id] = true
+	task.spawn(save, p)
+end
+function P.notice(p, text)
+	local d = data[p]
+	if not d then return end
+	for _, m in Levels.missions do
+		if not d.found[m.id] then
+			d.seen[m.id] = d.seen[m.id] or {}
+			local all = true
+			for i, line in m.proof or { m.flag } do
+				if text:find(line, 1, true) then d.seen[m.id][i] = true end
+				if not d.seen[m.id][i] then all = false end
+			end
+			if all then P.earn(p, m.id) end
+		end
+	end
 end
 
 -- car keys won in a level (the supercar), kept even before the flag is handed in
@@ -103,6 +128,9 @@ function P.submit(p, flag)
 	for _, m in Levels.missions do
 		if flag == m.flag then
 			if d.flags[m.id] then return "Already captured: " .. m.name end
+			if not d.found[m.id] then
+				return "Nice try! HQ only accepts flags you've uncovered yourself. Go and find it in " .. m.name .. "."
+			end
 			local before = P.rankOf(d.xp)
 			d.flags[m.id] = true
 			d.xp += m.xp
@@ -147,7 +175,7 @@ local function onJoin(p)
 	end
 	if not p.Parent then return end
 	data[p] = { xp = saved and saved.xp or 0, flags = saved and saved.flags or {}, bonus = saved and saved.bonus or {},
-		keys = saved and saved.keys or {}, loaded = ok }
+		keys = saved and saved.keys or {}, found = saved and saved.found or {}, seen = {}, loaded = ok }
 	for name in data[p].keys do p:SetAttribute("CarKey_" .. name, true) end
 	P.push(p)
 	if not ok and remotes and not RunService:IsStudio() then
