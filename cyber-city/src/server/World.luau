@@ -19,7 +19,7 @@ local function openDoor(levelName)
 		end
 		d = { base = door.CFrame, decor = decor, v = Instance.new("NumberValue"), token = 0 }
 		d.v.Changed:Connect(function(t)
-			local cf = d.base + Vector3.new(door:GetAttribute("SlideX") * t, 0, 0)
+			local cf = d.base * CFrame.new(door:GetAttribute("SlideX") * t, 0, 0)
 			door.CFrame = cf
 			for _, x in d.decor do x.part.CFrame = cf * x.offset end
 		end)

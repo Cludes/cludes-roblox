@@ -4,14 +4,18 @@ A small town built around the [smart house](../smart-house), turned into a hacki
 
 ## The town
 
-| Place | What it is |
+Cyber Court is a cul-de-sac: an entry road from the south (shops on one side, the park on the other, an arch at the entrance) ends in a turning circle with a landscaped island. Everything faces the circle:
+
+| Lot | What it is |
 |---|---|
-| **Cyber HQ** | The spawn. Mission board, leaderboard, rank ladder, and the terminal where flags are submitted |
-| **Level 1: Password House** | Breaking logins: clues around the yard, a smart lock, a laser hallway, a laptop and a router |
-| **Level 2: Cipher Cottage** | Codebreaking: a base64 door code, then four messages hidden with ROT13, hex, Caesar and base64 |
-| **Final Boss: The Mansion** | The smart house: get into the cave, beat the laser corridor and open the vault |
-| **Main Street** | Shops (Byte Shop, Corner Store, Cafe 404, Pixel Pizza), a town park with a fountain and a playground, houses, trees, a bus stop |
-| **Coming soon** | Two fenced plots for the next levels |
+| **East: Cyber HQ** | The spawn. Mission board, leaderboard, rank ladder, and the terminal where flags are submitted |
+| **North-west: Level 1, Password House** | Breaking logins: clues around the yard, a smart lock, a laser hallway, a laptop and a router |
+| **North-east: Level 2, Cipher Cottage** | Codebreaking: a base64 door code, then four messages hidden with ROT13, hex, Caesar and base64 |
+| **North: Level 3, The Mansion** | The smart house, up the short road past the plaza: the cave, the laser corridor and the vault |
+| **West: FINAL BOSS, The Tower** | Five floors: a phishing inbox (poison gas), a hash-cracking hall (laser sweep), a lava run, a timed bomb, and a roof with a spinning blade. Each floor gives a piece of the master password. Needs Levels 1 and 2 |
+| **South-west and south-east** | Two modern houses with pools |
+
+The place owner spawns in a batsuit; anyone can suit up at the display in the mansion's cave.
 
 ## The terminal
 
@@ -19,6 +23,7 @@ Walk up to any screen, keypad or laptop and press **E**. Commands:
 
 ```
 help, missions, hint, whoami, clear, exit
+hash <text>, access, cut <colour>
 ls, cat <file>
 scan, connect <device>, disconnect
 login <user> <password>, unlock <code>
@@ -30,7 +35,7 @@ Three wrong logins or codes trigger a lockout and a trap. Press **M** for the mi
 
 ## Progress
 
-XP and captured flags save in a DataStore. Ranks: Script Kiddie (0), Apprentice (150), Hacker (350), Elite (600), Cyber Legend (850).
+XP and captured flags save in a DataStore. Ranks: Script Kiddie (0), Apprentice (150), Hacker (350), Elite (850), Cyber Legend (1850, every flag).
 
 ## Security design
 

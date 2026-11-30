@@ -76,18 +76,18 @@ local function gas()
 end
 
 local sweeping = false
+local sweepStart = T.SweepLaser.CFrame -- the laser sweeps along its own X axis
 local function sweep()
 	if sweeping then return end
 	sweeping = true
 	local laser = T.SweepLaser
-	local x0, x1 = 156.6, 183.4
 	laser.Transparency = 0
 	local params = OverlapParams.new()
 	params.FilterType = Enum.RaycastFilterType.Include
 	local t0 = os.clock()
 	while os.clock() - t0 < 2.6 do
 		local a = (os.clock() - t0) / 2.6
-		laser.Position = Vector3.new(x0 + (x1 - x0) * a, laser.Position.Y, laser.Position.Z)
+		laser.CFrame = sweepStart * CFrame.new(26.8 * a, 0, 0)
 		local chars = {}
 		for _, p in Players:GetPlayers() do if p.Character then table.insert(chars, p.Character) end end
 		params.FilterDescendantsInstances = chars
@@ -98,7 +98,7 @@ local function sweep()
 		task.wait()
 	end
 	laser.Transparency = 1
-	laser.Position = Vector3.new(x0, laser.Position.Y, laser.Position.Z)
+	laser.CFrame = sweepStart
 	sweeping = false
 end
 
