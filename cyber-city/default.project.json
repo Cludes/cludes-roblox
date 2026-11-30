@@ -11,6 +11,9 @@
       "StarterPlayerScripts": {
         "CyberCityClient": {
           "$path": "src/client/CyberCityClient.client.luau"
+        },
+        "CarDriver": {
+          "$path": "src/client/CarDriver.client.luau"
         }
       }
     }

@@ -14,12 +14,12 @@ Cyber Court is a round garden town, laid out like Brondby Haveby in Denmark: a r
 | **East: Level 4, The Web Lab** | Websites: read the page source, follow robots.txt to a hidden admin panel, and get in by changing a cookie (curl, cookie) |
 | **South-west: Level 5, The Detective Den** | Forensics: dig through a hacked server's login log and name the attacker's IP (grep) |
 | **North: Level 3, The Mansion** | The smart house, out along the road to the plaza: the cave, the laser corridor and the vault |
-| **West: FINAL BOSS, The Tower** | Five floors: a phishing inbox (poison gas), a hash-cracking hall (laser sweep), a lava run, a timed bomb, and a roof with a spinning blade. Each floor gives a piece of the master password. Needs Levels 1, 2, 4 and 5 |
+| **West: FINAL BOSS, The Tower** | A 230-stud neon skyscraper that looms over the whole town. Five floors: a phishing inbox (poison gas), a hash-cracking hall (laser sweep), a lava run, a timed bomb, and a roof with a spinning blade. Each floor gives a piece of the master password. Needs Levels 1, 2, 4 and 5 |
 | **The other lots** | Modern houses with pools, terraces, flower beds, sheds and vegetable patches |
 
 Levels 4 and 5 are walk-in: the front door slides open as you approach (any part tagged `AutoDoor` does this, see `AutoDoors.server.luau`). The Web Lab is a server room with racks and a live dashboard screen; the Detective Den has a corkboard of red-string clues, filing cabinets and the hacked server.
 
-Trees and parked cars are Creator Store models with every script stripped out before use. The place owner spawns in a batsuit; anyone can suit up at the display in the mansion's cave.
+Trees and parked cars are Creator Store models with every script stripped out before use. Two of the cars can be driven: walk up, press **E** (Drive), steer with WASD, and jump to get out. A car left alone drives itself back to its bay after a minute (any model tagged `DriveCar` works, see `Cars.server.luau` and `CarDriver.client.luau`). The place owner spawns in a batsuit; anyone can suit up at the display in the mansion's cave.
 
 ## The terminal
 
@@ -51,8 +51,8 @@ The same rules as the smart house: the client only sends a line of text. Every f
 ## Layout
 
 ```
-src/server/   ServerScriptService.CyberCity (Cipher, Progress, World, Tower, Levels modules; Terminal, Boards, Batsuit, AutoDoors scripts)
-src/client/   StarterPlayerScripts.CyberCityClient (HUD, missions panel, terminal window, toasts)
+src/server/   ServerScriptService.CyberCity (Cipher, Progress, World, Tower, Levels modules; Terminal, Boards, Batsuit, AutoDoors, Cars scripts)
+src/client/   StarterPlayerScripts.CyberCityClient (HUD, missions panel, terminal window, toasts) and CarDriver
 ```
 
 ## Adding a level

@@ -20,7 +20,7 @@ L.missions = {
 	{ id = "BOSS", name = "Level 3: The Mansion", topic = "Everything so far", xp = 500, where = "North, across the street",
 		brief = "Find a way into the cave under the mansion, beat the laser corridor and open the vault.",
 		flag = "FLAG{i_am_the_night}" },
-	{ id = "TOWER", name = "FINAL BOSS: The Tower", topic = "Phishing, hashes, traps, bombs", xp = 1000, where = "Far east along Main Street",
+	{ id = "TOWER", name = "FINAL BOSS: The Tower", topic = "Phishing, hashes, traps, bombs", xp = 1000, where = "West side of the ring",
 		brief = "Five floors of puzzles and death traps. Clear Levels 1, 2, 4 and 5 to get in. Each floor gives you one piece of the master password.",
 		flag = "FLAG{you_beat_the_tower}" },
 }
