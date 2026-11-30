@@ -36,6 +36,27 @@ S.serial = "CT-4X" .. pick({ "7", "3", "5", "9", "2", "4", "6", "8", "K", "Q", "
 local last = S.serial:sub(-1)
 S.wire = last:match("%a") and "blue" or (tonumber(last) % 2 == 0) and "yellow" or "green"
 
+-- Levels 7-16
+local WORDS = { "falcon", "copper", "nebula", "pickle", "rocket", "walrus", "glacier", "pepper", "lantern", "marble", "comet", "biscuit" }
+S.ncPort = rng:NextInteger(2000, 9999)
+S.ncWord = pick(WORDS) .. rng:NextInteger(10, 99)
+-- ROT13 is always the innermost layer (where it looks like scrambled words); the outer two are random
+S.layers = { "rot13" }
+do
+	local pool = { "b64", "hex", "bin" }
+	for _ = 1, 2 do table.insert(S.layers, table.remove(pool, rng:NextInteger(1, #pool))) end
+end
+S.disguise = pick({ "holiday.jpg", "cat.png", "song.mp3", "homework.docx" })
+S.cafeUser = pick({ "jess", "marco", "priya", "tom", "aiko", "sam" })
+S.cafePass = pick(WORDS) .. rng:NextInteger(100, 999)
+S.packet = rng:NextInteger(3, 7)
+S.arcade = { hex4():sub(1, 3), hex4():sub(1, 3), hex4():sub(1, 3) }
+S.arcadeKey = S.arcade[3] .. S.arcade[1] .. S.arcade[2]
+S.pizza = pick({ "pepperoni", "margherita", "hawaiian", "supreme", "veggie" }) .. rng:NextInteger(10, 99)
+S.artist = pick({ "Monet", "Kahlo", "Hokusai", "Banksy", "Vermeer", "Okeeffe" })
+S.stegFile = pick({ "sunset.jpg", "harbour.jpg", "portrait.png" })
+S.book = pick({ "DUNE", "HOBBIT", "MATILDA", "WONDER", "HOLES", "CORALINE" })
+
 local L = {}
 
 L.missions = {
@@ -54,11 +75,41 @@ L.missions = {
 	{ id = "L6", name = "Level 6: The Key Fob", topic = "Radio replay attacks", xp = 200, where = "Race track pits: up the road, then west past the mansion",
 		brief = "A supercar sits locked in the race track pits. Its key fob talks to it by radio. Listen in, then make the car think you're the owner.",
 		flag = "FLAG{replay_attack_unlocked}" },
+	{ id = "L7", name = "Level 7: The Server Farm", topic = "Ports and services", xp = 200, where = "ByteShop, in the shops on the east side",
+		brief = "The ByteShop has a server in the back. Find out what's running on it and get in through a door someone forgot to close.",
+		flag = "FLAG{open_ports_tell_stories}" },
+	{ id = "L8", name = "Level 8: The Bank", topic = "SQL injection", xp = 300, where = "North-west side of the ring",
+		brief = "CyberBank's login builds its database query from whatever you type. Log in as admin without knowing the password.",
+		flag = "FLAG{sql_injection_breaks_logins}" },
+	{ id = "L9", name = "Level 9: The Post Office", topic = "Layers of encoding", xp = 250, where = "Corner Store, in the shops on the east side",
+		brief = "A parcel wrapped in three layers of encoding. Work out what each layer is and peel it off.",
+		flag = "FLAG{peel_every_layer}" },
+	{ id = "L10", name = "Level 10: The Archive", topic = "File forensics", xp = 300, where = "North side of the ring",
+		brief = "The evidence is hidden in a file that isn't what its name says. Find it, then keep opening.",
+		flag = "FLAG{files_hide_inside_files}" },
+	{ id = "L11", name = "Level 11: Cafe 404 Wi-Fi", topic = "Packet sniffing", xp = 300, where = "Cafe 404, in the shops on the east side",
+		brief = "You captured traffic on the cafe's open Wi-Fi. Someone logged in to the router while you were listening.",
+		flag = "FLAG{plaintext_passwords_get_sniffed}" },
+	{ id = "L12", name = "Level 12: The Arcade", topic = "Reverse engineering", xp = 350, where = "North-east side of the ring",
+		brief = "The arcade cabinet wants a key. The program that checks it was left on the machine. Read it.",
+		flag = "FLAG{secrets_in_code_are_not_secret}" },
+	{ id = "L13", name = "Level 13: Pixel Pizza", topic = "Client-side checks", xp = 250, where = "Pixel Pizza, in the shops on the east side",
+		brief = "Pixel Pizza's staff login is checked by the website itself. Find the staff code in what the site sends you.",
+		flag = "FLAG{never_check_passwords_in_the_browser}" },
+	{ id = "L14", name = "Level 14: The Gallery", topic = "Hidden data in images", xp = 300, where = "East side of the ring, south of the Web Lab",
+		brief = "One of the gallery's photos is hiding a message. Find which one, and the passphrase that opens it.",
+		flag = "FLAG{pictures_can_hide_messages}" },
+	{ id = "L15", name = "Level 15: The Guessing Vault", topic = "Binary search", xp = 250, where = "South-east side of the ring",
+		brief = "A vault with a number from 1 to 1000. You get 10 guesses and it says higher or lower. Never fail.",
+		flag = "FLAG{binary_search_halves_the_problem}" },
+	{ id = "L16", name = "Level 16: The Library", topic = "Vigenere cipher", xp = 350, where = "South-west side of the ring",
+		brief = "The librarian encrypted a note with a Vigenere cipher. The key is somewhere in the library.",
+		flag = "FLAG{vigenere_needs_a_key}" },
 	{ id = "BOSS", name = "Level 3: The Mansion", topic = "Everything so far", xp = 500, where = "North, across the street",
 		brief = "Find a way into the cave under the mansion, beat the laser corridor and open the vault.",
 		flag = "FLAG{i_am_the_night}" },
 	{ id = "TOWER", name = "FINAL BOSS: The Tower", topic = "Phishing, hashes, traps, bombs", xp = 1000, where = "West side of the ring",
-		brief = "Five floors of puzzles and death traps. Clear Levels 1, 2, 4 and 5 to get in. Each floor gives you one piece of the master password.",
+		brief = "Five floors of puzzles and death traps. Clear every other level to get in. Each floor gives you one piece of the master password.",
 		flag = "FLAG{you_beat_the_tower}" },
 }
 
@@ -79,6 +130,7 @@ L.hosts = {
 		hint = "Who lives here? Check the mailbox. What would they use as a password? The yard has clues.",
 	},
 	["pw-laptop"] = {
+		after = "pw-door", -- only answers once you got in through the front door this session
 		title = "kevin@laptop", ip = "192.168.1.20",
 		banner = "Kevin's laptop. He left it logged in. Try 'ls'.",
 		files = {
@@ -110,6 +162,7 @@ L.hosts = {
 		hint = "The chalkboard text is base64 (letters, numbers, and often = at the end). Try: decode b64 <text>",
 	},
 	["cipher-pc"] = {
+		after = "cipher-door",
 		title = "grandma-pc",
 		banner = "Grandma's old PC. Try 'ls'.",
 		files = {
@@ -187,15 +240,182 @@ L.hosts = {
 		hint = "Read the files. Technicians sometimes leave their login in a config file...",
 	},
 
+
+	-- Level 7: the Server Farm
+	["farm-console"] = {
+		title = "BYTESHOP SERVER", ip = "10.0.0.7",
+		banner = "A server humming in the back of the ByteShop. Find out what's running on it. Try: nmap",
+		ports = {
+			[22] = { name = "ssh", banner = "SSH-2.0-OpenSSH_8.9  (needs a key you don't have)" },
+			[80] = { name = "http", banner = "HTTP/1.1 200 OK\n<h1>ByteShop</h1> Computers, cables, coffee." },
+			[8080] = { name = "http-dev", banner = "DEV CONSOLE\nTODO before launch: remove the debug backdoor on port " .. S.ncPort .. " (password: " .. S.ncWord .. ")" },
+			[S.ncPort] = { name = "unknown", banner = "BACKDOOR v0.1 ... password?   (nc " .. S.ncPort .. " <password>)", password = S.ncWord,
+				success = "Backdoor open.\nFLAG{open_ports_tell_stories}\nEvery open port is a door. Forgotten debug ports are a classic way in." },
+		},
+		hint = "nmap lists the open ports. nc <port> talks to one. Visit every port and read what it says.",
+	},
+
+	-- Level 8: the Bank
+	["bank-login"] = {
+		title = "CYBERBANK ONLINE", sql = true,
+		banner = "Customer login: login <username> <password>\n(The developer says the database query is 'totally secure'.)",
+		successText = "Welcome back, admin!   Balance: $9,999,999\nFLAG{sql_injection_breaks_logins}\nYour typing became part of the SQL query. Real sites use parameterised queries, so input can never become code.",
+		hint = "Read the query it runs. What if your username had a ' to end the text early, then -- to turn the rest of the query into a comment?",
+	},
+
+	-- Level 9: the Post Office
+	["post-parcel"] = {
+		title = "POST OFFICE SORTING",
+		banner = "A parcel nobody can open. Try: ls",
+		parcel = (function()
+			local enc = { b64 = C.b64enc, hex = C.hexenc, rot13 = C.rot13, bin = C.binenc }
+			local s = "Delivered! FLAG{peel_every_layer}"
+			for _, k in S.layers do s = enc[k](s) end
+			return s
+		end)(),
+		files = {
+			["readme.txt"] = "This parcel is wrapped in 3 layers. Each layer is a different encoding: base64, hex, rot13 or binary.\nPeel one layer at a time:  peel b64 | peel hex | peel rot13 | peel bin\nWrong guess? 'peel reset' puts the wrapping back.",
+		},
+		hint = "Binary is only 0s and 1s. Hex is 0-9 and a-f. Base64 mixes upper and lower case and often ends in =. ROT13 looks like scrambled words.",
+	},
+
+	-- Level 10: the Archive
+	["archive-pc"] = {
+		title = "CITY ARCHIVE",
+		banner = "The archive's evidence drive. Something is hidden in these files. Try: ls",
+		files = {
+			["readme.txt"] = "Not every file is what its name says.\nTools: file <name>, strings <name>, unzip <name>",
+			[S.disguise] = "(binary data: try 'file')",
+			["report.pdf"] = "(binary data: try 'file')",
+			["notes.txt"] = "Archivist's notes: the evidence is in a box inside another box. Keep opening.",
+		},
+		kinds = { [S.disguise] = "Zip archive data, at least v2.0 to extract", ["report.pdf"] = "PDF document, version 1.7",
+			["inner.zip"] = "Zip archive data, at least v2.0 to extract", ["box.txt"] = "ASCII text", ["flag.txt"] = "ASCII text" },
+		strings = { [S.disguise] = "PK\ninner.zip\nbox.txt\nPK", ["report.pdf"] = "%PDF-1.7\nQuarterly report\nNothing to see here\n%%EOF",
+			["inner.zip"] = "PK\nflag.txt\nPK" },
+		zips = {
+			[S.disguise] = { ["inner.zip"] = "(binary data: try 'file')", ["box.txt"] = "One box open. There's another one inside." },
+			["inner.zip"] = { ["flag.txt"] = "FLAG{files_hide_inside_files}\nThe name lied, the bytes didn't. 'file' reads the bytes, not the name." },
+		},
+		hint = "Run 'file' on every file. If one is really a zip, unzip it. Then look again.",
+	},
+
+	-- Level 11: Cafe 404 Wi-Fi
+	["cafe-pcap"] = {
+		title = "CAFE 404 WI-FI",
+		banner = "The cafe's open Wi-Fi. You captured some traffic. Try: pcap",
+		pcap = (function()
+			local others = {
+				{ "DNS   query cafe404.com", "Standard query A cafe404.com\nAnswer: 104.21.4.4" },
+				{ "TLS   handshake bank.example", "(encrypted: HTTPS traffic can't be read)" },
+				{ "HTTP  GET /menu.html", "GET /menu.html HTTP/1.1\n\n<h1>Today's specials</h1> Flat white, banana bread" },
+				{ "DNS   query youtube.com", "Standard query A youtube.com" },
+				{ "TLS   application data", "(encrypted: HTTPS traffic can't be read)" },
+				{ "HTTP  GET /wifi-terms.html", "GET /wifi-terms.html HTTP/1.1\n\nBe nice. Don't hack the router." },
+				{ "DNS   query roblox.com", "Standard query A roblox.com" },
+			}
+			local list = {}
+			for i = 1, 8 do
+				if i == S.packet then
+					list[i] = { "HTTP  POST /login  (cafe-router)", "POST /login HTTP/1.1\nHost: cafe-router\nContent-Type: application/x-www-form-urlencoded\n\nuser=" .. S.cafeUser .. "&pass=" .. S.cafePass }
+				else
+					list[i] = table.remove(others, 1)
+				end
+			end
+			return list
+		end)(),
+		network = { "cafe-router" },
+		hint = "pcap lists the packets; follow <number> shows what was inside one. A login sent over plain HTTP isn't encrypted...",
+	},
+	["cafe-router"] = {
+		title = "CAFE ROUTER", ip = "192.168.4.1",
+		banner = "Router admin. Login required: login <user> <password>",
+		users = { [S.cafeUser] = S.cafePass },
+		protectedFiles = { ["flag.txt"] = "FLAG{plaintext_passwords_get_sniffed}\nAnyone on the same Wi-Fi could read that login. HTTPS would have encrypted it." },
+		hint = "You need someone's login. Did anyone log in while you were listening?",
+	},
+
+	-- Level 12: the Arcade
+	["arcade-cabinet"] = {
+		title = "ARCADE: KEY MASTER",
+		banner = "INSERT COIN... or a key. The cabinet's files are open. Try: ls",
+		files = {
+			["arcade.bin"] = "(compiled program: try 'strings')",
+			["check.lua"] = "-- key check. DO NOT SHIP THIS FILE!\nlocal a = \"" .. S.arcade[1] .. "\"\nlocal b = \"" .. S.arcade[2] .. "\"\nlocal c = \"" .. S.arcade[3] .. "\"\nfunction check(key)\n    return key == c .. a .. b   -- .. joins text together\nend",
+		},
+		strings = { ["arcade.bin"] = "INSERT COIN\nHIGH SCORE\nEnter key:\nkey check moved to check.lua\nGAME OVER" },
+		code = S.arcadeKey,
+		successText = "*FANFARE* Free play unlocked!\nFLAG{secrets_in_code_are_not_secret}\nIf a program can check a key, the key is inside the program. Reverse engineers read it.",
+		hint = "strings shows the readable text inside a program. Then read check.lua carefully: in what order does it join the pieces?",
+	},
+
+	-- Level 13: Pixel Pizza
+	["pizza-site"] = {
+		title = "PIXELPIZZA.COM",
+		banner = "Pixel Pizza's ordering site. Staff can unlock the secret menu. Try: curl /",
+		pages = {
+			["/"] = "<html>\n  <h1>Pixel Pizza</h1>\n  <p>Order online!</p>\n  <script src=\"/staff.js\"></script>\n  <p>Staff: unlock <code> for the secret menu</p>\n</html>",
+			["/staff.js"] = "// staff login check (runs in YOUR browser)\nconst SECRET = \"" .. C.b64enc(S.pizza) .. "\";\nfunction check(code) {\n  return code === atob(SECRET);   // atob() decodes base64\n}",
+		},
+		code = S.pizza,
+		successText = "SECRET MENU UNLOCKED\nFLAG{never_check_passwords_in_the_browser}\nThe check ran in your browser, so the answer had to be sent to your browser too.",
+		hint = "The page loads a script. Read it with curl. atob means 'decode base64'.",
+	},
+
+	-- Level 14: the Gallery
+	["gallery-pc"] = {
+		title = "GALLERY ARCHIVE",
+		banner = "The gallery's photo archive. One picture is hiding a message. Try: ls",
+		files = {
+			["readme.txt"] = "Tools: exif <image> shows a photo's hidden details.\nsteghide <image> <passphrase> pulls out a hidden message.",
+			["sunset.jpg"] = "(image: try 'exif')", ["harbour.jpg"] = "(image: try 'exif')", ["portrait.png"] = "(image: try 'exif')",
+		},
+		exif = (function()
+			local t = {}
+			local others = { "Turner", "Hopper", "Cassatt" }
+			for i, f in { "sunset.jpg", "harbour.jpg", "portrait.png" } do
+				if f == S.stegFile then
+					t[f] = "Camera: Canon EOS R6\nDate: 2026:11:02 18:41\nArtist: " .. S.artist .. "\nComment: secret inside. The passphrase is my name."
+				else
+					t[f] = "Camera: Nikon Z5\nDate: 2026:10:" .. (10 + i) .. " 09:15\nArtist: " .. others[i] .. "\nComment: (none)"
+				end
+			end
+			return t
+		end)(),
+		steg = { file = S.stegFile, pass = S.artist, text = "Extracted secret.txt:\nFLAG{pictures_can_hide_messages}\nSteganography hides data inside ordinary-looking files." },
+		hint = "Check every photo with exif. One of them has a comment that tells you the passphrase.",
+	},
+
+	-- Level 15: the Guessing Vault
+	["guess-vault"] = {
+		title = "VAULT 1000",
+		banner = "A number from 1 to 1000. 10 guesses, and it tells you HIGHER or LOWER. Run out and it picks a new number. Try: guess 500",
+		guess = { max = 1000, tries = 10 },
+		successText = "CLUNK. The vault swings open.\nFLAG{binary_search_halves_the_problem}\nHalving what's left every guess finds any number up to 1000 in 10 tries.",
+		hint = "Always guess the middle of what's left: 500, then 250 or 750, and so on.",
+	},
+
+	-- Level 16: the Library
+	["library-pc"] = {
+		title = "LIBRARY CATALOGUE",
+		banner = "The librarian left an encrypted note. Try: ls",
+		files = {
+			["readme.txt"] = "The note is encrypted with the Vigenere cipher.\nThe key is this week's featured book (look around the library).\nTool: vigenere <key> <text>",
+			["note.txt"] = C.vigenere("the librarian hid this FLAG{vigenere_needs_a_key}", S.book),
+		},
+		hint = "Find the featured book on the poster outside. Its title is the key: vigenere <key> <text>",
+	},
+
 	-- FINAL BOSS: the tower
 	["tower-gate"] = {
 		title = "TOWER GATE",
-		banner = "Badge reader. Only agents who cleared Levels 1, 2, 4 and 5 may enter. Type 'access'.",
-		requires = { "L1", "L2", "L4", "L5" },
+		banner = "Badge reader. Only agents who cleared EVERY other level may enter. Type 'access'.",
+		requires = { "L1", "L2", "BOSS", "L4", "L5", "L6", "L7", "L8", "L9", "L10", "L11", "L12", "L13", "L14", "L15", "L16" },
 		onSuccess = "open:Tower", successText = "The gate grinds open. Good luck.",
-		hint = "Finish Levels 1, 2, 4 and 5 and hand in their flags at HQ, then come back.",
+		hint = "Finish every other level and hand in its flag at HQ, then come back. Type 'missions' to see what's left.",
 	},
 	["tower-f1"] = {
+		after = "tower-gate",
 		title = "LOBBY MAIL",
 		banner = "The lobby's mail terminal. The lift code is in this week's email from the Tower admin. Type 'ls'.",
 		files = {
@@ -209,6 +429,7 @@ L.hosts = {
 		hint = "Only one email really came from the admin. Read the sender's address letter by letter.",
 	},
 	["tower-f2"] = {
+		after = "tower-f1",
 		title = "HASH HALL",
 		banner = "The admin's password is stored as a hash. Type 'ls'.",
 		files = {
@@ -222,6 +443,7 @@ L.hosts = {
 		hint = "Hash each word in wordlist.txt until one matches the hash in shadow.txt. That's a dictionary attack.",
 	},
 	["tower-f3"] = {
+		after = "tower-f2",
 		title = "LAVA CONTROL",
 		banner = "You made it across. Type 'ls'.",
 		files = { ["rules.txt"] = "The lift code is the number of stepping stones in the lava." },
@@ -231,6 +453,7 @@ L.hosts = {
 		hint = "Count every stone, even the ones that keep disappearing.",
 	},
 	["tower-f4"] = {
+		after = "tower-f3",
 		title = "BOMB CONTROL",
 		banner = "A bomb is wired to the lift. Reading the defuse sheet starts the timer. Type 'ls'.",
 		files = {
@@ -241,6 +464,7 @@ L.hosts = {
 		hint = "Work through the rules in order. You saw the beacon on your way in.",
 	},
 	["tower-roof"] = {
+		after = "tower-f4",
 		title = "TOWER ROOT",
 		banner = "Root console. Log in as root with the master password (four pieces, joined, capitals kept).",
 		users = { root = "NeverTrustTheClient" },
@@ -262,6 +486,9 @@ function L.secretsText()
 		"L6  replay " .. S.fobUnlock .. "   (lock code " .. S.fobLock .. ")",
 		"L3  vault code: " .. tostring(vault or "?"),
 		"Taxi  login tech " .. S.taxiPin,
+		"L7  nc " .. S.ncPort .. " " .. S.ncWord .. "   L8  login admin'-- x   L9  peel " .. table.concat({ S.layers[3], S.layers[2], S.layers[1] }, ", then "),
+		"L10  unzip " .. S.disguise .. ", unzip inner.zip   L11  packet " .. S.packet .. ": login " .. S.cafeUser .. " " .. S.cafePass .. "   L12  unlock " .. S.arcadeKey,
+		"L13  unlock " .. S.pizza .. "   L14  steghide " .. S.stegFile .. " " .. S.artist .. "   L15  binary search   L16  vigenere " .. S.book,
 		"Tower  lift " .. S.lift .. " (traps " .. S.fake1 .. ", " .. S.fake2 .. ")   hash word: " .. S.hashWord .. "   serial " .. S.serial .. " -> cut " .. S.wire .. "   lava: unlock 5   root: NeverTrustTheClient",
 	}, "\n")
 end

@@ -66,4 +66,33 @@ function C.hexdec(s)
 	return (s:gsub("%x%x", function(h) return string.char(tonumber(h, 16)) end))
 end
 
+-- binary: 8-bit groups separated by spaces
+function C.binenc(s)
+	local out = {}
+	for i = 1, #s do
+		local b, bits = s:byte(i), {}
+		for k = 7, 0, -1 do table.insert(bits, bit32.extract(b, k)) end
+		table.insert(out, table.concat(bits))
+	end
+	return table.concat(out, " ")
+end
+function C.bindec(s)
+	local bits = s:gsub("[^01]", "")
+	return (bits:gsub("[01][01][01][01][01][01][01][01]", function(g) return string.char(tonumber(g, 2)) end))
+end
+
+-- Vigenere: shift each letter by the matching letter of the key (a = 0); decrypt shifts back
+function C.vigenere(s, key, decrypt)
+	key = key:lower():gsub("%A", "")
+	if #key == 0 then return s end
+	local i = 0
+	return (s:gsub("%a", function(ch)
+		local base = ch:match("%l") and 97 or 65
+		i += 1
+		local k = key:byte((i - 1) % #key + 1) - 97
+		if decrypt then k = -k end
+		return string.char((ch:byte() - base + k) % 26 + base)
+	end))
+end
+
 return C

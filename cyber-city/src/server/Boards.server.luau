@@ -5,8 +5,7 @@ local hq = workspace:WaitForChild("CyberCity"):WaitForChild("HQ")
 
 local lines = {}
 for _, m in Levels.missions do
-	table.insert(lines, string.format("%-28s %-16s %4d XP", m.name, m.topic, m.xp))
-	table.insert(lines, "   " .. m.where)
+	table.insert(lines, string.format("%-34s %4d XP", m.name, m.xp))
 end
 table.insert(lines, "")
 table.insert(lines, "Use the terminal on the desk: 'help', 'missions', 'submit FLAG{...}'")

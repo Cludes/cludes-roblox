@@ -5,7 +5,7 @@ local RunService = game:GetService("RunService")
 local Levels = require(script.Parent:WaitForChild("Levels"))
 
 local P = {}
-P.RANKS = { { 0, "Script Kiddie" }, { 150, "Apprentice" }, { 600, "Hacker" }, { 1300, "Elite" }, { 2600, "Cyber Legend" } }
+P.RANKS = { { 0, "Script Kiddie" }, { 300, "Apprentice" }, { 1200, "Hacker" }, { 2800, "Elite" }, { 5450, "Cyber Legend" } }
 P.Changed = Instance.new("BindableEvent")
 
 local store

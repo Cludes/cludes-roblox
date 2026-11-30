@@ -137,6 +137,7 @@ for _, note in city.Modern:GetDescendants() do
 	if note:IsA("TextLabel") and note.Text:find("203.0.113.", 1, true) then note.Text = S.ip .. " ??" end
 end
 setText(city.Tower:FindFirstChild("Serial"), "SN " .. S.serial)
+setText(city:FindFirstChild("LibraryPoster", true), "FEATURED BOOK\n" .. S.book)
 
 -- the mansion's flag is a hologram inside the vault: standing next to it counts as finding it
 local HOLO_RANGE = 7 -- only reaches inside the vault (the keypad outside is 11 studs away)
@@ -146,7 +147,7 @@ if holo then
 		while true do
 			for _, p in Players:GetPlayers() do
 				local root = p.Character and p.Character:FindFirstChild("HumanoidRootPart")
-				if root and (root.Position - holo.Position).Magnitude < HOLO_RANGE then require(script.Parent.Progress).earn(p, "BOSS") end
+				if root and workspace.SmartHouse:GetAttribute("VaultOpen") and (root.Position - holo.Position).Magnitude < HOLO_RANGE then require(script.Parent.Progress).earn(p, "BOSS") end
 			end
 			task.wait(1)
 		end

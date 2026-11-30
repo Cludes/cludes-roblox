@@ -25,7 +25,7 @@ local HELP = table.concat({
 	"connect <device>           jump to a device ('disconnect' to come back)",
 	"login <user> <password>    log in to this device",
 	"unlock <code>              enter a code on a lock",
-	"decode b64|rot13|hex <text>",
+	"decode b64|rot13|hex|bin <text>",
 	"caesar <shift> <text>      shift every letter (try negative numbers)",
 	"hash <text>                one-way hash of some text",
 	"access                     scan your agent badge on a badge reader",
@@ -35,6 +35,13 @@ local HELP = table.concat({
 	"grep <word> <file>         show only the lines of a file containing a word",
 	"sniff  /  replay <code>    listen to radio key fobs / send a code again",
 	"stops  /  ride <stop>      the self-driving taxi ('turbo on' for techs)",
+	"nmap  /  nc <port> [pass]  scan for open ports / talk to one",
+	"peel b64|hex|rot13|bin     unwrap one layer of a parcel ('peel reset')",
+	"file / strings / unzip <f> what a file really is / its text / open a zip",
+	"pcap  /  follow <n>        list captured packets / show one",
+	"exif <img>  /  steghide <img> <pass>   photo details / hidden message",
+	"guess <number>             guess the vault's number",
+	"vigenere <key> <text>      decrypt a Vigenere cipher",
 	"submit <FLAG{...}>         hand in a flag (Cyber HQ only)",
 	"whoami  /  clear  /  exit",
 }, "\n")
@@ -75,6 +82,7 @@ local function run(p, s, line)
 	elseif cmd == "ls" then
 		local names = {}
 		for n in h.files or {} do table.insert(names, n) end
+		for n in (s.extracted and s.extracted[s.host]) or {} do table.insert(names, n) end
 		if h.protectedFiles then
 			if s.auth[s.host] then
 				for n in h.protectedFiles do table.insert(names, n) end
@@ -87,7 +95,7 @@ local function run(p, s, line)
 	elseif cmd == "cat" then
 		local f = a[2]
 		if not f then return "usage: cat <file>" end
-		local body = (h.files or {})[f]
+		local body = (h.files or {})[f] or ((s.extracted and s.extracted[s.host]) or {})[f]
 		if not body and h.protectedFiles and h.protectedFiles[f] then
 			if not s.auth[s.host] then return "Permission denied. Log in first." end
 			body = h.protectedFiles[f]
@@ -97,7 +105,7 @@ local function run(p, s, line)
 	elseif cmd == "scan" then
 		local base = Levels.hosts[s.base]
 		if not base.network then return "Scanning... no other devices found." end
-		local out = { "Scanning 192.168.1.0/24 ..." }
+		local out = { "Scanning the local network ..." }
 		for _, n in base.network do
 			table.insert(out, string.format("  %-15s %s", Levels.hosts[n].ip or "?", n))
 		end
@@ -115,6 +123,18 @@ local function run(p, s, line)
 	elseif cmd == "disconnect" then
 		s.host = s.base
 		return "Back on " .. Levels.hosts[s.base].title
+	elseif cmd == "login" and h.sql then
+		-- the bank builds its SQL query straight from what you type (that's the bug)
+		local u, pw = a[2], after(line, 2)
+		if not u or not pw or pw == "" then return "usage: login <username> <password>" end
+		local query = "SELECT * FROM users WHERE username='" .. u .. "' AND password='" .. pw .. "'"
+		local q = query:lower()
+		local text = "Running: " .. query .. "\n"
+		if q:find("'%s*or%s*'?1'?%s*=%s*'?1") or q:find("'%s*%-%-") or q:find("'%s*#") then
+			s.auth[s.host] = true
+			return text .. "1 row returned.\n" .. h.successText
+		end
+		return text .. "0 rows returned. Login failed."
 	elseif cmd == "login" or cmd == "unlock" then
 		local isLogin = cmd == "login"
 		if isLogin and not h.users then return "This device has no login." end
@@ -155,7 +175,8 @@ local function run(p, s, line)
 		if kind == "b64" or kind == "base64" then return C.b64dec(text) end
 		if kind == "rot13" then return C.rot13(text) end
 		if kind == "hex" then return C.hexdec(text) end
-		return "decode: unknown type '" .. kind .. "' (b64, rot13, hex)"
+		if kind == "bin" or kind == "binary" then return C.bindec(text) end
+		return "decode: unknown type '" .. kind .. "' (b64, rot13, hex, bin)"
 	elseif cmd == "caesar" then
 		local n = tonumber(a[2])
 		local text = after(line, 2)
@@ -169,6 +190,7 @@ local function run(p, s, line)
 		if not h.requires then return "There is no badge reader here." end
 		local missing = Progress.missing(p, h.requires)
 		if #missing > 0 then return "ACCESS DENIED. Clear these first: " .. table.concat(missing, ", ") end
+		s.auth[s.host] = true
 		if h.onSuccess then World.action(h.onSuccess, p) end
 		return "Badge accepted." .. (h.successText and ("\n" .. h.successText) or "")
 	elseif cmd == "cut" then
@@ -178,6 +200,7 @@ local function run(p, s, line)
 		local ok, msg = Tower.cut(p, colour, h.bomb)
 		if ok == nil then return msg end
 		if not ok then return "*** BOOM ***" end
+		s.auth[s.host] = true
 		if h.onSuccess then World.action(h.onSuccess, p) end
 		return "Snip. The timer stops. Bomb defused!" .. (h.successText and ("\n" .. h.successText) or "")
 	elseif cmd == "curl" then
@@ -210,6 +233,95 @@ local function run(p, s, line)
 			if ln:lower():find(word:lower(), 1, true) then table.insert(hits, ln) end
 		end
 		return #hits > 0 and table.concat(hits, "\n") or "(no matches)"
+	elseif cmd == "nmap" then
+		if not h.ports then return "nmap: nothing to scan on this device." end
+		local list = {}
+		for port in h.ports do table.insert(list, port) end
+		table.sort(list)
+		local out = { "Scanning " .. (h.ip or "this device") .. " ...", "PORT     STATE  SERVICE" }
+		for _, port in list do table.insert(out, string.format("%-8s open   %s", port, h.ports[port].name)) end
+		return table.concat(out, "\n")
+	elseif cmd == "nc" then
+		if not h.ports then return "nc: nothing to connect to here." end
+		local port = tonumber(a[2])
+		local svc = port and h.ports[port]
+		if not svc then return "nc: connection refused" end
+		if svc.password then
+			if not a[3] then return svc.banner end
+			if a[3] ~= svc.password then return "Wrong password. Connection closed." end
+			return svc.success
+		end
+		return svc.banner
+	elseif cmd == "peel" then
+		if not h.parcel then return "There's no parcel here." end
+		s.parcels = s.parcels or {}
+		local kind = (a[2] or ""):lower()
+		if kind == "reset" then s.parcels[s.host] = nil return "The wrapping is back on:\n" .. h.parcel end
+		local fn = ({ b64 = C.b64dec, base64 = C.b64dec, hex = C.hexdec, rot13 = C.rot13, bin = C.bindec, binary = C.bindec })[kind]
+		if not fn then return "usage: peel b64|hex|rot13|bin   (or: peel reset)" end
+		local out = fn(s.parcels[s.host] or h.parcel)
+		s.parcels[s.host] = out
+		return out
+	elseif cmd == "file" or cmd == "strings" or cmd == "unzip" then
+		local f = a[2]
+		if not f then return "usage: " .. cmd .. " <name>" end
+		local mine = (s.extracted and s.extracted[s.host]) or {}
+		local exists = (h.files and h.files[f]) or mine[f]
+		if not exists then return cmd .. ": " .. f .. ": no such file" end
+		if cmd == "file" then return f .. ": " .. ((h.kinds and h.kinds[f]) or "ASCII text") end
+		if cmd == "strings" then return (h.strings and h.strings[f]) or exists end
+		local zip = h.zips and h.zips[f]
+		if not zip then return "unzip: " .. f .. ": not a zip archive" end
+		s.extracted = s.extracted or {}
+		s.extracted[s.host] = s.extracted[s.host] or {}
+		local names = {}
+		for name, body in zip do s.extracted[s.host][name] = body table.insert(names, "  inflating: " .. name) end
+		table.sort(names)
+		return "Archive: " .. f .. "\n" .. table.concat(names, "\n")
+	elseif cmd == "pcap" then
+		if not h.pcap then return "pcap: no capture on this device." end
+		local out = { "No.  Info" }
+		for i, pk in h.pcap do table.insert(out, string.format("%-4d %s", i, pk[1])) end
+		table.insert(out, "Try: follow <number>")
+		return table.concat(out, "\n")
+	elseif cmd == "follow" then
+		if not h.pcap then return "follow: no capture on this device." end
+		local pk = h.pcap[tonumber(a[2]) or 0]
+		return pk and pk[2] or "usage: follow <packet number>"
+	elseif cmd == "exif" then
+		if not h.exif then return "exif: no images here." end
+		return (a[2] and h.exif[a[2]]) or "usage: exif <image>"
+	elseif cmd == "steghide" then
+		if not h.steg then return "steghide: no images here." end
+		if not a[2] or not a[3] then return "usage: steghide <image> <passphrase>" end
+		if not (h.exif and h.exif[a[2]]) then return "steghide: " .. a[2] .. ": no such image" end
+		if a[2] ~= h.steg.file then return "steghide: could not extract any data with that passphrase!" end
+		if a[3]:lower() ~= h.steg.pass:lower() then return "steghide: could not extract any data with that passphrase!" end
+		return h.steg.text
+	elseif cmd == "guess" then
+		local g = h.guess
+		if not g then return "There's nothing to guess here." end
+		local n = tonumber(a[2])
+		if not n then return "usage: guess <number>" end
+		s.guesses = s.guesses or {}
+		local st = s.guesses[s.host]
+		if not st then st = { target = math.random(1, g.max), left = g.tries } s.guesses[s.host] = st end
+		st.left -= 1
+		if n == st.target then
+			s.guesses[s.host] = nil
+			s.auth[s.host] = true
+			return h.successText
+		end
+		local dir = n < st.target and "HIGHER" or "LOWER"
+		if st.left <= 0 then
+			s.guesses[s.host] = nil
+			return dir .. ". Out of guesses! The vault scrambles to a NEW number. Start again."
+		end
+		return dir .. "   (" .. st.left .. " guesses left)"
+	elseif cmd == "vigenere" then
+		local key, text = a[2], after(line, 2)
+		if not key or not text or text == "" then return "usage: vigenere <key> <text>" end
+		return C.vigenere(text, key, true)
 	elseif cmd == "sniff" then
 		return h.sniff or "sniff: there is no radio here."
 	elseif cmd == "stops" or cmd == "ride" or cmd == "turbo" then
@@ -247,6 +359,11 @@ for _, t in CS:GetTagged("Terminal") do
 		pr.Triggered:Connect(function(p)
 			sessions[p] = sessions[p] or { auth = {}, fails = {}, lock = {}, last = 0 }
 			local s = sessions[p]
+			-- each step has to be earned in order: a device after a locked door ignores anyone who skipped the door
+			if info.after and not s.auth[info.after] then
+				remotes.Toast:FireClient(p, "This device ignores you. Get in the proper way first.", "alarm")
+				return
+			end
 			s.base, s.host, s.part = host, host, t
 			remotes.OpenTerminal:FireClient(p, info.title, info.banner)
 		end)
