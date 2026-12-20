@@ -69,6 +69,12 @@ Rounds: plan, build, verify, document, commit, save, review. Review findings lan
   evidence board, deposit boxes...), neon cove and skirting strips, a district light, a rug and
   a status screen over the door. Terminal desks got a neon edge. Geometry 0 problems.
 
+- Round 14 (21 Dec 2026): hover cars and the Cyber Circuit. Six cars (two rocket cars with a
+  Shift/BOOST button) at the spawn plaza and the track infield; LinearVelocity + AlignOrientation
+  so they never flip; the driver's client steers. A 2,040-stud neon oval east of the Vault
+  District with a start gate, grandstand, floodlights and a best-laps board; laps are timed on
+  the server from 10 ordered checkpoints, need a city car, and best laps save with progress.
+
 - Player field guide (21 Dec 2026): docs/player/index.html, built from the repo by
   tools/build_player_page.py (map, controls, commands, how to think, all 49 jobs with what each
   teaches and its course week; no answers). Private artifact "Cyber City field guide".
@@ -81,12 +87,14 @@ Rounds: plan, build, verify, document, commit, save, review. Review findings lan
 
 - Levels 1-40 in district order, 5 to 10 per round; then the bosses; then Apex Tower.
 - Client cosmetics: billboard flicker and scrolling, flying traffic lanes over the arterials, rain.
-- Cars, rocket car, Cyber Circuit race track (east of the Vault District) with saved lap times,
-  getaway drones, the cave under a ridge north of the city, secret rooms (slot 8 decor lots),
+- Getaway drones, the cave under a ridge north of the city, secret rooms (slot 8 decor lots),
   batsuit for R6 and R15, the mansion as Level 40 (export it from the old place read-only).
 - GUIDE.md: one section per challenge once levels exist.
 
 ## Review findings
+
+- Round 14: the first pad layout parked cars nose to tail, so a driven car went straight into
+  the parked one in front; pads now stand side by side facing open ground.
 
 - Round 13: local PointLights render nothing in this Studio's captures (a low graphics level
   turns them off, as it would for players on low settings), and raising Lighting.Ambient barely

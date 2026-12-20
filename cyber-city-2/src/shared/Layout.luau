@@ -215,4 +215,41 @@ function Layout.metroStops()
 	return stops
 end
 
+-- Cyber Circuit: a race track on the open ground east of the Vault District. Its centre line is
+-- two straights joined by half circles; laps run north up the west straight from the start line.
+Layout.Circuit = { cx = 970, cz = 400, half = 180, radius = 210, width = 30 }
+
+function Layout.circuitLength(): number
+	local c = Layout.Circuit
+	return 4 * c.half + 2 * math.pi * c.radius
+end
+
+-- The centre-line point (at ground level) and travel direction s studs past the start line.
+function Layout.circuitAt(s: number): (Vector3, Vector3)
+	local c = Layout.Circuit
+	local r = c.radius
+	s = s % Layout.circuitLength()
+	local wx, ex = c.cx - r, c.cx + r
+	if s < c.half then
+		return Vector3.new(wx, 0, c.cz - s), Vector3.new(0, 0, -1)
+	end
+	s -= c.half
+	local arc = math.pi * r
+	if s < arc then -- north bend, west to east
+		local a = math.pi - s / r
+		return Vector3.new(c.cx + math.cos(a) * r, 0, c.cz - c.half - math.sin(a) * r), Vector3.new(math.sin(a), 0, math.cos(a))
+	end
+	s -= arc
+	if s < 2 * c.half then
+		return Vector3.new(ex, 0, c.cz - c.half + s), Vector3.new(0, 0, 1)
+	end
+	s -= 2 * c.half
+	if s < arc then -- south bend, east to west
+		local a = -s / r
+		return Vector3.new(c.cx + math.cos(a) * r, 0, c.cz + c.half - math.sin(a) * r), Vector3.new(math.sin(a), 0, math.cos(a))
+	end
+	s -= arc
+	return Vector3.new(wx, 0, c.cz + c.half - s), Vector3.new(0, 0, -1)
+end
+
 return Layout

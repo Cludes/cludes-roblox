@@ -14,6 +14,7 @@ export type Data = {
 	handed: { [string]: boolean },
 	hints: { [string]: number },
 	bonus: { [string]: boolean },
+	bestLap: number?, -- Cyber Circuit best lap in seconds
 }
 
 function Progress.blank(): Data
@@ -32,6 +33,7 @@ function Progress.normalise(raw: any): Data
 			end
 		end
 	end
+	if type(raw.bestLap) == "number" and raw.bestLap >= 10 and raw.bestLap < 3600 then d.bestLap = math.floor(raw.bestLap * 100 + 0.5) / 100 end
 	if type(raw.hints) == "table" then
 		for id, n in raw.hints do
 			if type(id) == "string" and #id <= 16 and type(n) == "number" and n >= 0 and n <= 3 then d.hints[id] = math.floor(n) end
