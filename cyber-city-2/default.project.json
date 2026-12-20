@@ -1,0 +1,19 @@
+{
+  "name": "cyber-city-2",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "CC2": {
+        "$path": "src/shared"
+      }
+    },
+    "ServerStorage": {
+      "CC2Build": {
+        "$path": "build"
+      },
+      "CC2Tests": {
+        "$path": "tools"
+      }
+    }
+  }
+}
