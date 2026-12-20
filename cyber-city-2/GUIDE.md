@@ -342,3 +342,24 @@ done this session; 3 wrong answers lock for 30 seconds.
 
 The owner's `secrets` cannot list the Level 30 key, because it is made from each player's name at
 the moment they type it; the formula above gives it.
+
+## Crypto Heights (Levels 31-35, Boss 7)
+
+Cryptography tools: `hash <text>` (FNV-1a, fast and unsalted on purpose), `hashcrack <hash>
+<wordlist>`, `freq <text>` (letter counts), `subst <CIPHER>=<plain> <text>` (fills in known
+letters), `vigenere -d|-e <key> <text>`, `xor <hex> <key text>` (repeating key, shows text and
+hex), `factor <n>`, `modinv <a> <m>`, `powmod <base> <exp> <mod>`, plus `calc` at the rooftop.
+Answer commands refuse (and log) until the reading step is done this session; 3 wrong answers lock
+for 30 seconds.
+
+| # | Challenge | Week | Terminal | How the answer is made | Method |
+|---|---|---|---|---|---|
+| 31 | Hash House | 5 | `31.server` | admin's password is one of the 40 words in `wordlists/top40.txt`, stored as its unsalted hash in `leak/users.db` | `cat leak/users.db`, `hashcrack <hash> wordlists/top40.txt`, `login admin <password>` |
+| 32 | Substitution Salon | 11 | `32.chair` | the memo is a per-server random letter swap of "GREETINGS AGENT THE SECRET WORD IS <word>"; every letter of the word appears in that opening | line the memo up with the opening from the poster, `subst <MEMOLETTERS>=<plain> <memo>`, `style <word>` |
+| 33 | Vigenere Villa | 11 | `33.study` | the letter is Vigenere with the founder's name as key; the name is on the portrait on the wall (per server) | read the portrait, `vigenere -d <name> <letter>`, `enter <code>` |
+| 34 | XOR Exchange | 11 | `34.ticker` | the message "TRADE CODE <word> CONFIRMED" is XORed with a short repeating key | `xor <hex> TRADE`, read the key from the first five characters, `xor <hex> <key>`, `settle <code>` |
+| 35 | RSA Rooftop | 11 | `35.roof` | n = p x q with two 3-digit primes, e = 17, the door code m is 4 digits and c = m^17 mod n | `factor n`, `calc (p - 1) * (q - 1)`, `modinv 17 <phi>`, `powmod c d n`, `unlock <m>` |
+| B7 | Cipher Spire | 11 | `B7.spire` | two messages share one 8-letter XOR key; message 1 is printed on the status board on the wall | `xor <intercept1> <board text>` gives the key, `xor <intercept2> <key>`, `crown <code>` |
+
+Trap: at Level 34 the XOR with TRADE repeats TRADE over the whole message, so only the first five
+characters of the output mean anything.

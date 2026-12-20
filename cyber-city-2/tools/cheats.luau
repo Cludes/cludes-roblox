@@ -23,6 +23,8 @@ return function(api)
 		api.reset(p)
 	end
 	api.waitLoaded(p)
+	-- The log keeps only the newest 200 entries; once full, a count can no longer rise, so start empty.
+	I.CheatLog.clearForTests()
 
 	-- 1. Copying another player's flag.
 	fresh()
@@ -271,10 +273,13 @@ return function(api)
 		{ "24", "24.easel", "sign x" }, { "25", "25.rig", "recover x" }, { "B5", "B5.lab", "focus x" },
 		{ "26", "26.wheel", "start x" }, { "27", "27.door", "unlock x" }, { "28", "28.bench", "open x" },
 		{ "29", "29.line", "unlock x" }, { "30", "30.furnace", "activate x" }, { "B6", "B6.control", "vent x" },
+		{ "31", "31.server", "login a b" }, { "32", "32.chair", "style x" }, { "33", "33.study", "enter x" },
+		{ "34", "34.ticker", "settle x" }, { "35", "35.roof", "unlock 1" }, { "B7", "B7.spire", "crown x" },
 	}
 	for _, pz in puzzles do
 		unlockUpTo(pz[1])
 		useAt(pz[2])
+		I.CheatLog.clearForTests()
 		before = I.CheatLog.count("skipped step", p.UserId)
 		task.wait(0.3)
 		out = api.type(p, pz[2], pz[3])

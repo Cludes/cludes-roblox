@@ -214,5 +214,13 @@ return function(Kit, L)
 		{ 30, "furnace", "Furnace control", "KEYGEN FOUNDRY", "Our licence keys are made from your name.\nThe recipe is in keygen.py.\nchars and calc do the maths." },
 		{ "B6", "control", "Furnace control", "SMOKESTACK", "Find the hidden program. Bend its check.\nUnscramble what it gives you.\nThe whole Factory, in one chimney." },
 	})
+	simple(7, {
+		{ 31, "server", "Leaked server", "HASH HOUSE", "A hash can't be reversed, but a guess can be hashed.\nhash <word> shows one. hashcrack <hash> <wordlist> tries many.\nFast, unsalted hashes fall in seconds." },
+		{ 32, "chair", "Appointment book", "SUBSTITUTION SALON", "Every salon memo begins:\nGREETINGS AGENT THE SECRET WORD IS\nfreq counts letters. subst fills in the ones you know." },
+		{ 33, "study", "Study desk", "VIGENERE VILLA", "A keyword shifts every letter by a different amount.\nvigenere -d <key> <text>\nThe family always uses the founder's name.", "Clue_Sign" },
+		{ 34, "ticker", "Trading desk", "XOR EXCHANGE", "Every trade message starts with: TRADE\nXOR the known start with the ciphertext\nand the key falls out." },
+		{ 35, "roof", "Door panel", "RSA ROOFTOP", "n = p x q. Small primes, small problem.\nfactor, calc, modinv, powmod.\nphi = (p - 1) x (q - 1)." },
+		{ "B7", "spire", "Signals room", "CIPHER SPIRE", "Two messages, one key.\nOne message is public.\nThat is one too many.", "Clue_Sign" },
+	})
 	return "stations ok"
 end

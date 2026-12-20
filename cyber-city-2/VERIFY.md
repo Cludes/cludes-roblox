@@ -7,14 +7,14 @@ checks below run every round.
 
 | Check | Tool | Last passed | Result |
 |---|---|---|---|
-| Repo and place scripts identical | `tools/checksum.luau` + `tools/checksum.py` | 20 Dec 2026 | 81 of 81 match |
-| Roads clear for driving (14 studs) | `tools/geometry_check.luau` | 20 Dec 2026 | 132 road parts, 0 blocked |
-| Doorways clear inside and out | `tools/geometry_check.luau` | 20 Dec 2026 | 50 doors, 0 blocked |
-| No overlaps between models | `tools/geometry_check.luau` | 20 Dec 2026 | 2981 solid parts, 0 overlaps |
-| Sidewalks free of obstacles | `tools/geometry_check.luau` | 20 Dec 2026 | 164 bands, 0 blocked |
-| Signs and clues visible | `tools/geometry_check.luau` | 20 Dec 2026 | 188 signs, notices and clues, 0 hidden |
-| Unit tests (Rules, Secrets, Net, Progress, Guard, Shell) | `tools/UnitTest` | 20 Dec 2026 | 71 of 71 pass (Cipher, Sql, RevEng added) |
-| Cheat suite (74 checks) | `tools/cheats.luau` | 21 Dec 2026 | 74 of 74 pass, including the Downtown checks below, plus: copied flag, skipped step, flag without proof, far terminal, unopened terminal, 8 kinds of bad input, spam, owner commands by others, teleport, metro abuse, unknown requests, double hand-in, legal metro ride not flagged |
+| Repo and place scripts identical | `tools/checksum.luau` + `tools/checksum.py` | 21 Dec 2026 | 89 of 89 match (place version 24) |
+| Roads clear for driving (14 studs) | `tools/geometry_check.luau` | 21 Dec 2026 | 132 road parts, 0 blocked |
+| Doorways clear inside and out | `tools/geometry_check.luau` | 21 Dec 2026 | 50 doors, 0 blocked |
+| No overlaps between models | `tools/geometry_check.luau` | 21 Dec 2026 | 3023 solid parts, 0 overlaps |
+| Sidewalks free of obstacles | `tools/geometry_check.luau` | 21 Dec 2026 | 164 bands, 0 blocked |
+| Signs and clues visible | `tools/geometry_check.luau` | 21 Dec 2026 | 196 signs, notices and clues, 0 hidden |
+| Unit tests (Rules, Secrets, Net, Progress, Guard, Shell) | `tools/UnitTest` | 21 Dec 2026 | 78 of 78 pass (Cipher, Sql, RevEng, CryptoKit added) |
+| Cheat suite (80 checks) | `tools/cheats.luau` | 21 Dec 2026 | 80 of 80 pass on 3 back-to-back runs, including the Downtown checks below, plus: copied flag, skipped step, flag without proof, far terminal, unopened terminal, 8 kinds of bad input, spam, owner commands by others, teleport, metro abuse, unknown requests, double hand-in, legal metro ride not flagged |
 | Client UI | Studio playtest capture | 20 Dec 2026 | terminal window, map screen with status colours, waypoint beam, district tint, HUD |
 | Terminal scrolling and copy | Studio playtest, real mouse and keys | 20 Dec 2026 | wheel scrolls (416 to 116), new output does not move a scrolled-up view, PageUp moves one page, a mouse drag selects a whole line, COPY ALL focuses one box with all 29 lines selected, edits to a line snap back. Not automatable: the OS clipboard itself (simulated Ctrl+C/Ctrl+V do not reach it, even in a normal input box) |
 | Save safety against the real DataStore | Studio playtest | 20 Dec 2026 | Studio API access is off: every load failed, the player got a blank unsaved record and nothing was written |
@@ -61,3 +61,9 @@ checks below run every round.
 | 29 | Transformation Plant | pass | answer before reading the scrambler refused and logged | | 21 Dec 2026 |
 | 30 | Keygen Foundry | pass | a key made for another name is refused | RevEng | 21 Dec 2026 |
 | B6 | Smokestack | pass | answer before running the vent refused and logged | | 21 Dec 2026 |
+| 31 | Hash House | pass | login before cracking refused and logged | CryptoKit | 21 Dec 2026 |
+| 32 | Substitution Salon | pass | answer before the memo refused and logged | | 21 Dec 2026 |
+| 33 | Vigenere Villa | pass | answer before the letter refused and logged | CryptoKit (Vigenere) | 21 Dec 2026 |
+| 34 | XOR Exchange | pass | answer before the ledger refused and logged | CryptoKit (XOR) | 21 Dec 2026 |
+| 35 | RSA Rooftop | pass | answer before the message refused and logged | CryptoKit (factor, modinv, powmod) | 21 Dec 2026 |
+| B7 | Cipher Spire | pass | answer before the second intercept refused and logged | CryptoKit | 21 Dec 2026 |

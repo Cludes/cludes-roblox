@@ -613,6 +613,103 @@ Solvers["B6"] = function(api, p)
 	return "code " .. code
 end
 
+-- Crypto Heights: the solvers do the cryptanalysis with the terminal tools.
+local function period(t: string): string
+	for k = 1, #t do
+		local ok = true
+		for i = k + 1, #t do
+			if string.sub(t, i, i) ~= string.sub(t, i - k, i - k) then ok = false break end
+		end
+		if ok then return string.sub(t, 1, k) end
+	end
+	return t
+end
+
+Solvers["31"] = function(api, p)
+	useAt(api, p, "31.server")
+	local h = find(run(api, p, "31.server", "cat leak/users.db"), "^admin%s+(%x+)")
+	assert(h, "no admin hash")
+	local pw = find(run(api, p, "31.server", "hashcrack " .. h .. " wordlists/top40.txt"), "MATCH: %x+ = (%S+)")
+	assert(pw, "hash not cracked")
+	assert(has(run(api, p, "31.server", "login admin " .. pw), "Logged in"), "login refused")
+	handIn(api, p, flagIn(run(api, p, "31.server", "cat admin/flag.txt"), "admin/flag.txt"))
+	return "admin " .. pw
+end
+
+Solvers["32"] = function(api, p)
+	useAt(api, p, "32.chair")
+	local memo = result(run(api, p, "32.chair", "cat memo.txt"))
+	local crib = "GREETINGS AGENT THE SECRET WORD IS "
+	local from, to, seen = {}, {}, {}
+	for i = 1, #crib do
+		local cc, pc = string.sub(memo, i, i), string.sub(crib, i, i)
+		if string.match(pc, "%u") and not seen[cc] then
+			seen[cc] = true
+			table.insert(from, cc)
+			table.insert(to, string.lower(pc))
+		end
+	end
+	local plain = result(run(api, p, "32.chair", "subst " .. table.concat(from) .. "=" .. table.concat(to) .. " " .. memo))
+	local w = string.match(plain, "(%S+)$")
+	assert(w and not string.find(w, "_"), "mapping incomplete: " .. plain)
+	assert(has(run(api, p, "32.chair", "style " .. w), "nods"), "style refused")
+	handIn(api, p, flagIn(run(api, p, "32.chair", "cat backroom/flag.txt"), "backroom/flag.txt"))
+	return "word " .. w
+end
+
+Solvers["33"] = function(api, p)
+	local name = find(api.read("L33 Vigenere Villa"), "PORTRAIT\n(%a+)")
+	assert(name, "portrait not readable")
+	useAt(api, p, "33.study")
+	local letter = result(run(api, p, "33.study", "cat letter.txt"))
+	local code = find(run(api, p, "33.study", "vigenere -d " .. name .. " " .. letter), "CODE IS (%u+)")
+	assert(code, "decryption failed")
+	assert(has(run(api, p, "33.study", "enter " .. code), "clicks open"), "enter refused")
+	handIn(api, p, flagIn(run(api, p, "33.study", "cat safe/flag.txt"), "safe/flag.txt"))
+	return "key " .. name
+end
+
+Solvers["34"] = function(api, p)
+	useAt(api, p, "34.ticker")
+	local hexv = result(run(api, p, "34.ticker", "cat ledger.txt"))
+	local stream = find(run(api, p, "34.ticker", "xor " .. hexv .. " TRADE"), "^text: (.+)$")
+	local key = period(string.sub(stream, 1, 5))
+	local code = find(run(api, p, "34.ticker", "xor " .. hexv .. " " .. key), "TRADE CODE (%u+) CONFIRMED")
+	assert(code, "decryption failed with key " .. key)
+	assert(has(run(api, p, "34.ticker", "settle " .. code), "settled"), "settle refused")
+	handIn(api, p, flagIn(run(api, p, "34.ticker", "cat slip/flag.txt"), "slip/flag.txt"))
+	return "key " .. key
+end
+
+Solvers["35"] = function(api, p)
+	useAt(api, p, "35.roof")
+	local key = run(api, p, "35.roof", "cat public.key")
+	local n, e = find(key, "n = (%d+)"), find(key, "e = (%d+)")
+	local c = find(run(api, p, "35.roof", "cat message.enc"), "c = (%d+)")
+	local pf, qf = find(run(api, p, "35.roof", "factor " .. n), "= (%d+) x (%d+)")
+	local phi = result(run(api, p, "35.roof", "calc (" .. pf .. " - 1) * (" .. qf .. " - 1)"))
+	local d = result(run(api, p, "35.roof", "modinv " .. e .. " " .. phi))
+	local m = result(run(api, p, "35.roof", "powmod " .. c .. " " .. d .. " " .. n))
+	assert(has(run(api, p, "35.roof", "unlock " .. m), "unlocks"), "unlock refused for " .. m)
+	handIn(api, p, flagIn(run(api, p, "35.roof", "cat roof/flag.txt"), "roof/flag.txt"))
+	return string.format("n=%s, m=%s", n, m)
+end
+
+Solvers["B7"] = function(api, p)
+	local public = find(api.read("B7 Cipher Spire"), "message 1 %(broadcast%):\n(.+)$")
+	assert(public, "status board not readable")
+	useAt(api, p, "B7.spire")
+	local c1 = result(run(api, p, "B7.spire", "cat intercept1.hex"))
+	local c2 = result(run(api, p, "B7.spire", "cat intercept2.hex"))
+	local stream = find(run(api, p, "B7.spire", "xor " .. c1 .. " " .. public), "^text: (.+)$")
+	local key = period(stream)
+	local code = find(run(api, p, "B7.spire", "xor " .. c2 .. " " .. key), "SPIRE CODE IS (%u+)")
+	assert(code, "message 2 did not decrypt with " .. key)
+	assert(has(run(api, p, "B7.spire", "crown " .. code), "crowns you"), "crown refused")
+	handIn(api, p, flagIn(run(api, p, "B7.spire", "cat crown/flag.txt"), "crown/flag.txt"))
+	return "key " .. key
+end
+
 return function(api)
 	local p = api.players()[1]
 	assert(p and p.Character, "start a playtest with one player first")

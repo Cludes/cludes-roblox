@@ -47,9 +47,13 @@ Rounds: plan, build, verify, document, commit, save, review. Review findings lan
 - Round 8 (21 Dec 2026): Factory complete (Levels 26-30, Boss 6 Smokestack). RevEng module (run,
   patch, chars, fromcodes, safe calc). Harness 36 of 36, cheats 74 of 74, unit tests 71 of 71.
 
+- Round 9 (21 Dec 2026): Crypto Heights complete (Levels 31-35, Boss 7 Cipher Spire). CryptoKit
+  module (hash and wordlist crack, frequency and substitution, Vigenere, repeating-key XOR, tiny
+  RSA). Harness 42 of 42, cheats 80 of 80, unit tests 78 of 78.
+
 ## Next
 
-- Crypto Heights (31-35, B7), Vault District (36-40, B8), Apex Tower (F).
+- Vault District (36-40, B8), Apex Tower (F).
 - Then polish rounds (user, 20 Dec: "make it feel alive and real, cyberpunk style"): traffic,
   drones, rain, animated holo signs, NPC pedestrians, interiors dressed per district, sounds.
 
@@ -64,6 +68,12 @@ Rounds: plan, build, verify, document, commit, save, review. Review findings lan
 - GUIDE.md: one section per challenge once levels exist.
 
 ## Review findings
+
+- Round 9: the cheat log keeps the newest 200 entries, so once full a "count went up" check can
+  never pass; back-to-back cheat runs failed from Level 17 on. The suite now clears the log first
+  and before each puzzle check (the cap itself is right for the live game). The Level 34 hint now
+  says only the first five characters of the TRADE XOR count, the trap the harness itself fell in.
+  CryptoKit's test must require the original module (a parentless clone cannot reach Secrets).
 
 - Round 3: the harness typed faster than the rate limit and lost a line (the limiter works; the
   harness now types at a human pace). Lockouts could be reset by leaving and rejoining the server
