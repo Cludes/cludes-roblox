@@ -30,7 +30,7 @@ Everything is code. Nothing is placed by hand, so the city can be rebuilt from t
 | `src/client` | `StarterPlayerScripts.CC2Client` | `Main`: HUD, terminal window, map screen, beacons, waypoint, metro menu, district tint |
 | `tools` | `ServerStorage.CC2Tests` | Checks: `checksum`, `geometry_check`, `harness` (solves every challenge from clues), `cheats` (tries every shortcut), `UnitTest` |
 
-Build order: `Ground`, `Streets`, `Gates`, `Buildings` (call `.run`), `Towers`, `Plazas`, `Stations`, `Neon`.
+Build order: `Ground`, `Streets`, `Gates`, `Buildings` (call `.run`), `Towers`, `Plazas`, `Stations`, `Interiors`, `Neon`.
 Run them from Studio's command bar or the MCP `execute_luau` tool. Clone each module before
 requiring it, so an edited module is not served from the require cache:
 
@@ -47,6 +47,7 @@ B.run(Kit, L)
 fresh(SS.CC2Build.Towers)(Kit, L, B)
 fresh(SS.CC2Build.Plazas)(Kit, L, B, MapDraw)
 fresh(SS.CC2Build.Stations)(Kit, L)
+fresh(SS.CC2Build.Interiors)(Kit, L)
 fresh(SS.CC2Build.Neon)(Kit, L)
 print(fresh(SS.CC2Tests.geometry_check))
 tmp:Destroy()

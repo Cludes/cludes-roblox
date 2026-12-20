@@ -64,10 +64,14 @@ Rounds: plan, build, verify, document, commit, save, review. Review findings lan
   flying traffic, plaza drones, pedestrians, rain, flickering holo signs and rain/traffic audio
   (Pro Sound Effects loops via AudioPlayer and Wire). One BulkMoveTo per frame.
 
+- Round 13 (21 Dec 2026): interiors. New Interiors stage dresses all 48 level and boss rooms:
+  two district props in the front corners (shelves, server racks, crates, arcade, lab bench,
+  evidence board, deposit boxes...), neon cove and skirting strips, a district light, a rug and
+  a status screen over the door. Terminal desks got a neon edge. Geometry 0 problems.
+
 ## Next
 
-- Polish (user, 20 Dec: "make it feel alive and real, cyberpunk style"): interiors dressed per
-  district, positional sounds (neon hum, plaza music), puddle reflections, lightning.
+- Polish (user, 20 Dec: "make it feel alive and real, cyberpunk style"): positional sounds (neon hum, plaza music), puddle reflections, lightning.
 
 ## Later
 
@@ -80,6 +84,10 @@ Rounds: plan, build, verify, document, commit, save, review. Review findings lan
 - GUIDE.md: one section per challenge once levels exist.
 
 ## Review findings
+
+- Round 13: local PointLights render nothing in this Studio's captures (a low graphics level
+  turns them off, as it would for players on low settings), and raising Lighting.Ambient barely
+  helped. Interiors now read through emissive neon outlines instead of relying on lights.
 
 - Round 12: a ParticleEmitter rain with the default texture rendered as sparkles (snow) and
   vanished at rain speed; there is no verified streak texture in the store, so rain is drawn with

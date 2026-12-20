@@ -11,6 +11,8 @@ return function(Kit, L)
 	local function station(parent, cf: CFrame, sid: string, title: string, accent: Color3)
 		local m = Kit.model(parent, "Station " .. sid)
 		Kit.box(m, "Desk", Vector3.new(8, 0.4, 3.4), cf * CFrame.new(0, 3, 0), Color3.fromRGB(40, 42, 54), Enum.Material.SmoothPlastic)
+		-- A neon edge along the desk's player side, so a terminal is easy to spot in a dark room.
+		Kit.ghost(Kit.box(m, "DeskEdge", Vector3.new(8, 0.12, 0.1), cf * CFrame.new(0, 3.06, -1.75), accent, Enum.Material.Neon))
 		for _, sx in { -1, 1 } do
 			Kit.box(m, "DeskLeg", Vector3.new(0.4, 2.8, 3), cf * CFrame.new(sx * 3.7, 1.4, 0), C.dark, Enum.Material.Metal)
 		end

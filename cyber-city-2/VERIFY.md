@@ -7,10 +7,10 @@ checks below run every round.
 
 | Check | Tool | Last passed | Result |
 |---|---|---|---|
-| Repo and place scripts identical | `tools/checksum.luau` + `tools/checksum.py` | 21 Dec 2026 | 99 of 99 match (place version 29) |
+| Repo and place scripts identical | `tools/checksum.luau` + `tools/checksum.py` | 21 Dec 2026 | 100 of 100 match (place version 31) |
 | Roads clear for driving (14 studs) | `tools/geometry_check.luau` | 21 Dec 2026 | 132 road parts, 0 blocked |
 | Doorways clear inside and out | `tools/geometry_check.luau` | 21 Dec 2026 | 50 doors, 0 blocked |
-| No overlaps between models | `tools/geometry_check.luau` | 21 Dec 2026 | 3098 solid parts, 0 overlaps |
+| No overlaps between models | `tools/geometry_check.luau` | 21 Dec 2026 | 3242 solid parts, 0 overlaps (48 dressed interiors) |
 | Sidewalks free of obstacles | `tools/geometry_check.luau` | 21 Dec 2026 | 164 bands, 0 blocked |
 | Signs and clues visible | `tools/geometry_check.luau` | 21 Dec 2026 | 204 signs, notices and clues, 0 hidden |
 | Unit tests (Rules, Secrets, Net, Progress, Guard, Shell) | `tools/UnitTest` | 21 Dec 2026 | 83 of 83 pass (Cipher, Sql, RevEng, CryptoKit, Vault added; Secrets checks digits are not runs) |
