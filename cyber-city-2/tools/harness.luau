@@ -12,15 +12,30 @@ local function has(lines: { string }, needle: string): boolean
 	end
 	return false
 end
-local function find(lines: { string }, pattern: string): string?
+local function joined(lines: { string }): string
+	return table.concat(lines, " | ")
+end
+-- First line matching pattern: returns all its captures.
+local function find(lines: { string }, pattern: string): ...string
 	for _, l in lines do
-		local m = string.match(l, pattern)
-		if m then return m end
+		local caps = { string.match(l, pattern) }
+		if caps[1] then return table.unpack(caps) end
 	end
 	return nil
 end
-local function joined(lines: { string }): string
-	return table.concat(lines, " | ")
+local function esc(s: string): string
+	return (string.gsub(s, "(%p)", "%%%1"))
+end
+-- Types a line and returns the output; fails loudly if the terminal says it is locked.
+local function run(api, p, sid: string, line: string): { string }
+	local out = api.type(p, sid, line)
+	assert(not has(out, "LOCKED OUT"), sid .. " is locked out: " .. joined(out))
+	return out
+end
+local function flagIn(lines: { string }, where: string): string
+	local flag = find(lines, "(CC2{[%w_]+})")
+	assert(flag, "no flag in " .. where .. ": " .. joined(lines))
+	return flag
 end
 
 -- Hands a flag in at HQ and checks it was accepted.
@@ -60,9 +75,125 @@ Solvers["1"] = function(api, p)
 	return "flag " .. string.sub(flag, 1, 14) .. "... accepted"
 end
 
+-- Level 2: Sticky Note Office. Nameplate + IT policy give the username; photo + PC hint the password.
+Solvers["2"] = function(api, p)
+	local world = api.read("L02 Sticky Note Office")
+	local policy = joined(world)
+	assert(string.find(policy, "first initial plus your surname", 1, true), "IT policy missing")
+	local first, last = find(world, "Office of%s+(%a+) (%a+)")
+	local pet, year = find(world, "^(%a+)%s+my first dog, (%d+)")
+	assert(first and pet, "nameplate or photo not readable: " .. policy)
+	api.walkTo(p, "2.pc")
+	local banner = api.use(p, "2.pc")
+	assert(has(banner, "first pet") and has(banner, "year"), "PC hint missing")
+	local out = run(api, p, "2.pc", string.format("login %s %s", string.lower(string.sub(first, 1, 1) .. last), string.lower(pet) .. year))
+	assert(has(out, "Welcome back"), "login refused: " .. joined(out))
+	local flag = flagIn(run(api, p, "2.pc", "cat flag.txt"), "flag.txt")
+	handIn(api, p, flag)
+	return "logged in as " .. string.lower(string.sub(first, 1, 1) .. last)
+end
+
+-- Level 3: Default Login Depot. Model from the router label, password from the manual's row.
+Solvers["3"] = function(api, p)
+	local world = api.read("L03 Default Login Depot")
+	local model = find(world, "NETLINK (XR%-%d+)")
+	assert(model, "router label not readable")
+	local pw
+	for _, t in world do
+		pw = pw or string.match(t, esc(model) .. "%s+admin / (%w+)")
+	end
+	assert(pw, "model " .. model .. " not in the manual")
+	api.walkTo(p, "3.router")
+	api.use(p, "3.router")
+	local out = run(api, p, "3.router", "login admin " .. pw)
+	assert(has(out, "Welcome, admin"), "login refused: " .. joined(out))
+	handIn(api, p, flagIn(run(api, p, "3.router", "cat config.txt"), "config.txt"))
+	return "model " .. model
+end
+
+-- Level 4: Lockout Gym. The whiteboard rule picks the one PIN from the notebook.
+Solvers["4"] = function(api, p)
+	local world = api.read("L04 Lockout Gym")
+	local target = tonumber(find(world, "add up to (%d+)"))
+	assert(target, "whiteboard rule not readable")
+	api.walkTo(p, "4.locker")
+	api.use(p, "4.locker")
+	local pick
+	for _, line in run(api, p, "4.locker", "cat pins.txt") do
+		for pin in string.gmatch(line, "%f[%d](%d%d%d%d)%f[%D]") do
+			local seen, sum, ok = {}, 0, true
+			for k = 1, 4 do
+				local x = string.byte(pin, k) - 48
+				if seen[x] then ok = false end
+				seen[x] = true
+				sum += x
+			end
+			if ok and sum == target then
+				assert(not pick, "two PINs fit the rule")
+				pick = pin
+			end
+		end
+	end
+	assert(pick, "no PIN fits the rule")
+	local out = run(api, p, "4.locker", "unlock " .. pick)
+	assert(has(out, "CLICK"), "locker did not open: " .. joined(out))
+	handIn(api, p, flagIn(run(api, p, "4.locker", "cat locker/trophy.txt"), "trophy.txt"))
+	return "PIN rule sum " .. target
+end
+
+-- Level 5: Reset Desk. Handle and answers come from the FriendFeed posts.
+Solvers["5"] = function(api, p)
+	local world = api.read("L05 Reset Desk")
+	local user = find(world, "@(%w+)")
+	local school = find(world, "sports day at (.-)!")
+	local band = find(world, "Front row for (.-) last night")
+	local city = find(world, "Missing home today%. (.-), you raised me")
+	assert(user and school and band and city, "feed not readable: " .. joined(world))
+	api.walkTo(p, "5.desk")
+	api.use(p, "5.desk")
+	assert(has(run(api, p, "5.desk", "reset " .. user), "question 1"), "reset did not start")
+	assert(has(run(api, p, "5.desk", "answer " .. school), "question 2"), "school refused")
+	assert(has(run(api, p, "5.desk", "answer " .. band), "question 3"), "band refused")
+	assert(has(run(api, p, "5.desk", "answer " .. city), "Identity confirmed"), "city refused")
+	assert(has(run(api, p, "5.desk", "newpass harness-long-pass"), "Password changed"), "newpass refused")
+	handIn(api, p, flagIn(run(api, p, "5.desk", "cat account/flag.txt"), "account/flag.txt"))
+	return "reset " .. user
+end
+
+-- Boss 1: Uplink Tower. Directory -> username; sticky + poster -> password; phone -> 2FA.
+Solvers["B1"] = function(api, p)
+	api.walkTo(p, "B1.lobby")
+	api.use(p, "B1.lobby")
+	local dir = run(api, p, "B1.lobby", "cat staff/directory.txt")
+	local first, last = find(dir, "^(%a+) (%a+)%s+Sysadmin")
+	assert(first, "sysadmin not in the directory: " .. joined(dir))
+	assert(has(run(api, p, "B1.lobby", "cat staff/README.txt"), "first initial"), "username format missing")
+	local world = api.read("B1 Uplink Tower")
+	local year = find(world, "since (%d+)")
+	local motto = find(world, "team motto:%s+(%a+)")
+	assert(year and motto, "poster or sticky not readable")
+	api.walkTo(p, "B1.admin")
+	local banner = api.use(p, "B1.admin")
+	assert(has(banner, "team motto followed by the year"), "admin hint missing")
+	local out = run(api, p, "B1.admin", string.format("login %s %s%s", string.lower(string.sub(first, 1, 1) .. last), motto, year))
+	assert(has(out, "Password accepted"), "login refused: " .. joined(out))
+	local code = find(api.read("B1 Uplink Tower"), "UPLINK AUTH%s+(%d%d%d%d%d%d)")
+	assert(code, "phone code not readable")
+	out = run(api, p, "B1.admin", "verify " .. code)
+	assert(has(out, "Two-factor accepted"), "2FA refused: " .. joined(out))
+	handIn(api, p, flagIn(run(api, p, "B1.admin", "cat uplink/flag.txt"), "uplink/flag.txt"))
+	return "sysadmin " .. first .. " " .. last
+end
+
 return function(api)
 	local p = api.players()[1]
 	assert(p and p.Character, "start a playtest with one player first")
+	-- Type at a human pace: the server's rate limit (4 lines a second) drops anything faster.
+	local rawType = api.type
+	api.type = function(...)
+		task.wait(0.3)
+		return rawType(...)
+	end
 	api.reset(p)
 	local report, passed, failed = {}, 0, 0
 	for _, id in api.chain() do

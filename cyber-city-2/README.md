@@ -5,9 +5,9 @@ learns cyber security by breaking into buildings with an in-game terminal: 40 le
 districts, a boss tower per district and Apex Tower as the final boss. It replaces
 [Cyber City 1](../cyber-city), which stays in this repo as it was.
 
-Status: round 2 done. The city is built (round 1) and the core systems work (round 2): terminals,
-progress, anti-cheat, metro, map, beacons, waypoint, and Level 1 end to end. Levels 2 to 40, the
-bosses and Apex Tower come next: see [BACKLOG.md](BACKLOG.md).
+Status: round 3 done. The city is built (round 1), the core systems work (round 2) and Downtown is
+playable end to end (round 3: Levels 1-5 and Boss 1). Old Town and the other districts come next:
+see [BACKLOG.md](BACKLOG.md).
 
 ## Docs
 

@@ -95,3 +95,108 @@ Anti-cheat: the flag is per player and per server; the badge needs the welcome s
 same player in the same session.
 
 Lesson shown on hand-in: files and folders, and the three commands every hacker learns first.
+
+## Level 2: Sticky Note Office
+
+| | |
+|---|---|
+| District and building | Downtown, 2 Login Lane |
+| Course week | 1, First Flags |
+| Objective | Work out a weak password from things its owner left on show |
+| Terminal | `2.pc` |
+| Clues (per server) | Nameplate on the desk (first name and surname), photo frame on the desk (pet name and year), IT POLICY on the left wall (username format), the PC banner (password hint) |
+
+Solution method:
+
+1. Username: first letter of the first name plus the surname, lower case (the IT policy).
+2. Password: the pet's name plus the year from the photo, lower case, no spaces (the PC's hint).
+3. `login <username> <password>`, then `ls` and `cat flag.txt`.
+
+Hints: look around for a username and a password; the policy and the PC hint say how they are made;
+the exact recipe.
+
+Trap: 3 wrong passwords lock the PC for 30 seconds, with a message that says why. A wrong
+username says the user does not exist and points at the policy. The lockout survives leaving and
+rejoining the server.
+
+Anti-cheat: `flag.txt` only exists after this player logged in this session; the flag is per player.
+
+## Level 3: Default Login Depot
+
+| | |
+|---|---|
+| District and building | Downtown, 3 Login Lane |
+| Course week | 4, Break the Login |
+| Objective | Log in to a device still on its factory default password |
+| Terminal | `3.router` |
+| Clues (per server) | Label on the front of the router on the desk (model XR-nnn), quick-start manual on the left wall (factory login for six models) |
+
+Solution method: read the model on the router label, find that row in the manual, then
+`login admin <password from that row>`, `ls`, `cat config.txt`.
+
+Trap: 3 failed logins lock the console for 30 seconds.
+
+Anti-cheat: `config.txt` (which holds the flag) only appears after this player's login.
+
+## Level 4: Lockout Gym
+
+| | |
+|---|---|
+| District and building | Downtown, 4 Login Lane |
+| Course week | 4, Break the Login |
+| Objective | See why lockouts stop brute force, then narrow the guesses with a clue |
+| Terminal | `4.locker` |
+| Clues (per server) | `pins.txt` in the terminal (30 possible PINs), the whiteboard on the right wall (house rule: four different digits that add up to a number between 14 and 24) |
+
+Solution method: `cat pins.txt`; exactly one PIN has four different digits adding up to the
+whiteboard's number; `unlock <pin>`, then `cat locker/trophy.txt`.
+
+Trap: 5 wrong PINs jam the locker for 60 seconds, and every further jam doubles (120, 240 ...
+up to 15 minutes). `bruteforce pins.txt` tries the list in order and runs straight into the jam,
+which is the lesson. Brute forcing all 30 would take about half an hour.
+
+Anti-cheat: the locker folder only exists after this player's unlock.
+
+## Level 5: Reset Desk
+
+| | |
+|---|---|
+| District and building | Downtown, 5 Login Lane (south side, east end) |
+| Course week | 4, Break the Login |
+| Objective | Take over an account through its security questions, answered from public posts |
+| Terminal | `5.desk` |
+| Clues (per server) | The FriendFeed screen on the left wall: the handle (`@firstnamesurname`) and posts naming a primary school, a favourite band and a home town |
+
+Solution method: `reset <handle>`; `answer <school>`; `answer <band>`; `answer <city>` (case
+does not matter); `newpass <any 8+ characters>`; `cat account/flag.txt`.
+
+Trap: a wrong answer cancels the reset and blocks it for 20 seconds; the questions start again.
+
+Anti-cheat: `answer` before `reset` is refused and logged; `newpass` needs all three answers from
+this session.
+
+## Boss 1: Uplink Tower
+
+| | |
+|---|---|
+| District and building | Downtown, the boss tower on Login Lane (south side, next to Root Boulevard) |
+| Course week | 4, Break the Login |
+| Needs | Levels 1 to 5 handed in |
+| Terminals | `B1.lobby` (lobby kiosk near the door), `B1.admin` (admin desk at the back) |
+| Clues (per server) | Staff directory and README in the lobby kiosk; founding poster on the left wall ("since YEAR"); sticky note on the admin desk ("team motto"); the admin's phone on the desk shows a 6-digit code that changes every 30 seconds |
+
+Solution method:
+
+1. Lobby kiosk: `cat staff/directory.txt` (the sysadmin's name) and `cat staff/README.txt`
+   (username = first initial plus surname, lower case).
+2. Admin terminal: `login <username> <motto><year>` (the hint on screen says motto then year).
+3. Read the phone and `verify <code>` within 30 seconds (the previous code also works).
+4. `cat uplink/flag.txt`.
+
+Hints: start at the lobby; motto on the sticky note, year on the poster; read the phone and verify.
+
+Traps: 3 failed logins or 3 wrong codes lock the admin terminal for 30 seconds.
+
+Anti-cheat: admin login is refused (and logged) unless this player read the directory this session;
+`verify` needs the password step; expired codes are refused; the terminal will not open until Level 5
+is handed in.

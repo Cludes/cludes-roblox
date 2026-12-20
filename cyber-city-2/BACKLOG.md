@@ -20,11 +20,16 @@ Rounds: plan, build, verify, document, commit, save, review. Review findings lan
   the Input Action System), beacons, waypoint beam, district tint, toasts; Level 1 as the
   vertical slice. Solve harness, cheat suite and 49 unit tests, all passing.
 
-## Next (round 3: Downtown)
+- Round 3 (20 Dec 2026): Downtown complete. Levels 2-5 and Boss 1 (Uplink Tower) with in-world
+  clues written per server, fair traps (lockouts that survive a rejoin, a doubling jam, a cancelled
+  reset), harness solvers and cheat checks. Harness 6 of 6, cheats 38 of 38, unit tests 51 of 51.
 
-- Levels 2-5 and Boss 1 (Uplink Tower), each with clue trail, 3 hints, a fair trap and lesson;
-  harness solvers and cheat checks for each.
-- Traps need a visible, explained effect (lockout timer on the terminal, a cage or alarm light).
+## Next (round 4: Old Town)
+
+- Levels 6-10 and Boss 2 (Clock Tower): Caesar/ROT13, number bases and letter numbers, base64,
+  nested encodings, Morse (a light that blinks the message). New shell tools: `decode`, `caesar`,
+  `rot`, `base`, `morse`, each teaching one thing.
+- Interior dressing per level (furniture, colour) so buildings feel lived in, not just a desk.
 
 ## Later
 
@@ -37,6 +42,13 @@ Rounds: plan, build, verify, document, commit, save, review. Review findings lan
 - GUIDE.md: one section per challenge once levels exist.
 
 ## Review findings
+
+- Round 3: the harness typed faster than the rate limit and lost a line (the limiter works; the
+  harness now types at a human pace). Lockouts could be reset by leaving and rejoining the server
+  (now kept per server). Level 4's first design let blind guessing win in 3 minutes (now 30 PINs
+  and doubling jams). Downtown interiors are dark and bare at night: each level needs props and
+  a warmer interior light. The HUD shows the next mission, but HQ is the only place to read a
+  briefing: show the briefing when a level's terminal first opens.
 
 - Round 2: the map screen drew only its background (a ScreenGui made in code uses Global
   z-ordering); fixed with Sibling ordering, which then put roads over the district names, so the

@@ -166,6 +166,97 @@ return function(api)
 	check("metro ride arrives", has(arrived, "arrived") and dist < 40, string.format("%.0f studs from the Old Town plaza", dist))
 	check("metro ride is not flagged", not logged("movement", before))
 
+	-- Downtown. Fixture: mark everything before a challenge as handed in, so its terminal opens.
+	local function unlockUpTo(id: string)
+		fresh()
+		local d = I.Progress:get(p.UserId)
+		for _, c in I.Rules.Chain do
+			if c == id then break end
+			d.handed[c] = true
+		end
+		api.state(p)
+	end
+	local function useAt(sid: string)
+		api.walkTo(p, sid)
+		return api.use(p, sid)
+	end
+
+	-- 14. A locked level's terminal does not open, and typing into it is refused.
+	fresh()
+	local opened = useAt("2.pc")
+	before = I.CheatLog.count("terminal not open", p.UserId)
+	out = api.type(p, "2.pc", "ls")
+	check("locked level terminal does not open", has(opened, "locked for you") and #out == 0)
+	check("typing into a locked terminal is logged", logged("terminal not open", before))
+
+	-- 15. Level 2: no flag before login; 3 wrong passwords lock the PC; the lock survives a rejoin.
+	unlockUpTo("2")
+	useAt("2.pc")
+	out = api.type(p, "2.pc", "cat flag.txt")
+	check("L2 flag is not readable before login", not has(out, "CC2{"))
+	local user2 = string.match(I.levels["2"].answers(I.Shell.deps.Secrets, p.UserId)[1], "^login (%S+)")
+	for i = 1, 3 do api.type(p, "2.pc", "login " .. user2 .. " wrong" .. i) task.wait(0.3) end
+	out = api.type(p, "2.pc", "ls")
+	check("L2 locks after 3 wrong passwords", has(out, "LOCKED OUT"))
+	I.Shell:forget(p) -- as if the player left and rejoined this server
+	useAt("2.pc")
+	out = api.type(p, "2.pc", "ls")
+	check("L2 lockout survives a rejoin", has(out, "LOCKED OUT"))
+
+	-- 16. Level 3: no config (and no flag) before login.
+	unlockUpTo("3")
+	useAt("3.router")
+	out = api.type(p, "3.router", "cat config.txt")
+	check("L3 config is hidden before login", not has(out, "CC2{"))
+
+	-- 17. Level 4: 5 wrong PINs jam the locker, and the second jam is twice as long.
+	unlockUpTo("4")
+	useAt("4.locker")
+	local answer4 = string.match(I.levels["4"].answers(I.Shell.deps.Secrets, p.UserId)[1], "PIN (%d+)")
+	local wrongPin = answer4 == "0000" and "1111" or "0000"
+	for i = 1, 5 do out = api.type(p, "4.locker", "unlock " .. wrongPin) task.wait(0.3) end
+	local first60 = has(out, "jammed for 60 seconds")
+	I.Shell:session(p).lockUntil["4.locker"] = nil -- skip the wait, keep the jam count
+	for i = 1, 5 do out = api.type(p, "4.locker", "unlock " .. wrongPin) task.wait(0.3) end
+	check("L4 jams after 5 wrong PINs, then doubles", first60 and has(out, "jammed for 120 seconds"))
+
+	-- 18. Level 5: answering before starting a reset is refused and logged; a wrong answer cancels.
+	unlockUpTo("5")
+	useAt("5.desk")
+	before = I.CheatLog.count("skipped step", p.UserId)
+	out = api.type(p, "5.desk", "answer anything")
+	check("L5 answer before reset is refused and logged", has(out, "Start a reset") and logged("skipped step", before))
+	local user5 = string.match(I.levels["5"].answers(I.Shell.deps.Secrets, p.UserId)[1], "^reset (%S+);")
+	api.type(p, "5.desk", "reset " .. user5)
+	out = api.type(p, "5.desk", "answer definitely wrong")
+	local cancelled = has(out, "reset is cancelled")
+	I.Shell:session(p).lockUntil["5.desk"] = nil
+	out = api.type(p, "5.desk", "newpass whatever123")
+	check("L5 wrong answer cancels the reset", cancelled and not has(out, "Password changed"))
+
+	-- 19. Boss 1: locked until Level 5 is handed in; admin login needs the directory step; verify
+	--     needs the password step; an old two-factor code is refused.
+	unlockUpTo("5")
+	opened = useAt("B1.admin")
+	check("B1 is locked until Level 5 is handed in", has(opened, "locked for you"))
+	unlockUpTo("B1")
+	useAt("B1.admin")
+	local creds = I.levels["B1"].answers(I.Shell.deps.Secrets, p.UserId)[1]
+	local u, pw = string.match(creds, "login (%S+) (%S+);")
+	before = I.CheatLog.count("skipped step", p.UserId)
+	out = api.type(p, "B1.admin", "login " .. u .. " " .. pw)
+	check("B1 admin login needs the staff directory first", not has(out, "Password accepted") and logged("skipped step", before))
+	out = api.type(p, "B1.admin", "verify 123456")
+	check("B1 verify needs the password first", has(out, "login first"))
+	useAt("B1.lobby")
+	api.type(p, "B1.lobby", "cat staff/directory.txt")
+	useAt("B1.admin")
+	api.type(p, "B1.admin", "login " .. u .. " " .. pw)
+	local S = I.Shell.deps.Secrets
+	local stale = S:digits(0, "b1otp:" .. (math.floor(os.time() / 30) - 3), 6)
+	out = api.type(p, "B1.admin", "verify " .. stale)
+	check("B1 rejects an expired two-factor code", has(out, "Wrong or expired") and not has(out, "accepted"))
+
 	fresh()
 	table.insert(results, 1, string.format("cheat suite: %d passed, %d failed", passed, failed))
 	return table.concat(results, "\n")

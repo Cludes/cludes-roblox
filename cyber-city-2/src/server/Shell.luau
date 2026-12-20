@@ -16,6 +16,9 @@ function Shell.new(deps)
 	self.deps = deps
 	self.stations = {} :: { [string]: any }
 	self.sessions = {} :: { [number]: any }
+	-- Lockouts and wrong-answer counts survive leaving and rejoining this server, so a rejoin
+	-- cannot reset a trap. Steps and proof do not: those must be earned again.
+	self.penalties = {} :: { [number]: { lockUntil: { [string]: number }, strikes: { [string]: number } } }
 	for id, lvl in deps.Levels do
 		for key, st in lvl.stations or {} do
 			local sid = id .. "." .. key
@@ -31,10 +34,26 @@ function Shell.session(self: any, player: any)
 	local uid = player.UserId
 	local s = self.sessions[uid]
 	if not s then
-		s = { player = player, steps = {}, revealed = {}, shells = {}, lockUntil = {}, strikes = {} }
+		local pen = self.penalties[uid]
+		if not pen then
+			pen = { lockUntil = {}, strikes = {} }
+			self.penalties[uid] = pen
+		end
+		s = { player = player, steps = {}, revealed = {}, shells = {}, lockUntil = pen.lockUntil, strikes = pen.strikes }
 		self.sessions[uid] = s
 	end
 	return s
+end
+
+-- Test fixture only (Studio): clears a player's lockouts and strike counts.
+function Shell.clearPenalties(self: any, player: any)
+	self.penalties[player.UserId] = nil
+	local s = self.sessions[player.UserId]
+	if s then
+		s.lockUntil = {}
+		s.strikes = {}
+		self.penalties[player.UserId] = { lockUntil = s.lockUntil, strikes = s.strikes }
+	end
 end
 
 function Shell.forget(self: any, player: any)

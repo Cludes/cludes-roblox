@@ -201,6 +201,7 @@ if RunService:IsStudio() then
 				progress.loaded[player.UserId] = true
 				progress:mark(player.UserId)
 				shell:forget(player)
+				shell:clearPenalties(player)
 				pushState(player.UserId)
 			end,
 			stations = function()

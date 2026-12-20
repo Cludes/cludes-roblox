@@ -124,6 +124,22 @@ return function(t)
 		expect.contains(run(shell, alice, "rm -rf /"), "command not found")
 	end)
 
+	-- Leaving and rejoining the server does not clear a lockout.
+	t.test("lockout survives forgetting the session", function()
+		local shell = make()
+		shell:lock(alice, "1.desk", 30)
+		shell:forget(alice)
+		expect.contains(run(shell, alice, "ls"), "LOCKED OUT")
+	end)
+
+	-- Forgetting the session does clear earned steps (they must be earned again).
+	t.test("forgetting the session clears steps", function()
+		local shell = make()
+		run(shell, alice, "cat a.txt")
+		shell:forget(alice)
+		expect.contains(run(shell, alice, "cat dir/b.txt"), "DENIED")
+	end)
+
 	-- A lockout refuses everything until it expires.
 	t.test("lockout blocks commands", function()
 		local shell = make()

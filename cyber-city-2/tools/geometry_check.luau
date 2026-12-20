@@ -156,6 +156,11 @@ for _, p in city:GetDescendants() do
 				if ok then break end
 			end
 			if not ok then bad("SIGHT roof sign " .. p.Parent:GetFullName()) end
+		elseif string.sub(p.Name, 1, 5) == "Clue_" or p.Name == "Notice" then
+			-- In-world clues: readable from 6 studs in front, a little above (a standing player).
+			nSigns += 1
+			local eye = p.Position + look * 6 + Vector3.new(0, 1.5, 0)
+			if not sees(eye, p) then bad("SIGHT clue " .. p:GetFullName()) end
 		end
 	end
 end
