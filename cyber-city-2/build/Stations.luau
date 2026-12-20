@@ -105,5 +105,57 @@ return function(Kit, L)
 	clue(b1, "Clue_Sticky", da * CFrame.new(-3, 3.75, -1.2), 1.3, 1.1, Color3.fromRGB(255, 235, 90), Color3.fromRGB(30, 30, 30))
 	clue(b1, "Clue_Phone", da * CFrame.new(3, 3.95, -0.7), 1.5, 1.5, Color3.fromRGB(8, 10, 14), Color3.fromRGB(120, 255, 160))
 	clue(b1, "Clue_Poster", cfb * CFrame.new(-24.8, 8, 4) * LEFT, 10, 6, Color3.fromRGB(10, 30, 50), Color3.fromRGB(0, 200, 255))
+	-- Old Town ------------------------------------------------------------------------------
+	local AMBER = Color3.fromRGB(255, 165, 50)
+	local CREAM, INK = Color3.fromRGB(245, 236, 215), Color3.fromRGB(40, 28, 20)
+
+	-- Level 6: Caesar's Bakery. Order terminal and the chalkboard tip.
+	local cf6 = buildingCf(6)
+	local l6 = Kit.model(S, "L06 Caesar's Bakery")
+	station(l6, cf6 * CFrame.new(0, 0.3, 8), "6.oven", "Bakery order terminal", AMBER)
+	notice(l6, cf6 * CFrame.new(-24.8, 8, 0) * LEFT, 12, 6, "CAESAR'S BAKERY", "Every secret order is written in Caesar code.\nLost the shift? There are only 25. Try them all:\ncaesar all <text>", AMBER)
+
+	-- Level 7: Number Bookshop. Three shelf labels on the right wall.
+	local cf7 = buildingCf(7)
+	local l7 = Kit.model(S, "L07 Number Bookshop")
+	station(l7, cf7 * CFrame.new(0, 0.3, 8), "7.till", "Bookshop till", AMBER)
+	for i, key in { "A", "B", "C" } do
+		local z = -12 + (i - 1) * 12
+		Kit.box(l7, "Shelf", Vector3.new(1.2, 10, 10), cf7 * CFrame.new(24.2, 0.3 + 5, z), Color3.fromRGB(90, 60, 40), Enum.Material.Wood)
+		clue(l7, "Clue_Book" .. key, cf7 * CFrame.new(23.5, 7, z) * RIGHT, 9, 3.2, CREAM, INK)
+	end
+
+	-- Level 8: Base64 Post Office. How to spot base64.
+	local cf8 = buildingCf(8)
+	local l8 = Kit.model(S, "L08 Base64 Post Office")
+	station(l8, cf8 * CFrame.new(0, 0.3, 8), "8.counter", "Post office counter", AMBER)
+	notice(l8, cf8 * CFrame.new(-24.8, 8, 0) * LEFT, 12, 6, "HOW TO SPOT BASE64", "Only letters A-Z a-z, digits, + and /\nOften ends in = or ==\nDecode it with:  base64 -d <text>", AMBER)
+
+	-- Level 9: Nesting Doll Toyshop. A display of dolls and the shop's sign.
+	local cf9 = buildingCf(9)
+	local l9 = Kit.model(S, "L09 Nesting Doll Toyshop")
+	station(l9, cf9 * CFrame.new(0, 0.3, 8), "9.doll", "Prize doll console", AMBER)
+	notice(l9, cf9 * CFrame.new(-24.8, 8, 0) * LEFT, 12, 6, "MATRYOSHKA TOYS", "Every doll hides a smaller doll.\nPeel one layer at a time and look at what you get:\n= at the end? base64.  0-9 and a-f? hex.  Nonsense words? rot13.", AMBER)
+	for i = 1, 5 do
+		local sz = 3.4 - i * 0.5
+		Kit.ball(l9, "Doll", sz, (cf9 * CFrame.new(-8 + i * 2.4, 0.3 + sz / 2 + 3.2, 8)).Position, Color3.fromHSV(i / 6, 0.7, 0.9), Enum.Material.SmoothPlastic).CanCollide = false
+	end
+
+	-- Level 10: Telegraph Office. Ticker tape and signal lamp on the desk, Morse chart on the wall.
+	local cf10 = buildingCf(10)
+	local l10 = Kit.model(S, "L10 Telegraph Office")
+	local d10 = cf10 * CFrame.new(0, 0.3, 8)
+	station(l10, d10, "10.key", "Telegraph operator key", AMBER)
+	clue(l10, "Clue_Tape", d10 * CFrame.new(-2.6, 3.9, -1.2), 2.8, 1.4, CREAM, INK)
+	local lamp = Kit.ball(l10, "SignalLamp", 1.2, (d10 * CFrame.new(3.2, 4, -0.4)).Position, Color3.fromRGB(60, 50, 30), Enum.Material.SmoothPlastic)
+	lamp.CanCollide = false
+	notice(l10, cf10 * CFrame.new(-24.8, 8, 0) * LEFT, 14, 8, "MORSE CODE", "A .-     B -...   C -.-.   D -..    E .\nF ..-.   G --.    H ....   I ..     J .---\nK -.-    L .-..   M --     N -.     O ---\nP .--.   Q --.-   R .-.    S ...    T -\nU ..-    V ...-   W .--    X -..-   Y -.--   Z --..", AMBER)
+
+	-- Boss 2: Clock Tower. The clock display and the keeper's console.
+	local pb2, fb2 = L.slot(L.Districts[2], 6)
+	local cfb2 = CFrame.lookAt(pb2, pb2 + fb2)
+	local b2 = Kit.model(S, "B2 Clock Tower")
+	station(b2, cfb2 * CFrame.new(0, 0.3, 8), "B2.belfry", "Belfry console", Color3.fromRGB(255, 80, 80))
+	clue(b2, "Clue_ClockDisplay", cfb2 * CFrame.new(-24.8, 9, 0) * LEFT, 10, 5, Color3.fromRGB(20, 14, 8), Color3.fromRGB(255, 190, 80))
 	return "stations ok"
 end

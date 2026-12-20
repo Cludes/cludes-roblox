@@ -210,3 +210,60 @@ Traps: 3 failed logins or 3 wrong codes lock the admin terminal for 30 seconds.
 Anti-cheat: admin login is refused (and logged) unless this player read the directory this session;
 `verify` needs the password step; expired codes are refused; the terminal will not open until Level 5
 is handed in.
+
+## Old Town (Levels 6-10, Boss 2)
+
+Every Old Town terminal has the decoding tools it teaches. They work like this:
+`caesar <shift> <text>` shifts letters back, `caesar all <text>` tries all 25 shifts,
+`rot13 <text>`, and `base64`, `hex`, `bin`, `a1z26`, `morse` each take `-d <text>` to decode
+or `-e <text>` to encode. Every level's answer command refuses (and logs a skipped step) until
+the player has read the level's clue file this session; 3 wrong answers lock the station for
+30 seconds.
+
+### Level 6: Caesar's Bakery (6 Scroll Street, week 5)
+
+Objective: break a Caesar cipher with an unknown shift. Terminal `6.oven`.
+Clues (per server): `order.txt` holds `SECRET INGREDIENT IS <SPICE>` shifted by 1 to 25; the
+chalkboard says to try every shift.
+Method: `cat order.txt`, `caesar all <scrambled line>`, find the English line, `bake <spice>`,
+`cat oven/cake.txt`. Trap: 3 wrong ingredients burn the cake (30 s).
+
+### Level 7: Number Bookshop (7 Scroll Street, week 5)
+
+Objective: read binary, hex and A=1 numbers. Terminal `7.till`.
+Clues (per server): three shelf labels on the right wall, A in binary, B in hex, C in A=1
+numbers, each a three-letter word; `catalogue.txt` says join them A, B, C in lower case.
+Method: `cat catalogue.txt`, `bin -d <A>`, `hex -d <B>`, `a1z26 -d <C>`,
+`checkout <abc>`, `cat till/receipt.txt`.
+
+### Level 8: Base64 Post Office (8 Scroll Street, week 5)
+
+Objective: recognise and decode base64. Terminal `8.counter`.
+Clues (per server): `inbox/parcel.txt` is `PO BOX <n> | collection code <word>` in base64; the
+poster on the left wall shows how base64 looks.
+Method: `cat inbox/parcel.txt`, `base64 -d <text>`, `collect <n> <word>`,
+`cat parcel/contents.txt`.
+
+### Level 9: Nesting Doll Toyshop (9 Scroll Street, week 5)
+
+Objective: peel layered encodings by recognising each layer. Terminal `9.doll`.
+Clues (per server): `doll.txt` is `the password is <word>`, ROT13'd, then hex, then base64.
+Method: `cat doll.txt`, `base64 -d` (gives hex), `hex -d` (gives scrambled words), `rot13`,
+`open <word>`, `cat doll/core.txt`.
+
+### Level 10: Telegraph Office (10 Scroll Street, week 5)
+
+Objective: decode Morse from a tape and a blinking lamp. Terminal `10.key`.
+Clues (per server): the ticker tape on the desk shows the word in Morse; the lamp on the desk
+blinks it (dot 0.3 s, dash 0.9 s); a Morse chart is on the left wall.
+Method: read the tape, `cat log.txt`, `morse -d <code>`, `send <word>`, `cat desk/telegram.txt`.
+
+### Boss 2: Clock Tower (Old Town boss tower, week 5)
+
+Objective: chain hex, base64 and a Caesar shift whose key is a clue in the world.
+Terminal `B2.belfry`. Needs Levels 6-10.
+Clues (per server): the TOWER TIME display on the left wall (the hour is the shift);
+`note.txt` says the keeper shifts by the hour; `bell.txt` is
+`RING THE BELL WITH CODE <WORD>` Caesar-shifted by the hour, then base64, then hex.
+Method: `cat note.txt`, `cat bell.txt`, `hex -d`, `base64 -d`, `caesar <hour> <text>`,
+`ring <word>`, `cat belfry/flag.txt`. Trap: 3 wrong codes (30 s).

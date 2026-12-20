@@ -7,14 +7,14 @@ checks below run every round.
 
 | Check | Tool | Last passed | Result |
 |---|---|---|---|
-| Repo and place scripts identical | `tools/checksum.luau` + `tools/checksum.py` | 20 Dec 2026 | 41 of 41 match |
+| Repo and place scripts identical | `tools/checksum.luau` + `tools/checksum.py` | 20 Dec 2026 | 50 of 50 match |
 | Roads clear for driving (14 studs) | `tools/geometry_check.luau` | 20 Dec 2026 | 132 road parts, 0 blocked |
 | Doorways clear inside and out | `tools/geometry_check.luau` | 20 Dec 2026 | 50 doors, 0 blocked |
-| No overlaps between models | `tools/geometry_check.luau` | 20 Dec 2026 | 2770 solid parts, 0 overlaps |
+| No overlaps between models | `tools/geometry_check.luau` | 20 Dec 2026 | 2813 solid parts, 0 overlaps |
 | Sidewalks free of obstacles | `tools/geometry_check.luau` | 20 Dec 2026 | 164 bands, 0 blocked |
-| Signs and clues visible | `tools/geometry_check.luau` | 20 Dec 2026 | 152 signs, notices and clues, 0 hidden |
-| Unit tests (Rules, Secrets, Net, Progress, Guard, Shell) | `tools/UnitTest` | 20 Dec 2026 | 51 of 51 pass |
-| Cheat suite (38 checks) | `tools/cheats.luau` | 20 Dec 2026 | 38 of 38 pass, including the Downtown checks below, plus: copied flag, skipped step, flag without proof, far terminal, unopened terminal, 8 kinds of bad input, spam, owner commands by others, teleport, metro abuse, unknown requests, double hand-in, legal metro ride not flagged |
+| Signs and clues visible | `tools/geometry_check.luau` | 20 Dec 2026 | 161 signs, notices and clues, 0 hidden |
+| Unit tests (Rules, Secrets, Net, Progress, Guard, Shell) | `tools/UnitTest` | 20 Dec 2026 | 61 of 61 pass (Cipher added) |
+| Cheat suite (45 checks) | `tools/cheats.luau` | 20 Dec 2026 | 45 of 45 pass, including the Downtown checks below, plus: copied flag, skipped step, flag without proof, far terminal, unopened terminal, 8 kinds of bad input, spam, owner commands by others, teleport, metro abuse, unknown requests, double hand-in, legal metro ride not flagged |
 | Client UI | Studio playtest capture | 20 Dec 2026 | terminal window, map screen with status colours, waypoint beam, district tint, HUD |
 | Terminal scrolling and copy | Studio playtest, real mouse and keys | 20 Dec 2026 | wheel scrolls (416 to 116), new output does not move a scrolled-up view, PageUp moves one page, a mouse drag selects a whole line, COPY ALL focuses one box with all 29 lines selected, edits to a line snap back. Not automatable: the OS clipboard itself (simulated Ctrl+C/Ctrl+V do not reach it, even in a normal input box) |
 | Save safety against the real DataStore | Studio playtest | 20 Dec 2026 | Studio API access is off: every load failed, the player got a blank unsaved record and nothing was written |
@@ -31,3 +31,9 @@ checks below run every round.
 | 4 | Lockout Gym | pass | jam after 5 wrong, second jam doubles | Shell | 20 Dec 2026 |
 | 5 | Reset Desk | pass | answer before reset refused and logged, wrong answer cancels | Shell | 20 Dec 2026 |
 | B1 | Uplink Tower | pass | locked until L5, login needs directory, verify needs login, expired code refused | Shell | 20 Dec 2026 |
+| 6 | Caesar's Bakery | pass | answer before clue refused and logged, 3 wrong lock | Cipher | 20 Dec 2026 |
+| 7 | Number Bookshop | pass | answer before clue refused and logged | Cipher | 20 Dec 2026 |
+| 8 | Base64 Post Office | pass | answer before clue refused and logged | Cipher | 20 Dec 2026 |
+| 9 | Nesting Doll Toyshop | pass | answer before clue refused and logged | Cipher | 20 Dec 2026 |
+| 10 | Telegraph Office | pass | answer before clue refused and logged | Cipher | 20 Dec 2026 |
+| B2 | Clock Tower | pass | answer before clue refused and logged | Cipher | 20 Dec 2026 |

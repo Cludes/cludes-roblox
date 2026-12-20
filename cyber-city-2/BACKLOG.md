@@ -28,12 +28,16 @@ Rounds: plan, build, verify, document, commit, save, review. Review findings lan
   Ctrl+Home/End, no yank while reading back) and copying (select any line, COPY ALL with the whole
   session selected), paste into the command line.
 
-## Next (round 4: Old Town)
+- Round 4 (20 Dec 2026): Old Town complete (Levels 6-10, Boss 2 Clock Tower). Cipher module
+  (Caesar, ROT13, base64, hex, binary, A=1, Morse) with terminal tools and unit tests; Puzzle
+  builder for the common level shape. Harness 12 of 12, cheats 45 of 45, unit tests 61 of 61.
 
-- Levels 6-10 and Boss 2 (Clock Tower): Caesar/ROT13, number bases and letter numbers, base64,
-  nested encodings, Morse (a light that blinks the message). New shell tools: `decode`, `caesar`,
-  `rot`, `base`, `morse`, each teaching one thing.
-- Interior dressing per level (furniture, colour) so buildings feel lived in, not just a desk.
+## Next
+
+- Web Quarter (11-15, B3), Harbour (16-20, B4), Forensics Lab (21-25, B5), Factory (26-30, B6),
+  Crypto Heights (31-35, B7), Vault District (36-40, B8), Apex Tower (F).
+- Then polish rounds (user, 20 Dec: "make it feel alive and real, cyberpunk style"): traffic,
+  drones, rain, animated holo signs, NPC pedestrians, interiors dressed per district, sounds.
 
 ## Later
 

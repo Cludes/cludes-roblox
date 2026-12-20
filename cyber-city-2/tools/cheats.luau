@@ -22,6 +22,7 @@ return function(api)
 	local function fresh()
 		api.reset(p)
 	end
+	api.waitLoaded(p)
 
 	-- 1. Copying another player's flag.
 	fresh()
@@ -256,6 +257,26 @@ return function(api)
 	local stale = S:digits(0, "b1otp:" .. (math.floor(os.time() / 30) - 3), 6)
 	out = api.type(p, "B1.admin", "verify " .. stale)
 	check("B1 rejects an expired two-factor code", has(out, "Wrong or expired") and not has(out, "accepted"))
+
+	-- 20. Every puzzle level from Old Town on: the answer command before its reading step is refused
+	--     and logged, and the wrong answer three times locks the station.
+	local puzzles = {
+		{ "6", "6.oven", "bake x" }, { "7", "7.till", "checkout x" }, { "8", "8.counter", "collect 1 x" },
+		{ "9", "9.doll", "open x" }, { "10", "10.key", "send x" }, { "B2", "B2.belfry", "ring x" },
+	}
+	for _, pz in puzzles do
+		unlockUpTo(pz[1])
+		useAt(pz[2])
+		before = I.CheatLog.count("skipped step", p.UserId)
+		task.wait(0.3)
+		out = api.type(p, pz[2], pz[3])
+		check(pz[1] .. " answer before the clue is refused and logged", not has(out, "Type ls") and logged("skipped step", before))
+	end
+	unlockUpTo("6")
+	useAt("6.oven")
+	api.type(p, "6.oven", "cat order.txt")
+	for i = 1, 3 do task.wait(0.3) out = api.type(p, "6.oven", "bake sawdust") end
+	check("6 locks after 3 wrong answers", has(out, "burned"))
 
 	fresh()
 	table.insert(results, 1, string.format("cheat suite: %d passed, %d failed", passed, failed))

@@ -194,6 +194,13 @@ if RunService:IsStudio() then
 			end,
 			ride = function(player: Player, stop: string) return lines(capture(player, function() metroRide(player, stop) end)) end,
 			chain = function() return Rules.Chain end,
+			-- Waits for the player's first save load to finish (it retries for a while in Studio).
+			waitLoaded = function(player: Player)
+				local waited = 0
+				while progress.loaded[player.UserId] == nil and waited < 40 do
+					waited += task.wait(0.2)
+				end
+			end,
 			-- Test fixture: start the player from a blank record. Studio test store only.
 			reset = function(player: Player)
 				assert(storeName == "CyberCity2_test", "reset only works on the Studio test store")

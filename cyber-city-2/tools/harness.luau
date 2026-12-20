@@ -185,6 +185,105 @@ Solvers["B1"] = function(api, p)
 	return "sysadmin " .. first .. " " .. last
 end
 
+-- Old Town: each solver runs the decoding tools in the terminal, as a player would.
+local function lineAfter(lines: { string }, header: string): string?
+	for i, l in lines do
+		if string.find(l, header, 1, true) then return lines[i + 1] end
+	end
+	return nil
+end
+local function useAt(api, p, sid)
+	api.walkTo(p, sid)
+	return api.use(p, sid)
+end
+-- The last output line of a tool (the echo of the command comes first).
+local function result(lines: { string }): string
+	return lines[#lines] or ""
+end
+
+Solvers["6"] = function(api, p)
+	useAt(api, p, "6.oven")
+	local scrambled = lineAfter(run(api, p, "6.oven", "cat order.txt"), "SECRET ORDER")
+	assert(scrambled, "no scrambled order")
+	local spice = find(run(api, p, "6.oven", "caesar all " .. scrambled), "SECRET INGREDIENT IS (%u+)")
+	assert(spice, "no shift gave English")
+	assert(has(run(api, p, "6.oven", "bake " .. string.lower(spice)), "roars to life"), "bake refused")
+	handIn(api, p, flagIn(run(api, p, "6.oven", "cat oven/cake.txt"), "cake.txt"))
+	return "ingredient " .. string.lower(spice)
+end
+
+Solvers["7"] = function(api, p)
+	local world = api.read("L07 Number Bookshop")
+	local codes = {}
+	for _, key in { "A", "B", "C" } do
+		for _, t in world do
+			local c = string.match(t, "^SHELF " .. key .. "  %b()\n(.+)$")
+			if c then codes[key] = c end
+		end
+	end
+	assert(codes.A and codes.B and codes.C, "shelf labels not readable")
+	useAt(api, p, "7.till")
+	run(api, p, "7.till", "cat catalogue.txt")
+	local a = result(run(api, p, "7.till", "bin -d " .. codes.A))
+	local b = result(run(api, p, "7.till", "hex -d " .. codes.B))
+	local c = result(run(api, p, "7.till", "a1z26 -d " .. codes.C))
+	local pw = string.lower(a .. b .. c)
+	assert(has(run(api, p, "7.till", "checkout " .. pw), "slides open"), "checkout refused for " .. pw)
+	handIn(api, p, flagIn(run(api, p, "7.till", "cat till/receipt.txt"), "receipt.txt"))
+	return "password " .. pw
+end
+
+Solvers["8"] = function(api, p)
+	useAt(api, p, "8.counter")
+	local enc = lineAfter(run(api, p, "8.counter", "cat inbox/parcel.txt"), "Delivery note")
+	local box, code = string.match(result(run(api, p, "8.counter", "base64 -d " .. enc)), "PO BOX (%d+) | collection code (%a+)")
+	assert(box, "note did not decode")
+	assert(has(run(api, p, "8.counter", "collect " .. box .. " " .. code), "hands over"), "collect refused")
+	handIn(api, p, flagIn(run(api, p, "8.counter", "cat parcel/contents.txt"), "contents.txt"))
+	return "box " .. box
+end
+
+Solvers["9"] = function(api, p)
+	useAt(api, p, "9.doll")
+	local layer = lineAfter(run(api, p, "9.doll", "cat doll.txt"), "Outer doll")
+	layer = result(run(api, p, "9.doll", "base64 -d " .. layer))
+	assert(string.match(layer, "^%x+$"), "second layer is not hex: " .. layer)
+	layer = result(run(api, p, "9.doll", "hex -d " .. layer))
+	layer = result(run(api, p, "9.doll", "rot13 " .. layer))
+	local pw = string.match(layer, "the password is (%a+)")
+	assert(pw, "last layer unreadable: " .. layer)
+	assert(has(run(api, p, "9.doll", "open " .. pw), "opens"), "open refused")
+	handIn(api, p, flagIn(run(api, p, "9.doll", "cat doll/core.txt"), "core.txt"))
+	return "three layers peeled"
+end
+
+Solvers["10"] = function(api, p)
+	local code = find(api.read("L10 Telegraph Office"), "TICKER TAPE\n(.+)")
+	assert(code, "tape not readable")
+	useAt(api, p, "10.key")
+	run(api, p, "10.key", "cat log.txt")
+	local w = string.lower(result(run(api, p, "10.key", "morse -d " .. code)))
+	assert(has(run(api, p, "10.key", "send " .. w), "confirms"), "send refused for " .. w)
+	handIn(api, p, flagIn(run(api, p, "10.key", "cat desk/telegram.txt"), "telegram.txt"))
+	return "word " .. w
+end
+
+Solvers["B2"] = function(api, p)
+	local hour = tonumber(find(api.read("B2 Clock Tower"), "TOWER TIME\n(%d+):%d+"))
+	assert(hour, "clock not readable")
+	useAt(api, p, "B2.belfry")
+	assert(has(run(api, p, "B2.belfry", "cat note.txt"), "hour"), "keeper's note missing")
+	local layer = lineAfter(run(api, p, "B2.belfry", "cat bell.txt"), "BELL ROPE TAG")
+	layer = result(run(api, p, "B2.belfry", "hex -d " .. layer))
+	layer = result(run(api, p, "B2.belfry", "base64 -d " .. layer))
+	layer = result(run(api, p, "B2.belfry", "caesar " .. hour .. " " .. layer))
+	local code = string.match(layer, "CODE (%u+)")
+	assert(code, "last layer unreadable: " .. layer)
+	assert(has(run(api, p, "B2.belfry", "ring " .. string.lower(code)), "BONG"), "ring refused")
+	handIn(api, p, flagIn(run(api, p, "B2.belfry", "cat belfry/flag.txt"), "belfry/flag.txt"))
+	return "shift " .. hour
+end
+
 return function(api)
 	local p = api.players()[1]
 	assert(p and p.Character, "start a playtest with one player first")
@@ -194,6 +293,7 @@ return function(api)
 		task.wait(0.3)
 		return rawType(...)
 	end
+	api.waitLoaded(p)
 	api.reset(p)
 	local report, passed, failed = {}, 0, 0
 	for _, id in api.chain() do
