@@ -157,5 +157,34 @@ return function(Kit, L)
 	local b2 = Kit.model(S, "B2 Clock Tower")
 	station(b2, cfb2 * CFrame.new(0, 0.3, 8), "B2.belfry", "Belfry console", Color3.fromRGB(255, 80, 80))
 	clue(b2, "Clue_ClockDisplay", cfb2 * CFrame.new(-24.8, 9, 0) * LEFT, 10, 5, Color3.fromRGB(20, 14, 8), Color3.fromRGB(255, 190, 80))
+	-- From the Web Quarter on most levels are a desk and a teaching poster: table-driven.
+	-- Each row: level (number, or "B<n>" for a boss), station key, terminal title, poster head, poster body.
+	local function simple(district: number, rows)
+		local d = L.Districts[district]
+		for _, r in rows do
+			local id = r[1]
+			local cf, name
+			if type(id) == "number" then
+				cf = buildingCf(id)
+				name = string.format("L%02d %s", id, L.Levels[id].title)
+			else
+				local p, f = L.slot(d, 6)
+				cf = CFrame.lookAt(p, p + f)
+				name = id .. " " .. d.boss
+			end
+			local m = Kit.model(S, name)
+			station(m, cf * CFrame.new(0, 0.3, 8), tostring(id) .. "." .. r[2], r[3], type(id) == "number" and d.color or Color3.fromRGB(255, 80, 80))
+			notice(m, cf * CFrame.new(-24.8, 8, 0) * LEFT, 12, 6, r[4], r[5], d.color)
+		end
+	end
+
+	simple(3, {
+		{ 11, "pos", "Cafe customer kiosk", "VIEW SOURCE CAFE", "The menu you see is not the whole page.\nA browser hides comments; the source does not.\nview / shows the page.  curl / shows the source." },
+		{ 12, "booth", "Listening booth", "ROBOTS RECORDS", "Websites tell search engine robots where not to look.\nThose rules live in a public file: /robots.txt\nPolite robots obey. You are not a robot." },
+		{ 13, "counter", "Cookie Jar order screen", "THE COOKIE JAR", "Websites store cookies in YOUR browser.\ncookies shows yours.  setcookie <name> <value> changes one.\nIf a site trusts a cookie, so can you." },
+		{ 14, "door", "Club door panel", "CLIENT-SIDE CLUB", "Our door password is checked in your browser.\nScripts the page loads are sent to you in full.\ncurl /login.js and read the check." },
+		{ 15, "bar", "Members' bar login", "SQL SALOON", "Our login asks the database:\nSELECT * FROM users WHERE name='you' AND pass='yours'\nWhatever you type goes inside those quotes..." },
+		{ "B3", "console", "Spire lobby console", "WEB SPIRE", "Old sessions never die here.\ncurl -i shows the headers a server sends back.\nrobots.txt, headers, cookies, queries: chain them." },
+	})
 	return "stations ok"
 end

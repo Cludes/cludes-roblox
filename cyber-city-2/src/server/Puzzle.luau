@@ -17,7 +17,7 @@ function Puzzle.note(step: string, text: (any, any) -> string)
 end
 
 -- def: id, slug, title, week, objective, briefing, lesson, hints, setup?, answers,
---   station = key, banner, help?, user?, tools = { "caesar", ... },
+--   station = key, banner, help?, user?, tools = { "caesar", ... }, commands = { extra tools }?,
 --   files = function(ctx, S) -> table   (shown before and after solving),
 --   answer = { cmd, usage, args = 1, need = step?, needMsg?, check = function(S, uid, args, ctx) -> bool,
 --              ok = text, fail = text?, strikes = 3, lock = 30, lockMsg? },
@@ -29,6 +29,7 @@ function Puzzle.level(def)
 	}
 	local a = def.answer
 	local commands = Cipher.tools(def.tools or {})
+	for k, v in def.commands or {} do commands[k] = v end
 	commands[a.cmd] = function(ctx, args)
 		if ctx:has("solved") then ctx:say("Already done. Type ls.") return end
 		if a.need and not ctx:need(a.need, a.needMsg) then return end

@@ -32,9 +32,13 @@ Rounds: plan, build, verify, document, commit, save, review. Review findings lan
   (Caesar, ROT13, base64, hex, binary, A=1, Morse) with terminal tools and unit tests; Puzzle
   builder for the common level shape. Harness 12 of 12, cheats 45 of 45, unit tests 61 of 61.
 
+- Round 5 (21 Dec 2026): Web Quarter complete (Levels 11-15, Boss 3 Web Spire). Web module
+  (simulated sites, curl, view, cookies) and Sql module (real WHERE evaluation, so injections work
+  as they do on real sites). Harness 18 of 18, cheats 53 of 53, unit tests 67 of 67.
+
 ## Next
 
-- Web Quarter (11-15, B3), Harbour (16-20, B4), Forensics Lab (21-25, B5), Factory (26-30, B6),
+- Harbour (16-20, B4), Forensics Lab (21-25, B5), Factory (26-30, B6),
   Crypto Heights (31-35, B7), Vault District (36-40, B8), Apex Tower (F).
 - Then polish rounds (user, 20 Dec: "make it feel alive and real, cyberpunk style"): traffic,
   drones, rain, animated holo signs, NPC pedestrians, interiors dressed per district, sounds.

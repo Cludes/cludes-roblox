@@ -284,6 +284,88 @@ Solvers["B2"] = function(api, p)
 	return "shift " .. hour
 end
 
+-- Web Quarter: the solvers browse the simulated sites with curl, as a player would.
+Solvers["11"] = function(api, p)
+	useAt(api, p, "11.pos")
+	local src = run(api, p, "11.pos", "curl /")
+	local a = find(src, "part 1: (%w+)")
+	local css = find(src, "href=\"(/[%w%.]+%.css)\"")
+	local js = find(src, "src=\"(/[%w%.]+%.js)\"")
+	assert(a and css and js, "source has no part 1 or no linked files")
+	local b = find(run(api, p, "11.pos", "curl " .. css), "part 2: (%w+)")
+	local c = find(run(api, p, "11.pos", "curl " .. js), "part 3: (%w+)")
+	assert(b and c, "parts 2 and 3 not found")
+	assert(has(run(api, p, "11.pos", "wifi " .. a .. b .. c), "Connected"), "wifi refused")
+	handIn(api, p, flagIn(run(api, p, "11.pos", "cat wifi/welcome.txt"), "welcome.txt"))
+	return "wifi " .. a .. b .. c
+end
+
+Solvers["12"] = function(api, p)
+	useAt(api, p, "12.booth")
+	local dir = find(run(api, p, "12.booth", "curl /robots.txt"), "Disallow: (/backstage%-%x+/)")
+	assert(dir, "robots.txt has no backstage")
+	local code = find(run(api, p, "12.booth", "curl " .. dir), "Band pass code: (%a+)")
+	assert(code, "no pass code backstage")
+	assert(has(run(api, p, "12.booth", "pass " .. code), "nods"), "pass refused")
+	handIn(api, p, flagIn(run(api, p, "12.booth", "cat backstage/setlist.txt"), "setlist.txt"))
+	return dir
+end
+
+Solvers["13"] = function(api, p)
+	useAt(api, p, "13.counter")
+	run(api, p, "13.counter", "curl /")
+	assert(has(run(api, p, "13.counter", "cookies"), "admin=false"), "no admin cookie")
+	run(api, p, "13.counter", "setcookie admin true")
+	local code = find(run(api, p, "13.counter", "curl /admin"), "Secret recipe code: (%a+)")
+	assert(code, "admin page still refuses")
+	assert(has(run(api, p, "13.counter", "recipe " .. code), "slides out"), "recipe refused")
+	handIn(api, p, flagIn(run(api, p, "13.counter", "cat tray/fortune.txt"), "fortune.txt"))
+	return "cookie flipped"
+end
+
+Solvers["14"] = function(api, p)
+	useAt(api, p, "14.door")
+	local js = find(run(api, p, "14.door", "curl /"), "src=\"(/[%w%.]+%.js)\"")
+	local code = run(api, p, "14.door", "curl " .. js)
+	local first = find(code, "var first = \"(%a+)\"")
+	local second = find(code, "var second = \"(%a+)\"")
+	local number = find(code, "var number = (%d+)")
+	assert(find(code, "second %+ first %+ number"), "check order not as expected")
+	local pw = second .. first .. number
+	assert(has(run(api, p, "14.door", "door " .. pw), "slides open"), "door refused")
+	handIn(api, p, flagIn(run(api, p, "14.door", "cat vip/wristband.txt"), "wristband.txt"))
+	return "password " .. pw
+end
+
+Solvers["15"] = function(api, p)
+	useAt(api, p, "15.bar")
+	run(api, p, "15.bar", "cat notice.txt")
+	local out = run(api, p, "15.bar", "login \"admin' --\" x")
+	assert(has(out, "back room"), "injection refused: " .. joined(out))
+	handIn(api, p, flagIn(run(api, p, "15.bar", "cat backroom/safe.txt"), "safe.txt"))
+	return "admin' --"
+end
+
+Solvers["B3"] = function(api, p)
+	useAt(api, p, "B3.console")
+	assert(find(run(api, p, "B3.console", "curl /robots.txt"), "Disallow: /old%-sessions/"), "robots.txt lacks the session log")
+	local token = find(run(api, p, "B3.console", "curl /old-sessions/"), "admin%s+session=(%x+)")
+	local cookie = find(run(api, p, "B3.console", "curl -i /"), "cookie ([%w_]+)")
+	assert(token and cookie, "no token or cookie name")
+	run(api, p, "B3.console", "setcookie " .. cookie .. " " .. token)
+	assert(has(run(api, p, "B3.console", "curl /admin"), "Code search"), "admin panel refused")
+	local rows = run(api, p, "B3.console", "curl \"/admin/search?q=x' OR '1'='1' --\"")
+	local code
+	for _, l in rows do
+		local owner, c = string.match(l, "^(%a+)  (%S+)$")
+		if owner and owner ~= "staff" then code = c end
+	end
+	assert(code, "hidden code not listed: " .. joined(rows))
+	assert(has(run(api, p, "B3.console", "claim " .. code), "your colour"), "claim refused")
+	handIn(api, p, flagIn(run(api, p, "B3.console", "cat spire/flag.txt"), "spire/flag.txt"))
+	return "session reused, search injected"
+end
+
 return function(api)
 	local p = api.players()[1]
 	assert(p and p.Character, "start a playtest with one player first")

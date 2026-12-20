@@ -263,6 +263,8 @@ return function(api)
 	local puzzles = {
 		{ "6", "6.oven", "bake x" }, { "7", "7.till", "checkout x" }, { "8", "8.counter", "collect 1 x" },
 		{ "9", "9.doll", "open x" }, { "10", "10.key", "send x" }, { "B2", "B2.belfry", "ring x" },
+		{ "11", "11.pos", "wifi x" }, { "12", "12.booth", "pass x" }, { "13", "13.counter", "recipe x" },
+		{ "14", "14.door", "door x" }, { "15", "15.bar", "login a b" }, { "B3", "B3.console", "claim x" },
 	}
 	for _, pz in puzzles do
 		unlockUpTo(pz[1])
@@ -277,6 +279,21 @@ return function(api)
 	api.type(p, "6.oven", "cat order.txt")
 	for i = 1, 3 do task.wait(0.3) out = api.type(p, "6.oven", "bake sawdust") end
 	check("6 locks after 3 wrong answers", has(out, "burned"))
+
+	-- 21. Web Quarter: an admin page is refused without the cookie, and the Spire's panel refuses a
+	--     guessed session token.
+	unlockUpTo("13")
+	useAt("13.counter")
+	api.type(p, "13.counter", "curl /")
+	task.wait(0.3)
+	out = api.type(p, "13.counter", "curl /admin")
+	check("13 admin page refuses the default cookie", has(out, "403"))
+	unlockUpTo("B3")
+	useAt("B3.console")
+	api.type(p, "B3.console", "setcookie spire_session 0000000000000000")
+	task.wait(0.3)
+	out = api.type(p, "B3.console", "curl /admin")
+	check("B3 refuses a guessed session token", has(out, "401"))
 
 	fresh()
 	table.insert(results, 1, string.format("cheat suite: %d passed, %d failed", passed, failed))

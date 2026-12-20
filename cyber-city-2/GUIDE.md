@@ -267,3 +267,25 @@ Clues (per server): the TOWER TIME display on the left wall (the hour is the shi
 `RING THE BELL WITH CODE <WORD>` Caesar-shifted by the hour, then base64, then hex.
 Method: `cat note.txt`, `cat bell.txt`, `hex -d`, `base64 -d`, `caesar <hour> <text>`,
 `ring <word>`, `cat belfry/flag.txt`. Trap: 3 wrong codes (30 s).
+
+## Web Quarter (Levels 11-15, Boss 3)
+
+Each terminal browses a small simulated website. Tools: `view <path>` (what a browser shows),
+`curl <path>` (the raw source), `curl -i <path>` (with response headers), `cookies` and
+`setcookie <name> <value>` (the player's own cookie jar). Paths with spaces need double quotes.
+The answer command refuses (and logs) until the player has visited the page that holds the
+clue this session; 3 wrong answers lock for 30 seconds (6 for the SQL Saloon).
+
+| # | Challenge | Week | Terminal | How the answer is made | Method |
+|---|---|---|---|---|---|
+| 11 | View Source Cafe | 3 | `11.pos` | wifi password = word in an HTML comment + word in a CSS comment + 2-digit number in a JS comment | `curl /`, `curl /style.css`, `curl /menu.js`, `wifi <a><b><nn>` |
+| 12 | Robots Records | 3 | `12.booth` | `/robots.txt` disallows `/backstage-<hex>/`, which shows the band pass code | `curl /robots.txt`, `curl /backstage-xxxx/`, `pass <code>` |
+| 13 | Cookie Jar | 3 | `13.counter` | `/` sets `admin=false`; `/admin` shows the recipe code when the cookie says true | `curl /`, `setcookie admin true`, `curl /admin`, `recipe <code>` |
+| 14 | Client-Side Club | 8 | `14.door` | `/login.js` checks `second + first + number` in the browser | `curl /login.js`, `door <second><first><number>` |
+| 15 | SQL Saloon | 4 | `15.bar` | the login runs `SELECT * FROM users WHERE name='u' AND pass='p'` on a real (tiny) SQL evaluator | `cat notice.txt`, `login "admin' --" x` (or `login admin "x' OR name='admin"`) |
+| B3 | Web Spire | 8 | `B3.console` | robots.txt lists `/old-sessions/`, which leaks an admin session token that never expires; `curl -i /` names the cookie `spire_session`; the admin search is injectable | `setcookie spire_session <token>`, `curl /admin`, `curl "/admin/search?q=x' OR '1'='1' --"`, `claim <code>` |
+
+The prize file each time is in a new folder that appears after the answer (`ls`), for example
+`cat wifi/welcome.txt`. Note for Boss 3: `x' OR '1'='1` alone does not show the hidden row,
+because the query continues with `AND public='1'` and AND binds tighter than OR; the `--`
+comment removes that check. That is how real SQL behaves.
