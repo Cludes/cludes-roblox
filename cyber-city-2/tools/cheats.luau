@@ -267,6 +267,8 @@ return function(api)
 		{ "14", "14.door", "door x" }, { "15", "15.bar", "login a b" }, { "B3", "B3.console", "claim x" },
 		{ "16", "16.dock", "clear x" }, { "17", "17.shack", "unlock x" }, { "18", "18.pier", "login a b" },
 		{ "19", "19.ferry", "join x" }, { "20", "20.yard", "crane x" }, { "B4", "B4.lamp", "beam x" },
+		{ "21", "21.desk", "report 1.2.3.4" }, { "22", "22.bench", "case x" }, { "23", "23.plinth", "buy x" },
+		{ "24", "24.easel", "sign x" }, { "25", "25.rig", "recover x" }, { "B5", "B5.lab", "focus x" },
 	}
 	for _, pz in puzzles do
 		unlockUpTo(pz[1])
@@ -305,6 +307,13 @@ return function(api)
 	task.wait(0.3)
 	out = api.type(p, "B4.lamp", "nc 10.0.4.7 " .. lampPort .. " PASS guessing")
 	check("B4 lampd refuses a wrong password", has(out, "bad password") and not has(out, "LAMP CODE"))
+
+	-- 23. Forensics: steghide refuses a wrong passphrase.
+	unlockUpTo("24")
+	useAt("24.easel")
+	task.wait(0.3)
+	out = api.type(p, "24.easel", "steghide extract studio/canvas.jpg wrongpass")
+	check("24 steghide refuses a wrong passphrase", has(out, "could not extract") and not has(out, "Signature code"))
 
 	fresh()
 	table.insert(results, 1, string.format("cheat suite: %d passed, %d failed", passed, failed))

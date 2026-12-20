@@ -451,6 +451,84 @@ Solvers["B4"] = function(api, p)
 	return "lampd " .. ip .. ":" .. port
 end
 
+-- Forensics Lab: the solvers investigate with the evidence tools.
+Solvers["21"] = function(api, p)
+	useAt(api, p, "21.desk")
+	local ip = find(run(api, p, "21.desk", "grep Accepted logs/auth.log"), "Accepted password for root from (%S+)")
+	assert(ip, "no root login in the log")
+	local fails = tonumber(result(run(api, p, "21.desk", "count " .. ip .. " logs/auth.log")))
+	assert(fails and fails > 10, "the root login is not from the guessing address")
+	assert(has(run(api, p, "21.desk", "report " .. ip), "Report filed"), "report refused")
+	handIn(api, p, flagIn(run(api, p, "21.desk", "cat case/closed.txt"), "closed.txt"))
+	return "attacker " .. ip
+end
+
+Solvers["22"] = function(api, p)
+	useAt(api, p, "22.bench")
+	local liar
+	for _, l in run(api, p, "22.bench", "ls evidence") do
+		for name in string.gmatch(l, "(%S+)") do
+			local t = result(run(api, p, "22.bench", "file evidence/" .. name))
+			if string.find(t, "Zip archive", 1, true) then liar = name end
+		end
+	end
+	assert(liar, "no disguised archive found")
+	local code = find(run(api, p, "22.bench", "unzip evidence/" .. liar), "Case code: (%w+)")
+	assert(has(run(api, p, "22.bench", "case " .. code), "accepted"), "case refused")
+	handIn(api, p, flagIn(run(api, p, "22.bench", "cat locker/flag.txt"), "locker/flag.txt"))
+	return liar .. " is a zip"
+end
+
+Solvers["23"] = function(api, p)
+	useAt(api, p, "23.plinth")
+	local hexv
+	for _, l in run(api, p, "23.plinth", "ls gallery") do
+		for name in string.gmatch(l, "(%S+)") do
+			hexv = hexv or find(run(api, p, "23.plinth", "exif gallery/" .. name), "Comment%s+: price tag %(hex%): (%x+)")
+		end
+	end
+	assert(hexv, "no photo with a hidden price")
+	local code = result(run(api, p, "23.plinth", "hex -d " .. hexv))
+	assert(has(run(api, p, "23.plinth", "buy " .. code), "Sold"), "buy refused")
+	handIn(api, p, flagIn(run(api, p, "23.plinth", "cat purchase/receipt.txt"), "receipt.txt"))
+	return "price " .. code
+end
+
+Solvers["24"] = function(api, p)
+	local title = find(api.read("L24 Stego Studio"), "NOW SHOWING%s+\"(%a+)\"")
+	assert(title, "painting title not readable")
+	useAt(api, p, "24.easel")
+	assert(has(run(api, p, "24.easel", "strings studio/canvas.jpg"), "passphrase is the painting's title"), "no stego hint in strings")
+	local code = find(run(api, p, "24.easel", "steghide extract studio/canvas.jpg " .. string.lower(title)), "Signature code: (%a+)")
+	assert(code, "extraction failed")
+	assert(has(run(api, p, "24.easel", "sign " .. code), "signed"), "sign refused")
+	handIn(api, p, flagIn(run(api, p, "24.easel", "cat drawer/flag.txt"), "drawer/flag.txt"))
+	return "title " .. title
+end
+
+Solvers["25"] = function(api, p)
+	useAt(api, p, "25.rig")
+	local inode = find(run(api, p, "25.rig", "fls disks/suspect.img"), "^%* r/r (%d+):")
+	assert(inode, "no deleted file listed")
+	local code = find(run(api, p, "25.rig", "icat disks/suspect.img " .. inode), "Recovery code: (%w+)")
+	assert(has(run(api, p, "25.rig", "recover " .. code), "logged"), "recover refused")
+	handIn(api, p, flagIn(run(api, p, "25.rig", "cat safe/flag.txt"), "safe/flag.txt"))
+	return "inode " .. inode
+end
+
+Solvers["B5"] = function(api, p)
+	useAt(api, p, "B5.lab")
+	local name = find(run(api, p, "B5.lab", "grep upload logs/access.log"), "uploaded /evidence/(%S+)")
+	assert(name, "no upload in the log")
+	assert(has(run(api, p, "B5.lab", "file evidence/" .. name), "PNG"), "file type not revealed")
+	local pass = find(run(api, p, "B5.lab", "exif evidence/" .. name), "steghide passphrase: (%a+)")
+	assert(pass, "no passphrase in the metadata")
+	local code = find(run(api, p, "B5.lab", "steghide extract evidence/" .. name .. " " .. pass), "LENS CODE: (%w+)")
+	assert(has(run(api, p, "B5.lab", "focus " .. code), "focus over the city"), "focus refused")
+	handIn(api, p, flagIn(run(api, p, "B5.lab", "cat lens/flag.txt"), "lens/flag.txt"))
+	return name
+end
+
 return function(api)
 	local p = api.players()[1]
 	assert(p and p.Character, "start a playtest with one player first")

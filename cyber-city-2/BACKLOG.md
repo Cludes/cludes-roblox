@@ -40,9 +40,13 @@ Rounds: plan, build, verify, document, commit, save, review. Review findings lan
   (hosts and ports, nmap, nc, DNS, packet captures, Wi-Fi handshake). Harness 24 of 24, cheats
   60 of 60.
 
+- Round 7 (21 Dec 2026): Forensics Lab complete (Levels 21-25, Boss 5 Lens Tower). Forensic
+  module (grep, count, file, xxd, unzip, exif, strings, steghide, fls, icat). Harness 30 of 30,
+  cheats 67 of 67.
+
 ## Next
 
-- Forensics Lab (21-25, B5), Factory (26-30, B6),
+- Factory (26-30, B6),
   Crypto Heights (31-35, B7), Vault District (36-40, B8), Apex Tower (F).
 - Then polish rounds (user, 20 Dec: "make it feel alive and real, cyberpunk style"): traffic,
   drones, rain, animated holo signs, NPC pedestrians, interiors dressed per district, sounds.

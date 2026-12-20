@@ -306,3 +306,20 @@ list with stream numbers), `follow <capture> <stream>` (a whole conversation), `
 | 19 | Wi-Fi Ferry | 6 | `19.ferry` | key = ship name + build year (right-wall sign), lower case; the common wordlist fails on purpose | `aircrack captures/ferry.cap <name><year>`, `join <key>` |
 | 20 | DNS Dockyard | 2 | `20.yard` | dockyard.cc TXT points to cranes.dockyard.cc, a CNAME to sched-<hex>.dockyard.cc, whose TXT holds crane-key | `dig dockyard.cc TXT`, `dig cranes.dockyard.cc`, `dig <target> TXT`, `crane <key>` |
 | B4 | Lighthouse | 2 | `B4.lamp` | lampd on 10.0.4.7 (random port) wants `PASS <pw>`; the keeper's earlier session in `keeper.pcap` shows it | `nmap 10.0.4.0/24`, `follow captures/keeper.pcap 2`, `nc 10.0.4.7 <port> PASS <pw>`, `beam <code>` |
+
+## Forensics Lab (Levels 21-25, Boss 5)
+
+Evidence tools: `grep <text> <file>`, `count <text> <file>`, `file <path>` (real type from the
+magic bytes), `xxd <path>` (first bytes), `unzip <path>`, `exif <photo>`, `strings <file>`,
+`steghide extract <image> <passphrase>`, `fls <disk image>` (all files, * = deleted) and
+`icat <disk image> <inode>`. Answer commands refuse (and log) until the key evidence step is done
+this session; 3 wrong answers lock for 30 seconds.
+
+| # | Challenge | Week | Terminal | How the answer is made | Method |
+|---|---|---|---|---|---|
+| 21 | Log Office | 6 | `21.desk` | `logs/auth.log`: one of six random addresses fails 34 times as root, then is Accepted as root | `grep Accepted logs/auth.log`, `count <ip> logs/auth.log`, `report <ip>` |
+| 22 | File Type Lab | 9 | `22.bench` | `evidence/holiday.jpg` is really a zip (magic PK) holding note.txt with the case code | `file evidence/*` one by one, `unzip evidence/holiday.jpg`, `case <code>` |
+| 23 | Metadata Gallery | 6 | `23.plinth` | `gallery/sunset.jpg` EXIF Comment holds the code in hex | `exif gallery/sunset.jpg`, `hex -d <hex>`, `buy <code>` |
+| 24 | Stego Studio | 9 | `24.easel` | `studio/canvas.jpg` hides a steghide payload; strings says the passphrase is the painting's title (right-wall sign, lower case) | `strings studio/canvas.jpg`, `steghide extract studio/canvas.jpg <title>`, `sign <code>` |
+| 25 | Disk Lab | 9 | `25.rig` | `disks/suspect.img` has a deleted secret.txt (inode 13) with the code | `fls disks/suspect.img`, `icat disks/suspect.img 13`, `recover <code>` |
+| B5 | Lens Tower | 9 | `B5.lab` | access.log names an uploaded drop-<hex>.dat; it is a PNG; its EXIF Comment gives a steghide passphrase; the payload is the lens code | `grep upload logs/access.log`, `file`, `exif`, `steghide extract`, `focus <code>` |

@@ -198,5 +198,13 @@ return function(Kit, L)
 		{ 20, "yard", "Crane office", "DNS DOCKYARD", "DNS turns names into addresses, and holds notes too.\ndig <name> TXT reads the notes.\nA CNAME is an alias: follow it." },
 		{ "B4", "lamp", "Keeper's office", "LIGHTHOUSE", "Scan the network. Find the lamp.\nThe keeper logs in the same way every night.\nnmap, tcpdump, follow, nc: chain them." },
 	})
+	simple(5, {
+		{ 21, "desk", "Incident desk", "LOG OFFICE", "Logs remember every login attempt.\ngrep <text> <file> finds lines. count <text> <file> counts them.\nMany failures, then a success: that is a break-in." },
+		{ 22, "bench", "Evidence bench", "FILE TYPE LAB", "A file's name can lie. Its first bytes cannot.\nfile <path> reads the magic bytes. xxd shows them.\nZip files start with PK." },
+		{ 23, "plinth", "Plinth screen", "METADATA GALLERY", "Every photo remembers where, when and how it was taken.\nexif <photo> shows its metadata.\nRemove it before you post!" },
+		{ 24, "easel", "Easel screen", "STEGO STUDIO", "Some pictures hide more than paint.\nstrings <file> shows readable text inside a file.\nsteghide extract <image> <passphrase>", "Clue_Sign" },
+		{ 25, "rig", "Imaging rig", "DISK LAB", "Deleting a file removes its name, not its data.\nfls <image> lists every file, * marks the deleted.\nicat <image> <inode> reads one back." },
+		{ "B5", "lab", "Investigation lab", "LENS TOWER", "Follow the trail: log, file, metadata, payload.\nEvery tool in the district works here.\nThe intruder left more than footprints." },
+	})
 	return "stations ok"
 end
