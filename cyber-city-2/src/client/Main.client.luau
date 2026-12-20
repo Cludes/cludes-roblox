@@ -166,37 +166,96 @@ local tw = make("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.n
 corner(tw)
 stroke(tw, CYAN, 2)
 make("UISizeConstraint", { MinSize = Vector2.new(420, 260) }, tw)
-local tTitle = make("TextLabel", { Position = UDim2.new(0, 12, 0, 6), Size = UDim2.new(1, -60, 0, 24), BackgroundTransparency = 1, TextColor3 = CYAN, Font = Enum.Font.Code, TextScaled = true, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 21 }, tw)
+local tTitle = make("TextLabel", { Position = UDim2.new(0, 12, 0, 6), Size = UDim2.new(1, -190, 0, 24), BackgroundTransparency = 1, TextColor3 = CYAN, Font = Enum.Font.Code, TextScaled = true, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 21 }, tw)
 local tClose = make("TextButton", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -8, 0, 6), Size = UDim2.new(0, 36, 0, 24), BackgroundColor3 = MAGENTA, Text = "X", TextColor3 = Color3.new(1, 1, 1), Font = Enum.Font.GothamBlack, TextScaled = true, ZIndex = 21 }, tw)
 corner(tClose, 6)
-local tScroll = make("ScrollingFrame", { Position = UDim2.new(0, 10, 0, 34), Size = UDim2.new(1, -20, 1, -80), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 8, ScrollBarImageColor3 = CYAN, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ZIndex = 21 }, tw)
+local tCopy = make("TextButton", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -52, 0, 6), Size = UDim2.new(0, 120, 0, 24), BackgroundColor3 = Color3.fromRGB(40, 70, 100), Text = "COPY ALL", TextColor3 = Color3.new(1, 1, 1), Font = Enum.Font.GothamBold, TextScaled = true, ZIndex = 21 }, tw)
+corner(tCopy, 6)
+local tScroll = make("ScrollingFrame", { Position = UDim2.new(0, 10, 0, 34), Size = UDim2.new(1, -20, 1, -80), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 10, ScrollBarImageColor3 = CYAN, ScrollingDirection = Enum.ScrollingDirection.Y, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ZIndex = 21 }, tw)
 make("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder }, tScroll)
-local tInput = make("TextBox", { Position = UDim2.new(0, 10, 1, -40), Size = UDim2.new(1, -20, 0, 30), BackgroundColor3 = Color3.fromRGB(14, 20, 30), TextColor3 = Color3.fromRGB(120, 255, 170), PlaceholderText = "type a command and press Enter", Font = Enum.Font.Code, TextSize = 20, TextXAlignment = Enum.TextXAlignment.Left, ClearTextOnFocus = false, Text = "", ZIndex = 21 }, tw)
+local tInput = make("TextBox", { Position = UDim2.new(0, 10, 1, -40), Size = UDim2.new(1, -20, 0, 30), BackgroundColor3 = Color3.fromRGB(14, 20, 30), TextColor3 = Color3.fromRGB(120, 255, 170), PlaceholderText = "type a command and press Enter (Ctrl+V pastes)", Font = Enum.Font.Code, TextSize = 20, TextXAlignment = Enum.TextXAlignment.Left, ClearTextOnFocus = false, Text = "", ZIndex = 21 }, tw)
 corner(tInput, 6)
 make("UIPadding", { PaddingLeft = UDim.new(0, 8) }, tInput)
+
+-- Output lines are TextBoxes, so a player can click and drag to select text in a line and copy it
+-- (Ctrl+C). They behave like any text box for copying, but any edit is undone at once, so the
+-- output cannot be changed. COPY ALL shows the whole session in one box, already selected.
+local MAX_LINES = 400
+local transcript: { string } = {}
 local lineNo = 0
+local function lockText(box: TextBox, text: string)
+	box.Text = text
+	box:GetPropertyChangedSignal("Text"):Connect(function()
+		if box.Text ~= text then box.Text = text end
+	end)
+end
+local function atBottom(): boolean
+	return tScroll.CanvasPosition.Y >= tScroll.AbsoluteCanvasSize.Y - tScroll.AbsoluteWindowSize.Y - 40
+end
+local function scrollBy(dy: number)
+	local maxY = math.max(0, tScroll.AbsoluteCanvasSize.Y - tScroll.AbsoluteWindowSize.Y)
+	tScroll.CanvasPosition = Vector2.new(0, math.clamp(tScroll.CanvasPosition.Y + dy, 0, maxY))
+end
 local function addLine(text: string)
+	local stick = atBottom()
 	lineNo += 1
 	local color = Color3.fromRGB(200, 230, 220)
 	if string.sub(text, 1, 2) == "> " then color = Color3.fromRGB(120, 255, 170)
 	elseif string.find(text, "FLAG FOUND", 1, true) or string.find(text, "ACCEPTED", 1, true) then color = Color3.fromRGB(255, 220, 80)
 	elseif string.find(text, "DENIED", 1, true) or string.find(text, "REFUSED", 1, true) or string.find(text, "LOCKED", 1, true) then color = Color3.fromRGB(255, 90, 110) end
-	make("TextLabel", { Size = UDim2.new(1, -10, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, Text = text, TextColor3 = color, Font = Enum.Font.Code, TextSize = 18, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, RichText = false, LayoutOrder = lineNo, ZIndex = 21 }, tScroll)
-	local kids = tScroll:GetChildren()
-	if #kids > 400 then
-		for i = 1, #kids - 400 do
-			if kids[i]:IsA("TextLabel") then kids[i]:Destroy() end
+	local box = make("TextBox", {
+		Name = "Line", Size = UDim2.new(1, -14, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1,
+		TextColor3 = color, Font = Enum.Font.Code, TextSize = 18, TextWrapped = true, MultiLine = true,
+		TextXAlignment = Enum.TextXAlignment.Left, RichText = false, ClearTextOnFocus = false,
+		LayoutOrder = lineNo, ZIndex = 21,
+	}, tScroll)
+	lockText(box, text)
+	table.insert(transcript, text)
+	if #transcript > MAX_LINES then
+		table.remove(transcript, 1)
+		for _, c in tScroll:GetChildren() do
+			if c:IsA("TextBox") and c.LayoutOrder <= lineNo - MAX_LINES then c:Destroy() end
 		end
 	end
-	task.defer(function() tScroll.CanvasPosition = Vector2.new(0, 1e6) end)
+	-- Follow new output only if the player was already at the bottom (reading back is not interrupted).
+	if stick then task.defer(function() tScroll.CanvasPosition = Vector2.new(0, 1e7) end) end
 end
 local function clearLines()
-	for _, c in tScroll:GetChildren() do if c:IsA("TextLabel") then c:Destroy() end end
+	for _, c in tScroll:GetChildren() do if c:IsA("TextBox") then c:Destroy() end end
+	table.clear(transcript)
 end
+
+-- COPY ALL: the whole transcript in one read-only box, selected, ready for Ctrl+C.
+local copyView = make("Frame", { Position = UDim2.new(0, 10, 0, 34), Size = UDim2.new(1, -20, 1, -80), BackgroundColor3 = Color3.fromRGB(8, 14, 20), Visible = false, ZIndex = 25 }, tw)
+corner(copyView, 6)
+make("TextLabel", { Size = UDim2.new(1, -100, 0, 22), Position = UDim2.new(0, 8, 0, 2), BackgroundTransparency = 1, Text = "All selected: press Ctrl+C (Cmd+C on a Mac) to copy.", TextColor3 = Color3.fromRGB(255, 220, 80), Font = Enum.Font.GothamBold, TextScaled = true, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 26 }, copyView)
+local copyDone = make("TextButton", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -6, 0, 2), Size = UDim2.new(0, 80, 0, 22), BackgroundColor3 = MAGENTA, Text = "DONE", TextColor3 = Color3.new(1, 1, 1), Font = Enum.Font.GothamBlack, TextScaled = true, ZIndex = 26 }, copyView)
+corner(copyDone, 6)
+local copyScroll = make("ScrollingFrame", { Position = UDim2.new(0, 4, 0, 28), Size = UDim2.new(1, -8, 1, -32), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 10, ScrollBarImageColor3 = CYAN, ScrollingDirection = Enum.ScrollingDirection.Y, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ZIndex = 26 }, copyView)
+local copyBox = make("TextBox", { Size = UDim2.new(1, -14, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, Text = "", TextColor3 = Color3.fromRGB(220, 240, 230), Font = Enum.Font.Code, TextSize = 18, TextWrapped = true, MultiLine = true, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, RichText = false, ClearTextOnFocus = false, ZIndex = 27 }, copyScroll)
+local copyText = ""
+copyBox:GetPropertyChangedSignal("Text"):Connect(function()
+	if copyBox.Text ~= copyText then copyBox.Text = copyText end
+end)
+local function showCopy()
+	copyText = table.concat(transcript, "\n")
+	copyBox.Text = copyText
+	copyView.Visible = true
+	copyBox:CaptureFocus()
+	copyBox.SelectionStart = 1
+	copyBox.CursorPosition = #copyBox.Text + 1
+end
+tCopy.Activated:Connect(showCopy)
+copyDone.Activated:Connect(function()
+	copyView.Visible = false
+	tInput:CaptureFocus()
+end)
+
 local function closeTerminal(tellServer: boolean)
 	if term.station and tellServer then Req:FireServer("close") end
 	term.station = nil
 	tw.Visible = false
+	copyView.Visible = false
 	tInput:ReleaseFocus()
 end
 tClose.Activated:Connect(function() closeTerminal(true) end)
@@ -216,6 +275,15 @@ tInput.FocusLost:Connect(function(enter, input)
 	end
 end)
 UserInputService.InputBegan:Connect(function(input)
+	if not tw.Visible then return end
+	-- Scrolling keys work while typing: PageUp/PageDown by a page, Ctrl+Home/End to the ends.
+	if input.KeyCode == Enum.KeyCode.PageUp or input.KeyCode == Enum.KeyCode.PageDown then
+		scrollBy((input.KeyCode == Enum.KeyCode.PageUp and -0.9 or 0.9) * tScroll.AbsoluteWindowSize.Y)
+		return
+	elseif (input.KeyCode == Enum.KeyCode.Home or input.KeyCode == Enum.KeyCode.End) and UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then
+		scrollBy(input.KeyCode == Enum.KeyCode.Home and -1e7 or 1e7)
+		return
+	end
 	if UserInputService:GetFocusedTextBox() ~= tInput then return end
 	if input.KeyCode == Enum.KeyCode.Up or input.KeyCode == Enum.KeyCode.Down then
 		local d = input.KeyCode == Enum.KeyCode.Up and -1 or 1
@@ -372,6 +440,7 @@ Out.OnClientEvent:Connect(function(kind: string, data: any)
 		clearLines()
 		for _, l in data.lines do addLine(l) end
 		tw.Visible = true
+		copyView.Visible = false
 		mapOverlay.Visible = false
 		tInput:CaptureFocus()
 	elseif kind == "out" then

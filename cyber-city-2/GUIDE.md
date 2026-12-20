@@ -29,6 +29,16 @@ server's answers in game, open any terminal and type `secrets` (owner only).
 - Metro: a kiosk at Central (spawn plaza) and at every district plaza. Press E on the kiosk and
   pick a stop.
 
+## The terminal window
+
+- Scroll with the mouse wheel, the scrollbar, a touch drag, PageUp/PageDown, or Ctrl+Home and
+  Ctrl+End. New output only scrolls the window if you are already at the bottom.
+- Copy: click and drag over a line to select text, or click a line and press Ctrl+A, then Ctrl+C.
+  COPY ALL shows the whole session in one box with everything selected: press Ctrl+C, then DONE.
+- Paste into the command line with Ctrl+V. Up/Down recall earlier commands, Tab completes a
+  command name, Esc closes the terminal.
+- Output lines cannot be edited: any change snaps back.
+
 ## Owner commands (any terminal)
 
 | Command | What it shows |

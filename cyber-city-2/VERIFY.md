@@ -16,6 +16,7 @@ checks below run every round.
 | Unit tests (Rules, Secrets, Net, Progress, Guard, Shell) | `tools/UnitTest` | 20 Dec 2026 | 51 of 51 pass |
 | Cheat suite (38 checks) | `tools/cheats.luau` | 20 Dec 2026 | 38 of 38 pass, including the Downtown checks below, plus: copied flag, skipped step, flag without proof, far terminal, unopened terminal, 8 kinds of bad input, spam, owner commands by others, teleport, metro abuse, unknown requests, double hand-in, legal metro ride not flagged |
 | Client UI | Studio playtest capture | 20 Dec 2026 | terminal window, map screen with status colours, waypoint beam, district tint, HUD |
+| Terminal scrolling and copy | Studio playtest, real mouse and keys | 20 Dec 2026 | wheel scrolls (416 to 116), new output does not move a scrolled-up view, PageUp moves one page, a mouse drag selects a whole line, COPY ALL focuses one box with all 29 lines selected, edits to a line snap back. Not automatable: the OS clipboard itself (simulated Ctrl+C/Ctrl+V do not reach it, even in a normal input box) |
 | Save safety against the real DataStore | Studio playtest | 20 Dec 2026 | Studio API access is off: every load failed, the player got a blank unsaved record and nothing was written |
 | Screenshots of districts and entrances | Studio capture | 20 Dec 2026 | spawn, city overview, Downtown street, Level 1 door, Old Town gate, Harbour, Web, Factory, Crypto/Vault, Apex, map board close-up |
 

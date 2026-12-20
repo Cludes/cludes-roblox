@@ -24,6 +24,10 @@ Rounds: plan, build, verify, document, commit, save, review. Review findings lan
   clues written per server, fair traps (lockouts that survive a rejoin, a doubling jam, a cancelled
   reset), harness solvers and cheat checks. Harness 6 of 6, cheats 38 of 38, unit tests 51 of 51.
 
+- Terminal usability (user request, 20 Dec 2026): scrolling (wheel, scrollbar, touch, PageUp/Down,
+  Ctrl+Home/End, no yank while reading back) and copying (select any line, COPY ALL with the whole
+  session selected), paste into the command line.
+
 ## Next (round 4: Old Town)
 
 - Levels 6-10 and Boss 2 (Clock Tower): Caesar/ROT13, number bases and letter numbers, base64,
