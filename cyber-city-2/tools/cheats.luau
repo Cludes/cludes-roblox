@@ -277,6 +277,7 @@ return function(api)
 		{ "34", "34.ticker", "settle x" }, { "35", "35.roof", "unlock 1" }, { "B7", "B7.spire", "crown x" },
 		{ "36", "36.door", "open x" }, { "37", "37.safe", "open x" }, { "38", "38.stage", "encore x" },
 		{ "39", "39.teller", "withdraw" }, { "40", "40.vault", "open 1" }, { "B8", "B8.door", "transfer x" },
+		{ "F", "F.core", "shutdown x" },
 	}
 	for _, pz in puzzles do
 		unlockUpTo(pz[1])
@@ -302,6 +303,13 @@ return function(api)
 	task.wait(0.3)
 	out = api.type(p, "40.study", "login butler x")
 	check("40 study login before the gate is refused and logged", not has(out, "Logged in") and logged("skipped step", before))
+	unlockUpTo("F")
+	useAt("F.lift")
+	I.CheatLog.clearForTests()
+	before = I.CheatLog.count("skipped step", p.UserId)
+	task.wait(0.3)
+	out = api.type(p, "F.lift", "ride 1")
+	check("F lift ride before the override is refused and logged", not has(out, "shoots up") and logged("skipped step", before))
 	unlockUpTo("39")
 	useAt("39.teller")
 	task.wait(0.3)

@@ -56,10 +56,13 @@ Rounds: plan, build, verify, document, commit, save, review. Review findings lan
   40 is the first three-terminal chain. Titles 36-38 replaced the round 1 placeholders (Recon
   Row, Sniffer's Alley, Config Cellar). Harness 48 of 48, cheats 88 of 88, unit tests 83 of 83.
 
+- Round 11 (21 Dec 2026): Apex Tower final (three lobby terminals: log search and base64, a
+  computed lift code with the factor on a wall plaque, Vigenere with the token). All 49
+  challenges built. Harness 49 of 49 end to end, cheats 90 of 90, unit tests 83 of 83.
+
 ## Next
 
-- Apex Tower (F).
-- Then polish rounds (user, 20 Dec: "make it feel alive and real, cyberpunk style"): traffic,
+- Polish rounds (user, 20 Dec: "make it feel alive and real, cyberpunk style"): traffic,
   drones, rain, animated holo signs, NPC pedestrians, interiors dressed per district, sounds.
 
 ## Later

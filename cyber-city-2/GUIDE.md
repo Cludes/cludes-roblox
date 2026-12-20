@@ -383,3 +383,16 @@ answers lock for 30 seconds. Passwords at 36, 37 and B8 are different for every 
 
 Trap: at Level 40 the vault file stays locked (without a cheat-log entry) until the study login,
 so a player who goes straight to the vault is told where to go instead of being flagged.
+
+## Apex Tower (Final, needs all 8 bosses)
+
+Three terminals in the Apex lobby, each opened by the one before. The token is different for
+every player; the inspection factor and the shutdown phrase are per server.
+
+| Terminal | Skill | How the answer is made | Method |
+|---|---|---|---|
+| `F.lobby` | Forensics, Old Town | a 120-line access log hides one `ELEVATOR-override` line with the token in base64 | `grep elevator access.log`, `base64 -d <token>`, `override <token>` |
+| `F.lift` | Factory | `lift.py`: code = sum of the token's character codes x factor % 9973; the factor is on the plaque on the lobby's right wall | `chars <token>`, `calc` the sum, `calc <sum> * <factor> % 9973`, `ride <code>` |
+| `F.core` | Crypto Heights | the shutdown phrase is Vigenere-encrypted with the token | `cat core.msg`, `vigenere -d <token> <message>`, `shutdown <phrase>` |
+
+Handing in the final flag at HQ ends with "You beat Cyber City".

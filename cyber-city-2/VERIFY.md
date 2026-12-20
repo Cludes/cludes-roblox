@@ -7,14 +7,14 @@ checks below run every round.
 
 | Check | Tool | Last passed | Result |
 |---|---|---|---|
-| Repo and place scripts identical | `tools/checksum.luau` + `tools/checksum.py` | 21 Dec 2026 | 97 of 97 match (place version 26) |
+| Repo and place scripts identical | `tools/checksum.luau` + `tools/checksum.py` | 21 Dec 2026 | 98 of 98 match (place version 27) |
 | Roads clear for driving (14 studs) | `tools/geometry_check.luau` | 21 Dec 2026 | 132 road parts, 0 blocked |
 | Doorways clear inside and out | `tools/geometry_check.luau` | 21 Dec 2026 | 50 doors, 0 blocked |
-| No overlaps between models | `tools/geometry_check.luau` | 21 Dec 2026 | 3078 solid parts, 0 overlaps |
+| No overlaps between models | `tools/geometry_check.luau` | 21 Dec 2026 | 3098 solid parts, 0 overlaps |
 | Sidewalks free of obstacles | `tools/geometry_check.luau` | 21 Dec 2026 | 164 bands, 0 blocked |
-| Signs and clues visible | `tools/geometry_check.luau` | 21 Dec 2026 | 202 signs, notices and clues, 0 hidden |
+| Signs and clues visible | `tools/geometry_check.luau` | 21 Dec 2026 | 204 signs, notices and clues, 0 hidden |
 | Unit tests (Rules, Secrets, Net, Progress, Guard, Shell) | `tools/UnitTest` | 21 Dec 2026 | 83 of 83 pass (Cipher, Sql, RevEng, CryptoKit, Vault added; Secrets checks digits are not runs) |
-| Cheat suite (88 checks) | `tools/cheats.luau` | 21 Dec 2026 | 88 of 88 pass on 2 back-to-back runs, including the Downtown checks below, plus: copied flag, skipped step, flag without proof, far terminal, unopened terminal, 8 kinds of bad input, spam, owner commands by others, teleport, metro abuse, unknown requests, double hand-in, legal metro ride not flagged |
+| Cheat suite (90 checks) | `tools/cheats.luau` | 21 Dec 2026 | 90 of 90 pass on 2 back-to-back runs, including the Downtown checks below, plus: copied flag, skipped step, flag without proof, far terminal, unopened terminal, 8 kinds of bad input, spam, owner commands by others, teleport, metro abuse, unknown requests, double hand-in, legal metro ride not flagged |
 | Client UI | Studio playtest capture | 20 Dec 2026 | terminal window, map screen with status colours, waypoint beam, district tint, HUD |
 | Terminal scrolling and copy | Studio playtest, real mouse and keys | 20 Dec 2026 | wheel scrolls (416 to 116), new output does not move a scrolled-up view, PageUp moves one page, a mouse drag selects a whole line, COPY ALL focuses one box with all 29 lines selected, edits to a line snap back. Not automatable: the OS clipboard itself (simulated Ctrl+C/Ctrl+V do not reach it, even in a normal input box) |
 | Save safety against the real DataStore | Studio playtest | 20 Dec 2026 | Studio API access is off: every load failed, the player got a blank unsaved record and nothing was written |
@@ -73,3 +73,4 @@ checks below run every round.
 | 39 | Binary Search Bank | pass (20 guesses) | withdraw before winning refused and logged; guesses not restored by a rejoin | | 21 Dec 2026 |
 | 40 | Mansion Heist | pass | vault answer before the combination refused; study login before the gate refused and logged | | 21 Dec 2026 |
 | B8 | Strongroom | pass | transfer before the door refused and logged | Vault (signature) | 21 Dec 2026 |
+| F | Apex Tower | pass (whole city, 49 of 49, ends at "You beat Cyber City") | shutdown before the Core message refused and logged; lift ride before the override refused and logged | Forensic, Cipher, RevEng, CryptoKit | 21 Dec 2026 |

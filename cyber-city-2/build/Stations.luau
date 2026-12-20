@@ -239,5 +239,16 @@ return function(Kit, L)
 	station(l40, cf40 * CFrame.new(0, 0.3, 16), "40.vault", "Mansion vault lock", Color3.fromRGB(255, 80, 80))
 	Kit.box(l40, "VaultDoor", Vector3.new(10, 12, 0.4), cf40 * CFrame.new(0, 0.3 + 6, 24.5), Color3.fromRGB(120, 110, 90), Enum.Material.DiamondPlate)
 	notice(l40, cf40 * CFrame.new(-24.8, 8, 4) * LEFT, 14, 6, "THE MANSION", "1. Gate: the intercom remembers everything.\n2. Study: the butler's password is on his computer.\n3. Vault: the butler locks everything with that password.", GOLD)
+	-- Final: Apex Tower lobby. Visitor kiosk and lift panel either side of the door, the Core
+	-- console at the back, the lift inspection plaque on the right wall, APEX's notice on the left.
+	local cfA = CFrame.lookAt(L.Apex, L.Apex + Vector3.new(0, 0, 1))
+	local fA = Kit.model(S, "F Apex Lobby")
+	local CORE = L.Core.color
+	station(fA, cfA * CFrame.new(-14, 0.3, -10), "F.lobby", "Apex visitor kiosk", CORE)
+	station(fA, cfA * CFrame.new(14, 0.3, -10), "F.lift", "Express lift panel", CORE)
+	station(fA, cfA * CFrame.new(0, 0.3, 16), "F.core", "APEX shutdown console", Color3.fromRGB(255, 255, 255))
+	Kit.box(fA, "LiftDoors", Vector3.new(8, 11, 0.4), cfA * CFrame.new(14, 0.3 + 5.5, 26.5), Color3.fromRGB(150, 155, 170), Enum.Material.Metal)
+	clue(fA, "Clue_Plaque", cfA * CFrame.new(26.9, 8, 0) * RIGHT, 10, 5, Color3.fromRGB(30, 30, 36), Color3.fromRGB(230, 230, 240))
+	notice(fA, cfA * CFrame.new(-26.9, 8, 0) * LEFT, 14, 6, "APEX TOWER", "I run this city. Every light, every lift, every lock.\nYou will need everything you learned to reach me.\nStart at the visitor kiosk.  - APEX", CORE)
 	return "stations ok"
 end

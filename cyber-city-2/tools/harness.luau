@@ -820,6 +820,32 @@ Solvers["B8"] = function(api, p)
 	return "forged " .. forged
 end
 
+-- Apex Tower: three terminals, each skill from a different district.
+Solvers["F"] = function(api, p)
+	local factor = find(api.read("F Apex Lobby"), "safety factor (%d+)")
+	assert(factor, "inspection plaque not readable")
+	useAt(api, p, "F.lobby")
+	local b64 = find(run(api, p, "F.lobby", "grep elevator access.log"), "token=(%S+)")
+	assert(b64, "no override in the log")
+	local token = result(run(api, p, "F.lobby", "base64 -d " .. b64))
+	assert(string.match(token, "^%u+$"), "token did not decode: " .. token)
+	assert(has(run(api, p, "F.lobby", "override " .. token), "Override accepted"), "override refused")
+	useAt(api, p, "F.lift")
+	run(api, p, "F.lift", "cat lift.py")
+	local codes = result(run(api, p, "F.lift", "chars " .. token))
+	local sum = result(run(api, p, "F.lift", "calc " .. (string.gsub(codes, " ", " + "))))
+	local code = result(run(api, p, "F.lift", "calc " .. sum .. " * " .. factor .. " % 9973"))
+	assert(has(run(api, p, "F.lift", "ride " .. code), "shoots up"), "ride refused for " .. code)
+	useAt(api, p, "F.core")
+	local msg = result(run(api, p, "F.core", "cat core.msg"))
+	local phrase = find(run(api, p, "F.core", "vigenere -d " .. token .. " " .. msg), "PHRASE IS (%u+)")
+	assert(phrase, "message did not decrypt")
+	assert(has(run(api, p, "F.core", "shutdown " .. phrase), "Cyber City is free"), "shutdown refused")
+	local out = handIn(api, p, flagIn(run(api, p, "F.core", "cat crown/flag.txt"), "crown/flag.txt"))
+	assert(has(out, "You beat Cyber City"), "no finale at HQ")
+	return string.format("token %s, code %s, phrase %s", token, code, phrase)
+end
+
 return function(api)
 	local p = api.players()[1]
 	assert(p and p.Character, "start a playtest with one player first")
