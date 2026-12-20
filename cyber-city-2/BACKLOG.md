@@ -60,10 +60,14 @@ Rounds: plan, build, verify, document, commit, save, review. Review findings lan
   computed lift code with the factor on a wall plaque, Vigenere with the token). All 49
   challenges built. Harness 49 of 49 end to end, cheats 90 of 90, unit tests 83 of 83.
 
+- Round 12 (21 Dec 2026), polish "alive and real": client-only Life script with ground traffic,
+  flying traffic, plaza drones, pedestrians, rain, flickering holo signs and rain/traffic audio
+  (Pro Sound Effects loops via AudioPlayer and Wire). One BulkMoveTo per frame.
+
 ## Next
 
-- Polish rounds (user, 20 Dec: "make it feel alive and real, cyberpunk style"): traffic,
-  drones, rain, animated holo signs, NPC pedestrians, interiors dressed per district, sounds.
+- Polish (user, 20 Dec: "make it feel alive and real, cyberpunk style"): interiors dressed per
+  district, positional sounds (neon hum, plaza music), puddle reflections, lightning.
 
 ## Later
 
@@ -76,6 +80,10 @@ Rounds: plan, build, verify, document, commit, save, review. Review findings lan
 - GUIDE.md: one section per challenge once levels exist.
 
 ## Review findings
+
+- Round 12: a ParticleEmitter rain with the default texture rendered as sparkles (snow) and
+  vanished at rain speed; there is no verified streak texture in the store, so rain is drawn with
+  260 thin recycled parts. Negative Squash flattens particles (positive stretches them).
 
 - Round 10: per-server secrets were weakly mixed. Values for key|1, key|2, ... came out a fixed
   step apart, so PINs, codes and letter passwords were runs (50 of 200 test PINs were runs like
