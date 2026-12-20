@@ -127,6 +127,21 @@ function Cars.start(deps)
 		local seat = m:FindFirstChild("Seat") :: VehicleSeat
 		local body = m.PrimaryPart :: BasePart
 		local entry = { model = m, pad = i, idleSince = os.clock() }
+		-- Press E to get in (walking or jumping onto the seat works too).
+		local prompt = Instance.new("ProximityPrompt")
+		prompt.ActionText = "Drive"
+		prompt.ObjectText = m.Name
+		prompt.HoldDuration = 0
+		prompt.MaxActivationDistance = 12
+		prompt.RequiresLineOfSight = false
+		prompt.Parent = body
+		prompt.Triggered:Connect(function(player)
+			local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+			if hum and hum.Health > 0 and seat.Occupant == nil and not hum.SeatPart then seat:Sit(hum) end
+		end)
+		seat:GetPropertyChangedSignal("Occupant"):Connect(function()
+			prompt.Enabled = seat.Occupant == nil
+		end)
 		seat:GetPropertyChangedSignal("Occupant"):Connect(function()
 			local hum = seat.Occupant
 			local player = hum and game:GetService("Players"):GetPlayerFromCharacter(hum.Parent)

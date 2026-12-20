@@ -7,7 +7,7 @@ checks below run every round.
 
 | Check | Tool | Last passed | Result |
 |---|---|---|---|
-| Repo and place scripts identical | `tools/checksum.luau` + `tools/checksum.py` | 21 Dec 2026 | 105 of 105 match (place version 33) |
+| Repo and place scripts identical | `tools/checksum.luau` + `tools/checksum.py` | 21 Dec 2026 | 105 of 105 match (place version 34) |
 | Roads clear for driving (14 studs) | `tools/geometry_check.luau` | 21 Dec 2026 | 132 road parts, 0 blocked |
 | Doorways clear inside and out | `tools/geometry_check.luau` | 21 Dec 2026 | 50 doors, 0 blocked |
 | No overlaps between models | `tools/geometry_check.luau` | 21 Dec 2026 | 3260 solid parts, 0 overlaps (48 dressed interiors, Cyber Circuit) |
@@ -16,7 +16,7 @@ checks below run every round.
 | Unit tests (Rules, Secrets, Net, Progress, Guard, Shell) | `tools/UnitTest` | 21 Dec 2026 | 88 of 88 pass (Cipher, Sql, RevEng, CryptoKit, Vault, Race added; Secrets checks digits are not runs) |
 | Cheat suite (90 checks) | `tools/cheats.luau` | 21 Dec 2026 | 90 of 90 pass on 2 back-to-back runs, including the Downtown checks below, plus: copied flag, skipped step, flag without proof, far terminal, unopened terminal, 8 kinds of bad input, spam, owner commands by others, teleport, metro abuse, unknown requests, double hand-in, legal metro ride not flagged |
 | City life (client only) | Studio playtest capture and timing | 21 Dec 2026 | 50 ground cars on both ring roads, 36 flying cars with light trails in 4 lanes, 16 plaza drones with searchlights, 54 pedestrians (some with umbrellas), rain streaks around the camera (off under a roof), drifting and flickering holo signs, rain and traffic audio loops playing (Audio API). About 1,150 local parts, 60 fps in Studio. All parts are local, CanCollide, CanQuery and CanTouch off |
-| Hover cars and Cyber Circuit | Studio playtest, real key input | 21 Dec 2026 | W held 2.5 s: car went 245 studs at 109 studs/s, level, hovering 3.4 studs. A lap at car speed timed 18.49 s (2,040 studs at 110), toast showed a new personal best, the board updated, no movement or race flags. Harness 49 of 49 and cheats 90 of 90 with cars in the world |
+| Hover cars and Cyber Circuit | Studio playtest, real key input | 21 Dec 2026 | W held 2.5 s: car went 245 studs at 109 studs/s, level, hovering 3.4 studs. A lap at car speed timed 18.49 s (2,040 studs at 110), toast showed a new personal best, the board updated, no movement or race flags. Pressing E beside a car (Drive prompt) seats the player. Harness 49 of 49 and cheats 90 of 90 with cars in the world |
 | Client UI | Studio playtest capture | 20 Dec 2026 | terminal window, map screen with status colours, waypoint beam, district tint, HUD |
 | Terminal scrolling and copy | Studio playtest, real mouse and keys | 20 Dec 2026 | wheel scrolls (416 to 116), new output does not move a scrolled-up view, PageUp moves one page, a mouse drag selects a whole line, COPY ALL focuses one box with all 29 lines selected, edits to a line snap back. Not automatable: the OS clipboard itself (simulated Ctrl+C/Ctrl+V do not reach it, even in a normal input box) |
 | Save safety against the real DataStore | Studio playtest | 20 Dec 2026 | Studio API access is off: every load failed, the player got a blank unsaved record and nothing was written |
