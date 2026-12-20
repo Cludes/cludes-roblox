@@ -529,6 +529,90 @@ Solvers["B5"] = function(api, p)
 	return name
 end
 
+-- Factory: the solvers read code and reverse it, as a player would.
+local function unscramble(codes: string): string
+	local out, i = {}, 0
+	for n in string.gmatch(codes, "%d+") do
+		table.insert(out, string.char(tonumber(n) - i))
+		i += 1
+	end
+	return table.concat(out)
+end
+
+Solvers["26"] = function(api, p)
+	useAt(api, p, "26.wheel")
+	local key = find(run(api, p, "26.wheel", "strings bin/mill.bin"), "MILL_KEY=(%w+)")
+	assert(key, "no key in strings")
+	assert(has(run(api, p, "26.wheel", "start " .. key), "turns"), "start refused")
+	handIn(api, p, flagIn(run(api, p, "26.wheel", "cat hopper/flag.txt"), "hopper/flag.txt"))
+	return "key " .. key
+end
+
+Solvers["27"] = function(api, p)
+	useAt(api, p, "27.door")
+	local src = run(api, p, "27.door", "cat check.py")
+	local a, b, c = find(src, "parts = %[\"(%a+)\", \"(%a+)\", \"(%a+)\"%]")
+	local n = find(src, "number = (%d+) %* 2")
+	assert(find(src, "parts%[2%] %+ parts%[0%] %+ str%(number%)"), "check shape changed")
+	local num = result(run(api, p, "27.door", "calc " .. n .. " * 2"))
+	local pw = c .. a .. num
+	assert(has(run(api, p, "27.door", "unlock " .. pw), "swings open"), "unlock refused for " .. pw)
+	handIn(api, p, flagIn(run(api, p, "27.door", "cat vault/flag.txt"), "vault/flag.txt"))
+	return "password " .. pw
+end
+
+Solvers["28"] = function(api, p)
+	useAt(api, p, "28.bench")
+	assert(find(run(api, p, "28.bench", "cat gate.py"), "^ 3%s+if hash%(pw%)"), "the check is not on line 3")
+	assert(has(run(api, p, "28.bench", "run gate.py guess"), "ACCESS DENIED"), "unpatched gate should refuse")
+	run(api, p, "28.bench", "patch gate.py 3 if True:")
+	local code = find(run(api, p, "28.bench", "run gate.py x"), "GATE OPEN: code (%a+)")
+	assert(code, "patched gate did not open")
+	assert(has(run(api, p, "28.bench", "open " .. code), "grinds open"), "open refused")
+	handIn(api, p, flagIn(run(api, p, "28.bench", "cat yard/flag.txt"), "yard/flag.txt"))
+	return "patched line 3"
+end
+
+Solvers["29"] = function(api, p)
+	useAt(api, p, "29.line")
+	local codes = find(run(api, p, "29.line", "cat scramble.py"), "as character codes: ([%d ]+)")
+	assert(codes, "no stored codes")
+	local nums, i = {}, 0
+	for n in string.gmatch(codes, "%d+") do
+		table.insert(nums, tostring(tonumber(n) - i))
+		i += 1
+	end
+	local pw = result(run(api, p, "29.line", "fromcodes " .. table.concat(nums, " ")))
+	assert(has(run(api, p, "29.line", "unlock " .. pw), "restarts"), "unlock refused for " .. pw)
+	handIn(api, p, flagIn(run(api, p, "29.line", "cat output/flag.txt"), "output/flag.txt"))
+	return "password " .. pw
+end
+
+Solvers["30"] = function(api, p)
+	useAt(api, p, "30.furnace")
+	run(api, p, "30.furnace", "cat keygen.py")
+	local name = string.lower(find(run(api, p, "30.furnace", "cat licence.txt"), "Licence holder: (%S+)"))
+	local total = 0
+	for n in string.gmatch(result(run(api, p, "30.furnace", "chars " .. name)), "%d+") do total += tonumber(n) end
+	local key = "FOUNDRY-" .. string.upper(string.reverse(name)) .. "-" .. result(run(api, p, "30.furnace", "calc " .. total .. " % 997"))
+	assert(has(run(api, p, "30.furnace", "activate " .. key), "Licence accepted"), "key refused: " .. key)
+	handIn(api, p, flagIn(run(api, p, "30.furnace", "cat casting/flag.txt"), "casting/flag.txt"))
+	return "key " .. key
+end
+
+Solvers["B6"] = function(api, p)
+	useAt(api, p, "B6.control")
+	assert(has(run(api, p, "B6.control", "strings bin/stack.bin"), "vent.py"), "no hidden program named")
+	run(api, p, "B6.control", "cat opt/maint/vent.py")
+	run(api, p, "B6.control", "patch opt/maint/vent.py 3 if True:")
+	local codes = find(run(api, p, "B6.control", "run opt/maint/vent.py"), "STACK CODE %(scrambled codes%): ([%d ]+)")
+	assert(codes, "vent did not run")
+	local code = unscramble(codes)
+	assert(has(run(api, p, "B6.control", "vent " .. code), "steam roars"), "vent refused for " .. code)
+	handIn(api, p, flagIn(run(api, p, "B6.control", "cat chimney/flag.txt"), "chimney/flag.txt"))
+	return "code " .. code
+end
+
 return function(api)
 	local p = api.players()[1]
 	assert(p and p.Character, "start a playtest with one player first")

@@ -206,5 +206,13 @@ return function(Kit, L)
 		{ 25, "rig", "Imaging rig", "DISK LAB", "Deleting a file removes its name, not its data.\nfls <image> lists every file, * marks the deleted.\nicat <image> <inode> reads one back." },
 		{ "B5", "lab", "Investigation lab", "LENS TOWER", "Follow the trail: log, file, metadata, payload.\nEvery tool in the district works here.\nThe intruder left more than footprints." },
 	})
+	simple(6, {
+		{ 26, "wheel", "Wheel controller", "STRINGS MILL", "Compiled programs look like noise.\nBut every message they print is still inside.\nstrings <file> pulls out the readable text." },
+		{ 27, "door", "Vault door", "CODE READING ROOM", "The check is the map to the password.\nRead it slowly, line by line.\nLists count from 0." },
+		{ 28, "bench", "Gate bench", "PATCH WORKS", "Can't pass the check? Change the check.\npatch <program> <line> <new code>\nThen run it again." },
+		{ 29, "line", "Production line", "TRANSFORMATION PLANT", "Every transformation has a reverse.\nchars shows codes, fromcodes turns them back.\nWork backwards, one step at a time." },
+		{ 30, "furnace", "Furnace control", "KEYGEN FOUNDRY", "Our licence keys are made from your name.\nThe recipe is in keygen.py.\nchars and calc do the maths." },
+		{ "B6", "control", "Furnace control", "SMOKESTACK", "Find the hidden program. Bend its check.\nUnscramble what it gives you.\nThe whole Factory, in one chimney." },
+	})
 	return "stations ok"
 end

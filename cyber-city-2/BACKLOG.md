@@ -44,10 +44,12 @@ Rounds: plan, build, verify, document, commit, save, review. Review findings lan
   module (grep, count, file, xxd, unzip, exif, strings, steghide, fls, icat). Harness 30 of 30,
   cheats 67 of 67.
 
+- Round 8 (21 Dec 2026): Factory complete (Levels 26-30, Boss 6 Smokestack). RevEng module (run,
+  patch, chars, fromcodes, safe calc). Harness 36 of 36, cheats 74 of 74, unit tests 71 of 71.
+
 ## Next
 
-- Factory (26-30, B6),
-  Crypto Heights (31-35, B7), Vault District (36-40, B8), Apex Tower (F).
+- Crypto Heights (31-35, B7), Vault District (36-40, B8), Apex Tower (F).
 - Then polish rounds (user, 20 Dec: "make it feel alive and real, cyberpunk style"): traffic,
   drones, rain, animated holo signs, NPC pedestrians, interiors dressed per district, sounds.
 

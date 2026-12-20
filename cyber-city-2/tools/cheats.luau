@@ -269,6 +269,8 @@ return function(api)
 		{ "19", "19.ferry", "join x" }, { "20", "20.yard", "crane x" }, { "B4", "B4.lamp", "beam x" },
 		{ "21", "21.desk", "report 1.2.3.4" }, { "22", "22.bench", "case x" }, { "23", "23.plinth", "buy x" },
 		{ "24", "24.easel", "sign x" }, { "25", "25.rig", "recover x" }, { "B5", "B5.lab", "focus x" },
+		{ "26", "26.wheel", "start x" }, { "27", "27.door", "unlock x" }, { "28", "28.bench", "open x" },
+		{ "29", "29.line", "unlock x" }, { "30", "30.furnace", "activate x" }, { "B6", "B6.control", "vent x" },
 	}
 	for _, pz in puzzles do
 		unlockUpTo(pz[1])
@@ -314,6 +316,14 @@ return function(api)
 	task.wait(0.3)
 	out = api.type(p, "24.easel", "steghide extract studio/canvas.jpg wrongpass")
 	check("24 steghide refuses a wrong passphrase", has(out, "could not extract") and not has(out, "Signature code"))
+
+	-- 24. Factory: a keygen key made for another name is refused (keys are per player).
+	unlockUpTo("30")
+	useAt("30.furnace")
+	api.type(p, "30.furnace", "cat keygen.py")
+	task.wait(0.3)
+	out = api.type(p, "30.furnace", "activate FOUNDRY-BOBTSET-540")
+	check("30 rejects a key made for someone else", has(out, "Invalid licence") and not has(out, "accepted"))
 
 	fresh()
 	table.insert(results, 1, string.format("cheat suite: %d passed, %d failed", passed, failed))

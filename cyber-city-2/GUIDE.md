@@ -323,3 +323,22 @@ this session; 3 wrong answers lock for 30 seconds.
 | 24 | Stego Studio | 9 | `24.easel` | `studio/canvas.jpg` hides a steghide payload; strings says the passphrase is the painting's title (right-wall sign, lower case) | `strings studio/canvas.jpg`, `steghide extract studio/canvas.jpg <title>`, `sign <code>` |
 | 25 | Disk Lab | 9 | `25.rig` | `disks/suspect.img` has a deleted secret.txt (inode 13) with the code | `fls disks/suspect.img`, `icat disks/suspect.img 13`, `recover <code>` |
 | B5 | Lens Tower | 9 | `B5.lab` | access.log names an uploaded drop-<hex>.dat; it is a PNG; its EXIF Comment gives a steghide passphrase; the payload is the lens code | `grep upload logs/access.log`, `file`, `exif`, `steghide extract`, `focus <code>` |
+
+## Factory (Levels 26-30, Boss 6)
+
+Reverse-engineering tools: `strings <file>`, `run <program> [args]`, `patch <program> <line>
+<new code>` (changes the player's own copy), `chars <text>` (character codes), `fromcodes <n ...>`
+and `calc <expression>` (safe arithmetic). Answer commands refuse (and log) until the key step is
+done this session; 3 wrong answers lock for 30 seconds.
+
+| # | Challenge | Week | Terminal | How the answer is made | Method |
+|---|---|---|---|---|---|
+| 26 | Strings Mill | 7 | `26.wheel` | `bin/mill.bin` contains `MILL_KEY=<word><3 digits>` among its strings | `strings bin/mill.bin`, `start <key>` |
+| 27 | Code Reading Room | 7 | `27.door` | `check.py`: password = parts[2] + parts[0] + (n * 2) | `cat check.py`, `calc <n> * 2`, `unlock <password>` |
+| 28 | Patch Works | 7 | `28.bench` | `gate.py` compares a hash nobody can reverse; patching line 3 to an always-true condition prints the code | `patch gate.py 3 if True:`, `run gate.py x`, `open <code>` |
+| 29 | Transformation Plant | 10 | `29.line` | each character of a word was raised by its position (0, 1, 2 ...); the stored codes are in scramble.py | subtract positions, `fromcodes <n ...>`, `unlock <word>` |
+| 30 | Keygen Foundry | 12 | `30.furnace` | key = FOUNDRY- + the player's own name reversed in capitals + - + (sum of the name's character codes % 997); different for every player | `cat licence.txt`, `chars <name>`, `calc <sum> % 997`, `activate <key>` |
+| B6 | Smokestack | 7 | `B6.control` | strings names a hidden `opt/maint/vent.py`; its line 3 check can never pass; patched, it prints the code scrambled like level 29 | `strings`, `patch opt/maint/vent.py 3 if True:`, `run`, unscramble, `vent <code>` |
+
+The owner's `secrets` cannot list the Level 30 key, because it is made from each player's name at
+the moment they type it; the formula above gives it.
