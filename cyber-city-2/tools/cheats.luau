@@ -265,6 +265,8 @@ return function(api)
 		{ "9", "9.doll", "open x" }, { "10", "10.key", "send x" }, { "B2", "B2.belfry", "ring x" },
 		{ "11", "11.pos", "wifi x" }, { "12", "12.booth", "pass x" }, { "13", "13.counter", "recipe x" },
 		{ "14", "14.door", "door x" }, { "15", "15.bar", "login a b" }, { "B3", "B3.console", "claim x" },
+		{ "16", "16.dock", "clear x" }, { "17", "17.shack", "unlock x" }, { "18", "18.pier", "login a b" },
+		{ "19", "19.ferry", "join x" }, { "20", "20.yard", "crane x" }, { "B4", "B4.lamp", "beam x" },
 	}
 	for _, pz in puzzles do
 		unlockUpTo(pz[1])
@@ -294,6 +296,15 @@ return function(api)
 	task.wait(0.3)
 	out = api.type(p, "B3.console", "curl /admin")
 	check("B3 refuses a guessed session token", has(out, "401"))
+
+	-- 22. Harbour: the lamp controller refuses a wrong password over nc.
+	unlockUpTo("B4")
+	useAt("B4.lamp")
+	local lampLine = I.levels["B4"].answers(I.Shell.deps.Secrets, p.UserId)[1]
+	local lampPort = string.match(lampLine, "10%.0%.4%.7:(%d+)")
+	task.wait(0.3)
+	out = api.type(p, "B4.lamp", "nc 10.0.4.7 " .. lampPort .. " PASS guessing")
+	check("B4 lampd refuses a wrong password", has(out, "bad password") and not has(out, "LAMP CODE"))
 
 	fresh()
 	table.insert(results, 1, string.format("cheat suite: %d passed, %d failed", passed, failed))

@@ -289,3 +289,20 @@ The prize file each time is in a new folder that appears after the answer (`ls`)
 `cat wifi/welcome.txt`. Note for Boss 3: `x' OR '1'='1` alone does not show the hidden row,
 because the query continues with `AND public='1'` and AND binds tighter than OR; the `--`
 comment removes that check. That is how real SQL behaves.
+
+## Harbour (Levels 16-20, Boss 4)
+
+Network tools: `nmap <ip>` or `nmap <a.b.c.0/24>` (open ports and services), `nc <ip> <port>
+[message]` (talk to a service), `dig <name> [A|TXT|CNAME]` (DNS), `tcpdump <capture>` (packet
+list with stream numbers), `follow <capture> <stream>` (a whole conversation), `aircrack
+<handshake> <wordlist or one guess>` (offline Wi-Fi key test, no lockout). Answer commands refuse
+(and log) until the clue step is done this session; 3 wrong answers lock for 30 seconds.
+
+| # | Challenge | Week | Terminal | How the answer is made | Method |
+|---|---|---|---|---|---|
+| 16 | Port Authority | 2 | `16.dock` | customs runs on 10.0.16.5 at a random port 2000-9999 shown on the right-wall sign | `nc 10.0.16.5 <port>`, `clear <code>` |
+| 17 | Scan Shack | 2 | `17.shack` | a vault service on a random port 10000-60000 next to ssh and http | `nmap 10.0.17.9`, `nc 10.0.17.9 <odd port>`, `unlock <code>` |
+| 18 | Packet Pier | 6 | `18.pier` | stream 2 of `pier.pcap` is a telnet login with the harbourmaster's password | `tcpdump captures/pier.pcap`, `follow captures/pier.pcap 2`, `login harbourmaster <pw>` |
+| 19 | Wi-Fi Ferry | 6 | `19.ferry` | key = ship name + build year (right-wall sign), lower case; the common wordlist fails on purpose | `aircrack captures/ferry.cap <name><year>`, `join <key>` |
+| 20 | DNS Dockyard | 2 | `20.yard` | dockyard.cc TXT points to cranes.dockyard.cc, a CNAME to sched-<hex>.dockyard.cc, whose TXT holds crane-key | `dig dockyard.cc TXT`, `dig cranes.dockyard.cc`, `dig <target> TXT`, `crane <key>` |
+| B4 | Lighthouse | 2 | `B4.lamp` | lampd on 10.0.4.7 (random port) wants `PASS <pw>`; the keeper's earlier session in `keeper.pcap` shows it | `nmap 10.0.4.0/24`, `follow captures/keeper.pcap 2`, `nc 10.0.4.7 <port> PASS <pw>`, `beam <code>` |

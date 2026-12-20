@@ -366,6 +366,91 @@ Solvers["B3"] = function(api, p)
 	return "session reused, search injected"
 end
 
+-- Harbour: the solvers scan, connect and read captures with the network tools.
+Solvers["16"] = function(api, p)
+	local ip, port = find(api.read("L16 Port Authority"), "([%d%.]+)  port (%d+)")
+	assert(ip, "customs sign not readable")
+	useAt(api, p, "16.dock")
+	local code = find(run(api, p, "16.dock", "nc " .. ip .. " " .. port), "clearance code is: (%a+)")
+	assert(code, "customs gave no code")
+	assert(has(run(api, p, "16.dock", "clear " .. code), "cleared"), "clear refused")
+	handIn(api, p, flagIn(run(api, p, "16.dock", "cat cargo/manifest.txt"), "manifest.txt"))
+	return ip .. ":" .. port
+end
+
+Solvers["17"] = function(api, p)
+	useAt(api, p, "17.shack")
+	local ip = find(run(api, p, "17.shack", "cat readme.txt"), "([%d%.]+%d)")
+	local odd
+	for _, l in run(api, p, "17.shack", "nmap " .. ip) do
+		local port, svc = string.match(l, "^(%d+)/tcp%s+open%s+(%S+)")
+		if port and svc ~= "ssh" and svc ~= "http" then odd = port end
+	end
+	assert(odd, "no unusual port found")
+	local code = find(run(api, p, "17.shack", "nc " .. ip .. " " .. odd), "Unlock code: (%a+)")
+	assert(has(run(api, p, "17.shack", "unlock " .. code), "pops open"), "unlock refused")
+	handIn(api, p, flagIn(run(api, p, "17.shack", "cat vault/radio.txt"), "radio.txt"))
+	return "port " .. odd
+end
+
+Solvers["18"] = function(api, p)
+	useAt(api, p, "18.pier")
+	local stream = find(run(api, p, "18.pier", "tcpdump captures/pier.pcap"), "stream (%d+)%s+TCP .-TELNET")
+	assert(stream, "no telnet stream")
+	local out = run(api, p, "18.pier", "follow captures/pier.pcap " .. stream)
+	local user = find(out, "login: (%a+)")
+	local pw = find(out, "Password: (%S+)")
+	assert(user and pw, "login not in the stream")
+	assert(has(run(api, p, "18.pier", "login " .. user .. " " .. pw), "welcome"), "login refused")
+	handIn(api, p, flagIn(run(api, p, "18.pier", "cat control/flag.txt"), "control/flag.txt"))
+	return "stream " .. stream
+end
+
+Solvers["19"] = function(api, p)
+	local ship, year = find(api.read("L19 Wi-Fi Ferry"), "MV (%a+)%s+built (%d+)")
+	assert(ship, "ship sign not readable")
+	useAt(api, p, "19.ferry")
+	assert(has(run(api, p, "19.ferry", "aircrack captures/ferry.cap wordlists/common.txt"), "not found"), "common list should fail")
+	assert(has(run(api, p, "19.ferry", "cat notes.txt"), "name followed by the year"), "captain's habit missing")
+	local key = string.lower(ship) .. year
+	assert(has(run(api, p, "19.ferry", "aircrack captures/ferry.cap " .. key), "KEY FOUND"), "guess failed")
+	assert(has(run(api, p, "19.ferry", "join " .. key), "Joined"), "join refused")
+	handIn(api, p, flagIn(run(api, p, "19.ferry", "cat shared/ticket.txt"), "ticket.txt"))
+	return "key " .. key
+end
+
+Solvers["20"] = function(api, p)
+	useAt(api, p, "20.yard")
+	local name = find(run(api, p, "20.yard", "dig dockyard.cc TXT"), "published at ([%w%.%-]+)")
+	assert(name, "no pointer in the dockyard TXT")
+	local target = find(run(api, p, "20.yard", "dig " .. name), "CNAME%s+([%w%.%-]+)")
+	assert(target, "no CNAME")
+	local key = find(run(api, p, "20.yard", "dig " .. target .. " TXT"), "crane%-key=(%a+)")
+	assert(has(run(api, p, "20.yard", "crane " .. key), "swing"), "crane refused")
+	handIn(api, p, flagIn(run(api, p, "20.yard", "cat container/contents.txt"), "contents.txt"))
+	return target
+end
+
+Solvers["B4"] = function(api, p)
+	useAt(api, p, "B4.lamp")
+	local ip, port
+	local current
+	for _, l in run(api, p, "B4.lamp", "nmap 10.0.4.0/24") do
+		current = string.match(l, "report for ([%d%.]+)") or current
+		local pt = string.match(l, "^(%d+)/tcp%s+open%s+lampd")
+		if pt then ip, port = current, pt end
+	end
+	assert(ip, "lampd not found by the scan")
+	local stream = find(run(api, p, "B4.lamp", "tcpdump captures/keeper.pcap"), "stream (%d+)%s+TCP .-LAMPD")
+	local pw = find(run(api, p, "B4.lamp", "follow captures/keeper.pcap " .. stream), "^PASS (%S+)")
+	assert(pw, "password not in the capture")
+	local code = find(run(api, p, "B4.lamp", "nc " .. ip .. " " .. port .. " PASS " .. pw), "LAMP CODE: (%a+)")
+	assert(code, "lampd refused the password")
+	assert(has(run(api, p, "B4.lamp", "beam " .. code), "blazes"), "beam refused")
+	handIn(api, p, flagIn(run(api, p, "B4.lamp", "cat lamp/flag.txt"), "lamp/flag.txt"))
+	return "lampd " .. ip .. ":" .. port
+end
+
 return function(api)
 	local p = api.players()[1]
 	assert(p and p.Character, "start a playtest with one player first")

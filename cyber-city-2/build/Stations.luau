@@ -175,6 +175,10 @@ return function(Kit, L)
 			local m = Kit.model(S, name)
 			station(m, cf * CFrame.new(0, 0.3, 8), tostring(id) .. "." .. r[2], r[3], type(id) == "number" and d.color or Color3.fromRGB(255, 80, 80))
 			notice(m, cf * CFrame.new(-24.8, 8, 0) * LEFT, 12, 6, r[4], r[5], d.color)
+			if r[6] then
+				-- Optional per-server clue on the right wall, written by the level's setup().
+				clue(m, r[6], cf * CFrame.new(24.8, 8, 0) * RIGHT, 12, 5, Color3.fromRGB(10, 24, 34), d.color:Lerp(Color3.new(1, 1, 1), 0.4))
+			end
 		end
 	end
 
@@ -185,6 +189,14 @@ return function(Kit, L)
 		{ 14, "door", "Club door panel", "CLIENT-SIDE CLUB", "Our door password is checked in your browser.\nScripts the page loads are sent to you in full.\ncurl /login.js and read the check." },
 		{ 15, "bar", "Members' bar login", "SQL SALOON", "Our login asks the database:\nSELECT * FROM users WHERE name='you' AND pass='yours'\nWhatever you type goes inside those quotes..." },
 		{ "B3", "console", "Spire lobby console", "WEB SPIRE", "Old sessions never die here.\ncurl -i shows the headers a server sends back.\nrobots.txt, headers, cookies, queries: chain them." },
+	})
+	simple(4, {
+		{ 16, "dock", "Harbour terminal", "PORT AUTHORITY", "Every service listens on a numbered port.\nnc <ip> <port> knocks on that door.\nThe customs service is listed on the other wall.", "Clue_Sign" },
+		{ 17, "shack", "Radio bench", "SCAN SHACK", "Don't know the port? Ask every port.\nnmap <ip> lists what is open.\nOdd services on odd ports deserve a closer look." },
+		{ 18, "pier", "Capture station", "PACKET PIER", "Telnet sends everything as plain text.\ntcpdump <file> lists packets.\nfollow <file> <stream> replays a conversation." },
+		{ 19, "ferry", "Deck terminal", "WI-FI FERRY", "A captured handshake can be guessed offline.\nNo lockout, no alarms, all the time in the world.\naircrack <capture> <wordlist or guess>", "Clue_Sign" },
+		{ 20, "yard", "Crane office", "DNS DOCKYARD", "DNS turns names into addresses, and holds notes too.\ndig <name> TXT reads the notes.\nA CNAME is an alias: follow it." },
+		{ "B4", "lamp", "Keeper's office", "LIGHTHOUSE", "Scan the network. Find the lamp.\nThe keeper logs in the same way every night.\nnmap, tcpdump, follow, nc: chain them." },
 	})
 	return "stations ok"
 end
