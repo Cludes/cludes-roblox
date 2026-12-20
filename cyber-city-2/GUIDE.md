@@ -363,3 +363,23 @@ for 30 seconds.
 
 Trap: at Level 34 the XOR with TRADE repeats TRADE over the whole message, so only the first five
 characters of the output mean anything.
+
+## Vault District (Levels 36-40, Boss 8)
+
+Multi-stage chains. New tools: `convert <value>` (reads 98, 0x62, 0o142, 0b1100010 or 'b' and
+shows every base and the character), `scramble <text>` (runs a door's shuffle on any text),
+`forge <signature> <text>` (tries text #1, #2, ... until a 3-digit signature matches), `sing`,
+`guess`. Answer commands refuse (and log) until the reading step is done this session; 3 wrong
+answers lock for 30 seconds. Passwords at 36, 37 and B8 are different for every player.
+
+| # | Challenge | Week | Terminal | How the answer is made | Method |
+|---|---|---|---|---|---|
+| 36 | Four Base Vault | 10 | `36.door` | 16 random letters, stored in `VaultDoor.java` as 4 decimal, 4 hex, 4 octal and 4 character bytes | `convert` each value (or `fromcodes` the decimal row), join, `open <password>` |
+| 37 | Shuffle Safe | 10 | `37.safe` | 16 random letters, shuffled by the rule in `SafeDoor.java` (first 4 kept, next 4 reversed, last 8 rotated by 3) | `scramble abcdefghijklmnop` maps the shuffle; put each stored letter back; `open <password>` |
+| 38 | Chant Hall | 10 | `38.stage` | the chant is split at `;` and each piece is checked for commands; `RETURN 0` jumps to the secret verse | `cat singer.py`, `sing hey;RETURN 0`, `encore <code>` |
+| 39 | Binary Search Bank | 10 | `39.teller` | a number from 1 to 1,000,000, 20 guesses per round; guesses used survive a rejoin | guess the middle of the range each time, then `withdraw` |
+| 40 | Mansion Heist | 12 | `40.gate`, `40.study`, `40.vault` | gate code in base64 in the intercom log; butler's password is an unsalted hash; the vault combination is XORed with that password | `base64 -d`, `gate`; `hashcrack`, `login butler`; `xor <hex> <password>`, `open <combination>` |
+| B8 | Strongroom | 12 | `B8.door` | 12 random letters, shuffled by (i * 5 + 5) % 12, stored as mixed-base bytes; transfers pass if the first 3 hex digits of the hash match an approved order | decode the bytes, `scramble abcdefghijkl` to unshuffle, `unlock`; `forge <sig> PAY 1000000 TO <your name>`, `transfer <that text>` |
+
+Trap: at Level 40 the vault file stays locked (without a cheat-log entry) until the study login,
+so a player who goes straight to the vault is told where to go instead of being flagged.

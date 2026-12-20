@@ -51,9 +51,14 @@ Rounds: plan, build, verify, document, commit, save, review. Review findings lan
   module (hash and wordlist crack, frequency and substitution, Vigenere, repeating-key XOR, tiny
   RSA). Harness 42 of 42, cheats 80 of 80, unit tests 78 of 78.
 
+- Round 10 (21 Dec 2026): Vault District complete (Levels 36-40, Boss 8 Strongroom). Vault module
+  (number bases, shuffles and inverses, a 3-digit signature, convert/scramble/forge tools). Level
+  40 is the first three-terminal chain. Titles 36-38 replaced the round 1 placeholders (Recon
+  Row, Sniffer's Alley, Config Cellar). Harness 48 of 48, cheats 88 of 88, unit tests 83 of 83.
+
 ## Next
 
-- Vault District (36-40, B8), Apex Tower (F).
+- Apex Tower (F).
 - Then polish rounds (user, 20 Dec: "make it feel alive and real, cyberpunk style"): traffic,
   drones, rain, animated holo signs, NPC pedestrians, interiors dressed per district, sounds.
 
@@ -68,6 +73,14 @@ Rounds: plan, build, verify, document, commit, save, review. Review findings lan
 - GUIDE.md: one section per challenge once levels exist.
 
 ## Review findings
+
+- Round 10: per-server secrets were weakly mixed. Values for key|1, key|2, ... came out a fixed
+  step apart, so PINs, codes and letter passwords were runs (50 of 200 test PINs were runs like
+  6789 or 1357; chance is about 2). That made Level 4's PINs and every digits() code guessable
+  from a pattern. Secrets.word32 now passes the hash through murmur3's finalizer (a unit test
+  guards it); CryptoKit.hash is unchanged, because the levels teach that it is a plain FNV-1a.
+  Level 39 first kept its guess count per session, so a rejoin gave 20 fresh guesses at the same
+  number; the count now lives with the strike counts, which survive a rejoin.
 
 - Round 9: the cheat log keeps the newest 200 entries, so once full a "count went up" check can
   never pass; back-to-back cheat runs failed from Level 17 on. The suite now clears the log first

@@ -275,6 +275,8 @@ return function(api)
 		{ "29", "29.line", "unlock x" }, { "30", "30.furnace", "activate x" }, { "B6", "B6.control", "vent x" },
 		{ "31", "31.server", "login a b" }, { "32", "32.chair", "style x" }, { "33", "33.study", "enter x" },
 		{ "34", "34.ticker", "settle x" }, { "35", "35.roof", "unlock 1" }, { "B7", "B7.spire", "crown x" },
+		{ "36", "36.door", "open x" }, { "37", "37.safe", "open x" }, { "38", "38.stage", "encore x" },
+		{ "39", "39.teller", "withdraw" }, { "40", "40.vault", "open 1" }, { "B8", "B8.door", "transfer x" },
 	}
 	for _, pz in puzzles do
 		unlockUpTo(pz[1])
@@ -290,6 +292,25 @@ return function(api)
 	api.type(p, "6.oven", "cat order.txt")
 	for i = 1, 3 do task.wait(0.3) out = api.type(p, "6.oven", "bake sawdust") end
 	check("6 locks after 3 wrong answers", has(out, "burned"))
+
+	-- Vault District: the Mansion's study refuses a login before the gate is open, and the Binary
+	-- Search Bank's guesses are not restored by leaving and rejoining.
+	unlockUpTo("40")
+	useAt("40.study")
+	I.CheatLog.clearForTests()
+	before = I.CheatLog.count("skipped step", p.UserId)
+	task.wait(0.3)
+	out = api.type(p, "40.study", "login butler x")
+	check("40 study login before the gate is refused and logged", not has(out, "Logged in") and logged("skipped step", before))
+	unlockUpTo("39")
+	useAt("39.teller")
+	task.wait(0.3)
+	api.type(p, "39.teller", "guess 2")
+	I.Shell:forget(p)
+	useAt("39.teller")
+	task.wait(0.3)
+	out = api.type(p, "39.teller", "guess 3")
+	check("39 guesses are not restored by a rejoin", has(out, "18 guesses left"))
 
 	-- 21. Web Quarter: an admin page is refused without the cookie, and the Spire's panel refuses a
 	--     guessed session token.

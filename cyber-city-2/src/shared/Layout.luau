@@ -77,8 +77,8 @@ Layout.Levels = {
 	{ title = "Hash House", week = 5 }, { title = "Substitution Salon", week = 11 },
 	{ title = "Vigenere Villa", week = 11 }, { title = "XOR Exchange", week = 11 }, { title = "RSA Rooftop", week = 11 },
 	-- Vault District
-	{ title = "Recon Row", week = 12 }, { title = "Sniffer's Alley", week = 12 },
-	{ title = "Config Cellar", week = 12 }, { title = "Binary Search Bank", week = 10 }, { title = "Mansion Heist", week = 10 },
+	{ title = "Four Base Vault", week = 10 }, { title = "Shuffle Safe", week = 10 },
+	{ title = "Chant Hall", week = 10 }, { title = "Binary Search Bank", week = 10 }, { title = "Mansion Heist", week = 12 },
 }
 Layout.BossWeek = { downtown = 4, oldtown = 5, web = 8, harbour = 2, forensics = 9, factory = 7, crypto = 11, vault = 12 }
 

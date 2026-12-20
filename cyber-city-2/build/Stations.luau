@@ -222,5 +222,22 @@ return function(Kit, L)
 		{ 35, "roof", "Door panel", "RSA ROOFTOP", "n = p x q. Small primes, small problem.\nfactor, calc, modinv, powmod.\nphi = (p - 1) x (q - 1)." },
 		{ "B7", "spire", "Signals room", "CIPHER SPIRE", "Two messages, one key.\nOne message is public.\nThat is one too many.", "Clue_Sign" },
 	})
+	simple(8, {
+		{ 36, "door", "Vault door", "FOUR BASE VAULT", "Our password is checked byte by byte.\nFour programmers wrote it in four number bases.\nconvert <value> reads any of them." },
+		{ 37, "safe", "Safe keypad", "SHUFFLE SAFE", "The safe shuffles your password and compares.\nNo idea where letters go? Feed it abcdefghijklmnop\nwith scramble and watch." },
+		{ 38, "stage", "Stage mic", "CHANT HALL", "The singer sings whatever the crowd chants.\nEvery line is checked for commands first.\nThe band never plays the secret verse. Never." },
+		{ 39, "teller", "Vault teller", "BINARY SEARCH BANK", "One number. One million possibilities.\nTwenty guesses. HIGHER or LOWER.\nGuess the middle, every time." },
+		{ "B8", "door", "Strongroom door", "STRONGROOM", "The door: shuffled, then written in four bases.\nThe desk: transfers need a signature.\nOur signatures are short. Very short." },
+	})
+	-- Level 40: Mansion Heist. Three terminals in a row: gate by the door, study on the right,
+	-- vault at the back, with a wall plan of the heist on the left.
+	local cf40 = buildingCf(40)
+	local l40 = Kit.model(S, "L40 Mansion Heist")
+	local GOLD = L.Districts[8].color
+	station(l40, cf40 * CFrame.new(-12, 0.3, -8), "40.gate", "Mansion gate intercom", GOLD)
+	station(l40, cf40 * CFrame.new(12, 0.3, 2), "40.study", "Butler's desk computer", GOLD)
+	station(l40, cf40 * CFrame.new(0, 0.3, 16), "40.vault", "Mansion vault lock", Color3.fromRGB(255, 80, 80))
+	Kit.box(l40, "VaultDoor", Vector3.new(10, 12, 0.4), cf40 * CFrame.new(0, 0.3 + 6, 24.5), Color3.fromRGB(120, 110, 90), Enum.Material.DiamondPlate)
+	notice(l40, cf40 * CFrame.new(-24.8, 8, 4) * LEFT, 14, 6, "THE MANSION", "1. Gate: the intercom remembers everything.\n2. Study: the butler's password is on his computer.\n3. Vault: the butler locks everything with that password.", GOLD)
 	return "stations ok"
 end

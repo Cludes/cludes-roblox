@@ -36,6 +36,19 @@ return function(t)
 		end
 	end)
 
+	-- Neighbouring stream values are unrelated: digits must not come out as steady runs like 6789
+	-- or 1357 (by chance about 1 draw in 100 is a run; a weak mix makes nearly all of them runs).
+	t.test("digits do not form runs", function()
+		local s = Secrets.new("x")
+		local runs = 0
+		for i = 1, 200 do
+			local d = s:digits(i, "pin", 4)
+			local a, b, c, e = string.byte(d, 1, 4)
+			if (b - a) % 10 == (c - b) % 10 and (c - b) % 10 == (e - c) % 10 then runs += 1 end
+		end
+		expect.truthy(runs < 20, runs .. " of 200 PINs were runs")
+	end)
+
 	-- int stays inside its range.
 	t.test("int is within bounds", function()
 		local s = Secrets.new("x")

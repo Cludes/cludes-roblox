@@ -30,9 +30,27 @@ function Secrets.new(seed: string?): Secrets
 	return setmetatable({ seed = s :: string }, Secrets)
 end
 
+-- 32-bit multiply without losing precision (a double holds 53 bits, a full product needs 64).
+local function mul32(a: number, b: number): number
+	local lo = a * bit32.band(b, 0xFFFF)
+	local hi = (a * bit32.rshift(b, 16)) % 65536
+	return (lo + hi * 65536) % 4294967296
+end
+
+-- murmur3's finalizer: every input bit changes about half the output bits. Without it, inputs
+-- that differ only in the last character (key|1, key|2, ...) gave values a fixed step apart, so
+-- digits and letters came out as runs like 6789.
+local function mix(h: number): number
+	h = bit32.bxor(h, bit32.rshift(h, 16))
+	h = mul32(h, 0x85EBCA6B)
+	h = bit32.bxor(h, bit32.rshift(h, 13))
+	h = mul32(h, 0xC2B2AE35)
+	return bit32.bxor(h, bit32.rshift(h, 16))
+end
+
 -- A stream of 32-bit numbers for (userId, key): uid 0 means "shared by everyone on this server".
 function Secrets.word32(self: Secrets, uid: number, key: string, i: number?): number
-	return fnv(self.seed .. "|" .. tostring(uid) .. "|" .. key .. "|" .. tostring(i or 0))
+	return mix(fnv(self.seed .. "|" .. tostring(uid) .. "|" .. key .. "|" .. tostring(i or 0)))
 end
 
 function Secrets.hex(self: Secrets, uid: number, key: string, n: number): string

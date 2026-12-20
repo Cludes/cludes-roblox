@@ -115,11 +115,11 @@ building.
 | 33 | Vigenere Villa | Crypto Heights | 11 | (456.25, -45) | S | 33 Hash Street |
 | 34 | XOR Exchange | Crypto Heights | 11 | (542.75, -45) | S | 34 Hash Street |
 | 35 | RSA Rooftop | Crypto Heights | 11 | (542.75, 45) | N | 35 Hash Street |
-| 36 | Recon Row | Vault District | 12 | (257.25, 355) | S | 36 Chain Street |
-| 37 | Sniffer's Alley | Vault District | 12 | (343.75, 355) | S | 37 Chain Street |
-| 38 | Config Cellar | Vault District | 12 | (456.25, 355) | S | 38 Chain Street |
+| 36 | Four Base Vault | Vault District | 10 | (257.25, 355) | S | 36 Chain Street |
+| 37 | Shuffle Safe | Vault District | 10 | (343.75, 355) | S | 37 Chain Street |
+| 38 | Chant Hall | Vault District | 10 | (456.25, 355) | S | 38 Chain Street |
 | 39 | Binary Search Bank | Vault District | 10 | (542.75, 355) | S | 39 Chain Street |
-| 40 | Mansion Heist | Vault District | 10 | (542.75, 445) | N | 40 Chain Street |
+| 40 | Mansion Heist | Vault District | 12 | (542.75, 445) | N | 40 Chain Street |
 
 | Boss | Tower | District | Centre (x, z) | Plaza and metro (slot 7) | Decor (slot 8) |
 |---|---|---|---|---|---|

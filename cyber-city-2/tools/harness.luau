@@ -710,6 +710,116 @@ Solvers["B7"] = function(api, p)
 	return "key " .. key
 end
 
+-- Vault District: each solver chains what the district teaches.
+local function convertChar(api, p, sid: string, v: string): string
+	if string.match(v, "^'.'$") then return string.sub(v, 2, 2) end
+	local ch = find(run(api, p, sid, "convert " .. v), "char (.)$")
+	assert(ch, "convert failed for " .. v)
+	return ch
+end
+-- Undo a shuffle by probing it: the probe's letter at i says which position landed at i.
+local function unshuffle(api, p, sid: string, stored: string): string
+	local alphabet = string.sub("abcdefghijklmnopqrstuvwxyz", 1, #stored)
+	local probe = result(run(api, p, sid, "scramble " .. alphabet))
+	assert(#probe == #stored, "probe failed: " .. probe)
+	local out = table.create(#stored, "?")
+	for i = 1, #stored do
+		out[string.byte(probe, i) - 96] = string.sub(stored, i, i)
+	end
+	return table.concat(out)
+end
+
+Solvers["36"] = function(api, p)
+	useAt(api, p, "36.door")
+	local password = ""
+	for _, l in run(api, p, "36.door", "cat VaultDoor.java") do
+		local body = string.match(l, "^%s*(.-),%s+//")
+		if body then
+			for v in string.gmatch(body, "[^,%s]+") do password ..= convertChar(api, p, "36.door", v) end
+		end
+	end
+	assert(#password == 16, "read " .. #password .. " bytes")
+	assert(has(run(api, p, "36.door", "open " .. password), "swings open"), "open refused for " .. password)
+	handIn(api, p, flagIn(run(api, p, "36.door", "cat vault/flag.txt"), "vault/flag.txt"))
+	return "password " .. password
+end
+
+Solvers["37"] = function(api, p)
+	useAt(api, p, "37.safe")
+	local stored = find(run(api, p, "37.safe", "cat SafeDoor.java"), 'equals%("(%a+)"%)')
+	assert(stored, "no stored string")
+	local password = unshuffle(api, p, "37.safe", stored)
+	assert(has(run(api, p, "37.safe", "open " .. password), "pops open"), "open refused for " .. password)
+	handIn(api, p, flagIn(run(api, p, "37.safe", "cat safe/flag.txt"), "safe/flag.txt"))
+	return "password " .. password
+end
+
+Solvers["38"] = function(api, p)
+	useAt(api, p, "38.stage")
+	run(api, p, "38.stage", "cat singer.py")
+	local code = find(run(api, p, "38.stage", "sing hey;RETURN 0"), "encore code is (%a+)")
+	assert(code, "secret verse not sung")
+	assert(has(run(api, p, "38.stage", "encore " .. code), "plays the encore"), "encore refused")
+	handIn(api, p, flagIn(run(api, p, "38.stage", "cat backstage/flag.txt"), "backstage/flag.txt"))
+	return "code " .. code
+end
+
+Solvers["39"] = function(api, p)
+	useAt(api, p, "39.teller")
+	run(api, p, "39.teller", "cat rules.txt")
+	local lo, hi, tries = 1, 1000000, 0
+	while true do
+		tries += 1
+		assert(tries <= 20, "binary search took more than 20 guesses")
+		local mid = (lo + hi) // 2
+		local out = run(api, p, "39.teller", "guess " .. mid)
+		if has(out, "CORRECT") then break end
+		if has(out, "HIGHER") then lo = mid + 1 elseif has(out, "LOWER") then hi = mid - 1 else error("no reply: " .. joined(out)) end
+	end
+	assert(has(run(api, p, "39.teller", "withdraw"), "rolls aside"), "withdraw refused")
+	handIn(api, p, flagIn(run(api, p, "39.teller", "cat vault/flag.txt"), "vault/flag.txt"))
+	return "found in " .. tries .. " guesses"
+end
+
+Solvers["40"] = function(api, p)
+	useAt(api, p, "40.gate")
+	local b64 = find(run(api, p, "40.gate", "cat intercom.log"), "^%s*([%w%+/]+=*)$")
+	assert(b64, "no encoded code in the log")
+	local gate = find(run(api, p, "40.gate", "base64 -d " .. b64), "GATE CODE (%d+)")
+	assert(has(run(api, p, "40.gate", "gate " .. gate), "swings open"), "gate refused")
+	useAt(api, p, "40.study")
+	local h = find(run(api, p, "40.study", "cat butler.hash"), "^butler%s+(%x+)")
+	assert(h, "no butler hash")
+	local pw = find(run(api, p, "40.study", "hashcrack " .. h .. " wordlists/staff.txt"), "MATCH: %x+ = (%S+)")
+	assert(pw, "butler hash not cracked")
+	assert(has(run(api, p, "40.study", "login butler " .. pw), "Logged in"), "study login refused")
+	useAt(api, p, "40.vault")
+	local hexv = result(run(api, p, "40.vault", "cat combination.hex"))
+	local combo = find(run(api, p, "40.vault", "xor " .. hexv .. " " .. pw), "COMBINATION (%d+)")
+	assert(combo, "combination did not decrypt")
+	assert(has(run(api, p, "40.vault", "open " .. combo), "swings wide"), "vault refused")
+	handIn(api, p, flagIn(run(api, p, "40.vault", "cat vault/flag.txt"), "vault/flag.txt"))
+	return string.format("gate %s, butler %s, combo %s", gate, pw, combo)
+end
+
+Solvers["B8"] = function(api, p)
+	useAt(api, p, "B8.door")
+	local list = find(run(api, p, "B8.door", "cat Strongroom.java"), "expected = { (.-) };")
+	assert(list, "no expected bytes")
+	local stored = ""
+	for v in string.gmatch(list, "[^,%s]+") do stored ..= convertChar(api, p, "B8.door", v) end
+	local password = unshuffle(api, p, "B8.door", stored)
+	assert(has(run(api, p, "B8.door", "unlock " .. password), "grinds open"), "door refused " .. password)
+	run(api, p, "B8.door", "cat sign.py")
+	local sig = find(run(api, p, "B8.door", "cat transfers/approved.txt"), "signature: (%x+)")
+	assert(sig, "no approved signature")
+	local forged = find(run(api, p, "B8.door", "forge " .. sig .. " PAY 1000000 TO " .. string.upper(p.Name)), "MATCH after %d+ tries: (.-)   %(sig")
+	assert(forged, "forge found nothing")
+	assert(has(run(api, p, "B8.door", "transfer " .. forged), "Signature accepted"), "transfer refused: " .. forged)
+	handIn(api, p, flagIn(run(api, p, "B8.door", "cat innervault/flag.txt"), "innervault/flag.txt"))
+	return "forged " .. forged
+end
+
 return function(api)
 	local p = api.players()[1]
 	assert(p and p.Character, "start a playtest with one player first")
