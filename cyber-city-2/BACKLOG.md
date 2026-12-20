@@ -46,5 +46,9 @@ Rounds: plan, build, verify, document, commit, save, review. Review findings lan
 
 - Round 1: sight-line check caught door-sign posts poking through the sign face and rooftop
   numbers hidden by their own roofs (both fixed); gate pillar feet nipped the sidewalks (moved).
-- Screenshots of every district and level entrance still to do: Studio's viewport capture came
-  back blank (needs a Studio restart).
+- Round 1 visual pass (after a Studio restart): door-sign middle line wraps badly ("Downtown |
+  Week / 1: First Flags"), drop the district from it; on low buildings the rooftop sign repeats
+  the front sign right above it (make the roof sign the number only); Apex "F" sign is small for
+  its panel; Harbour needs waterfront props (piers, cranes, containers, a ferry); the sea reads as
+  dark ground at night (lighter water colour or shoreline lights); the atmosphere haze is heavy
+  from high up.
