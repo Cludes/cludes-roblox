@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cyber City field guide</title>
+<meta name="claude:search" content="A player's field guide to Cyber City, a hacking-lessons city in Roblox. It shows a glowing map of the eight districts and Apex Tower, the controls, the terminal commands and what every level teaches, without giving any answers. Dark neon night style, like a game manual or a quest log.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800;900&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#120b26;--panel:#1c1338;--ink:#f1ecff;--dim:#b9addb;--line:#34285c;--cyan:#00e6ff;--pink:#ff3cbe}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Montserrat,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 12px;font-weight:900}
+h2{font-size:clamp(26px,3.4vw,36px);line-height:1.1;margin:0 0 18px;font-weight:900}
+h3{margin:0;font-size:20px;font-weight:800}
+p{margin:0 0 12px;max-width:68ch}
+a{color:var(--cyan)}
+code,kbd{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:15px}
+kbd{display:inline-block;min-width:30px;text-align:center;padding:3px 8px;border:1px solid var(--line);border-bottom-width:3px;border-radius:7px;background:var(--panel);color:var(--ink)}
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+.lede{font-size:18px;color:var(--dim)}
+.steps{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:10px}
+.steps li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:start}
+.steps b{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--cyan);color:#06121a;font-weight:900}
+#map{width:100%;height:auto;display:block}
+#map .d{cursor:pointer}
+#map .d:focus{outline:none}
+#map .d:focus rect,#map .d:hover rect{stroke-width:6}
+.scroll{display:flex;gap:8px;overflow-x:auto;padding:12px max(5vw,16px);border-block:1px solid var(--line);background:#0e0820}
+.scroll a{flex:none;padding:8px 14px;border-radius:999px;background:var(--panel);text-decoration:none;color:var(--ink);font-weight:700;font-size:14px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.card{background:var(--panel);border-radius:16px;padding:20px}
+table{border-collapse:collapse;width:100%}
+td{padding:9px 8px;border-top:1px solid var(--line);vertical-align:top}
+td:first-child{white-space:nowrap;width:1%}
+.district{border-top:6px solid var(--c);background:var(--panel);border-radius:16px;padding:22px;margin-bottom:22px}
+.district header{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;margin-bottom:12px}
+.district header span{color:var(--dim)}
+.lv{display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 14px;padding:12px 0;border-top:1px solid var(--line)}
+.lv .n{font-weight:900;font-size:22px;color:var(--c);line-height:1.1}
+.lv .t{font-weight:800}
+.lv .w{color:var(--dim);font-size:14px}
+.lv.boss .n{font-size:18px}
+.ranks{display:grid;gap:8px}
+.rank{display:grid;grid-template-columns:150px minmax(0,1fr) 80px;gap:12px;align-items:center}
+.rank i{display:block;height:14px;border-radius:7px;background:linear-gradient(90deg,var(--cyan),var(--pink))}
+.rank span:last-child{text-align:right;color:var(--dim);font-family:"JetBrains Mono",monospace;font-size:14px}
+@media(max-width:520px){.rank{grid-template-columns:110px minmax(0,1fr) 64px}}
+footer{color:var(--dim);font-size:14px}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap hero">
+  <div>
+    <h1>Cyber City field guide</h1>
+    <p class="lede">Forty-nine hacking jobs across eight districts and one tower. Every lock in the city can be opened with a skill you learn on the way. This guide shows where things are and how to think. It never gives answers.</p>
+    <ol class="steps">
+      <li><b>1</b><span>Follow the beam north into Downtown to the <strong>Welcome Desk</strong>. Walk up to its terminal and press <kbd>E</kbd>.</span></li>
+      <li><b>2</b><span>Type <code>help</code>, then look around with <code>ls</code>, <code>cd</code> and <code>cat</code>.</span></li>
+      <li><b>3</b><span>Find the flag. It looks like <code>CC2{...}</code> and it is yours alone.</span></li>
+      <li><b>4</b><span>Hand it in at <strong>Cyber HQ</strong> behind the spawn: <code>submit CC2{...}</code>. The beam then points to your next job.</span></li>
+    </ol>
+  </div>
+  <svg id="map" viewBox="-640 -640 1280 1480" role="img" aria-label="Map of Cyber City: eight districts around Apex Tower, with the spawn plaza and Cyber HQ in the south"></svg>
+</div></section>
+
+<nav class="scroll" id="nav"></nav>
+
+<section class="band" id="controls"><div class="wrap">
+  <h2>Controls</h2>
+  <div class="grid2">
+    <div class="card"><h3>Moving around</h3><table><tbody>
+      <tr><td><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></td><td>Walk. <kbd>Space</kbd> jumps.</td></tr>
+      <tr><td><kbd>E</kbd></td><td>Use a terminal or ride the metro when the prompt shows.</td></tr>
+      <tr><td><kbd>M</kbd></td><td>City map with every job's status. The MAP button does the same.</td></tr>
+      <tr><td>Beam</td><td>A light beam points at your next job. HIDE BEAM turns it off.</td></tr>
+      <tr><td>Metro</td><td>Every district plaza has a stop. Ride between any two in seconds.</td></tr>
+    </tbody></table></div>
+    <div class="card"><h3>In a terminal</h3><table><tbody>
+      <tr><td><kbd>Enter</kbd></td><td>Run what you typed.</td></tr>
+      <tr><td><kbd>Up</kbd> <kbd>Down</kbd></td><td>Bring back earlier commands.</td></tr>
+      <tr><td><kbd>Tab</kbd></td><td>Finish a command or file name.</td></tr>
+      <tr><td><kbd>PgUp</kbd> <kbd>PgDn</kbd></td><td>Scroll a page. The mouse wheel works too.</td></tr>
+      <tr><td>COPY ALL</td><td>Selects the whole session so you can copy it out. Any line can be selected and copied too.</td></tr>
+      <tr><td><kbd>Esc</kbd></td><td>Close the terminal. Walking away closes it as well.</td></tr>
+    </tbody></table></div>
+  </div>
+</div></section>
+
+<section class="band" id="commands"><div class="wrap">
+  <h2>Commands that work everywhere</h2>
+  <div class="grid2">
+    <div class="card"><table><tbody>
+      <tr><td><code>help</code></td><td>Lists every command this terminal knows, including its special tools.</td></tr>
+      <tr><td><code>ls</code></td><td>Lists the files and folders where you are.</td></tr>
+      <tr><td><code>cd name</code></td><td>Goes into a folder. <code>cd ..</code> goes back up.</td></tr>
+      <tr><td><code>cat file</code></td><td>Reads a file.</td></tr>
+      <tr><td><code>hint</code></td><td>Shows the next of three hints. Each one takes 10% off that job's XP.</td></tr>
+      <tr><td><code>clear</code></td><td>Clears the screen.</td></tr>
+    </tbody></table></div>
+    <div class="card"><h3>At Cyber HQ</h3><table><tbody>
+      <tr><td><code>submit CC2{...}</code></td><td>Hands in a flag and tells you the lesson and where to go next.</td></tr>
+      <tr><td><code>missions</code></td><td>Shows every job, its status and where it is.</td></tr>
+    </tbody></table>
+    <p style="margin-top:14px;color:var(--dim)">Three wrong answers in a row lock that terminal for 30 seconds. The lock says how long it lasts.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="think"><div class="wrap">
+  <h2>How a hacker thinks here</h2>
+  <div class="grid2">
+    <div class="card"><h3>Read everything</h3><p>Every file can matter. The banner at the top of a terminal names the tools it has.</p></div>
+    <div class="card"><h3>Look around the room</h3><p>Posters, name plates, photos and whiteboards are clues. Some change every server.</p></div>
+    <div class="card"><h3>Write things down</h3><p>Copy what you find out of the terminal. Later jobs reuse what earlier ones taught.</p></div>
+    <div class="card"><h3>Guessing is slow</h3><p>Locks punish guessing. A clue that cuts the choices down is always faster.</p></div>
+    <div class="card"><h3>Your flags are yours</h3><p>Flags are made for one player. A copied flag is refused and noted.</p></div>
+    <div class="card"><h3>Stuck?</h3><p>Re-read the poster and the job's files, then try <code>hint</code>. Hints explain the method, not the answer.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="districts"><div class="wrap">
+  <h2>The districts</h2>
+  <p class="lede">Go in this order: each job opens when the one before it is handed in, and a district's boss needs all five of its jobs. Apex Tower needs all eight bosses.</p>
+  <div id="list"></div>
+</div></section>
+
+<section class="band" id="ranks"><div class="wrap">
+  <h2>Ranks</h2>
+  <div class="ranks" id="rk"></div>
+</div></section>
+
+<footer class="band"><div class="wrap">Every password, code and flag in Cyber City is invented for the game.</div></footer>
+
+<script>
+{
+const D = {"districts": [{"key": "downtown", "name": "Downtown", "theme": "Logins and passwords", "color": "#00beff", "cx": 0, "cz": 400, "street": "Login Lane", "first": 1, "boss": "Uplink Tower", "order": 1}, {"key": "oldtown", "name": "Old Town", "theme": "Classic ciphers and encodings", "color": "#ffa532", "cx": -400, "cz": 400, "street": "Scroll Street", "first": 6, "boss": "Clock Tower", "order": 2}, {"key": "web", "name": "Web Quarter", "theme": "What the browser hides", "color": "#ff3cbe", "cx": -400, "cz": 0, "street": "Cookie Street", "first": 11, "boss": "Web Spire", "order": 3}, {"key": "harbour", "name": "Harbour", "theme": "Networking", "color": "#1edcaa", "cx": -400, "cz": -400, "street": "Dock Street", "first": 16, "boss": "Lighthouse", "order": 4}, {"key": "forensics", "name": "Forensics Lab", "theme": "Digital detective work", "color": "#96f03c", "cx": 0, "cz": -400, "street": "Evidence Street", "first": 21, "boss": "Lens Tower", "order": 5}, {"key": "factory", "name": "Factory", "theme": "Reverse engineering", "color": "#ff551e", "cx": 400, "cz": -400, "street": "Gear Street", "first": 26, "boss": "Smokestack", "order": 6}, {"key": "crypto", "name": "Crypto Heights", "theme": "Hashes, keys and cryptography", "color": "#965aff", "cx": 400, "cz": 0, "street": "Hash Street", "first": 31, "boss": "Cipher Spire", "order": 7}, {"key": "vault", "name": "Vault District", "theme": "Multi-stage chains", "color": "#ffd228", "cx": 400, "cz": 400, "street": "Chain Street", "first": 36, "boss": "Strongroom", "order": 8}], "levels": {"B1": {"title": "Uplink Tower", "week": 4, "objective": "Chain what Downtown taught (usernames, weak passwords, clues on desks) and beat a two-factor login."}, "B2": {"title": "Clock Tower", "week": 5, "objective": "Chain every Old Town skill: hex, base64 and a Caesar shift given by a clue in the world."}, "B3": {"title": "Web Spire", "week": 8, "objective": "Chain the Web Quarter: robots.txt, response headers, a reused session cookie and SQL injection."}, "B4": {"title": "Lighthouse", "week": 2, "objective": "Chain the Harbour: scan a network, read a password from a capture, talk to a service with nc."}, "B5": {"title": "Lens Tower", "week": 9, "objective": "Chain the Forensics Lab: logs, file types, metadata and steganography."}, "B6": {"title": "Smokestack", "week": 7, "objective": "Chain the Factory: strings, reading code, patching a check and reversing a transformation."}, "B7": {"title": "Cipher Spire", "week": 11, "objective": "Break a reused key: known plaintext from one message decrypts another."}, "B8": {"title": "Strongroom", "week": 12, "objective": "Open a door hidden behind two encodings, then forge a transfer by brute-forcing a short signature."}, "F": {"title": "Apex Tower", "week": 12, "objective": "Chain everything: search a log, decode a token, compute a code, decrypt the shutdown phrase."}, "1": {"title": "Welcome Desk", "week": 1, "objective": "Look around a computer with ls (list), cd (change folder) and cat (read a file)."}, "2": {"title": "Sticky Note Office", "week": 1, "objective": "Work out a weak password from things its owner left on show, and log in."}, "3": {"title": "Default Login Depot", "week": 4, "objective": "Log in to a device that still uses its factory default password."}, "4": {"title": "Lockout Gym", "week": 4, "objective": "See why lockouts stop brute force, then narrow the guesses with a clue instead."}, "5": {"title": "Reset Desk", "week": 4, "objective": "Take over an account through its password reset by answering security questions from public posts."}, "6": {"title": "Caesar's Bakery", "week": 5, "objective": "Break a Caesar cipher with an unknown shift by trying every shift."}, "7": {"title": "Number Bookshop", "week": 5, "objective": "Read text written as binary, hexadecimal and letter numbers."}, "8": {"title": "Base64 Post Office", "week": 5, "objective": "Recognise base64 and decode it."}, "9": {"title": "Nesting Doll Toyshop", "week": 5, "objective": "Peel several layers of encoding, recognising each one."}, "10": {"title": "Telegraph Office", "week": 5, "objective": "Decode Morse code from a tape and a blinking light."}, "11": {"title": "View Source Cafe", "week": 3, "objective": "Read a web page's source, stylesheet and script, not just what the browser shows."}, "12": {"title": "Robots Records", "week": 3, "objective": "Use robots.txt to find a page the site hoped nobody would look at."}, "13": {"title": "Cookie Jar", "week": 3, "objective": "Change a cookie that a website trusts to decide who you are."}, "14": {"title": "Client-Side Club", "week": 8, "objective": "Read a password check that runs in the browser."}, "15": {"title": "SQL Saloon", "week": 4, "objective": "Log in as admin without the password using SQL injection."}, "16": {"title": "Port Authority", "week": 2, "objective": "Connect to a network service with nc (netcat)."}, "17": {"title": "Scan Shack", "week": 2, "objective": "Find an unknown service by scanning a host's ports with nmap."}, "18": {"title": "Packet Pier", "week": 6, "objective": "Read a password out of a network capture of an unencrypted login."}, "19": {"title": "Wi-Fi Ferry", "week": 6, "objective": "Crack a captured Wi-Fi handshake offline with a smart guess."}, "20": {"title": "DNS Dockyard", "week": 2, "objective": "Follow DNS records (TXT and CNAME) to find published information."}, "21": {"title": "Log Office", "week": 6, "objective": "Find an attacker in a log file by searching and counting."}, "22": {"title": "File Type Lab", "week": 9, "objective": "Identify a file by its contents (magic bytes), not its name."}, "23": {"title": "Metadata Gallery", "week": 6, "objective": "Read the metadata (EXIF) stored inside photos."}, "24": {"title": "Stego Studio", "week": 9, "objective": "Find and extract a message hidden inside an image (steganography)."}, "25": {"title": "Disk Lab", "week": 9, "objective": "Recover a deleted file from a disk image."}, "26": {"title": "Strings Mill", "week": 7, "objective": "Find readable text inside a compiled program with strings."}, "27": {"title": "Code Reading Room", "week": 7, "objective": "Read a password check in source code and work out the password."}, "28": {"title": "Patch Works", "week": 7, "objective": "Change a program's logic (patch it) instead of guessing its password."}, "29": {"title": "Transformation Plant", "week": 10, "objective": "Reverse a known transformation to recover the original text."}, "30": {"title": "Keygen Foundry", "week": 12, "objective": "Read a licence-key algorithm and generate your own valid key."}, "31": {"title": "Hash House", "week": 5, "objective": "Crack an unsalted password hash with a wordlist."}, "32": {"title": "Substitution Salon", "week": 11, "objective": "Break a substitution cipher with frequency analysis and a known opening."}, "33": {"title": "Vigenere Villa", "week": 11, "objective": "Decrypt a Vigenere cipher with a key found in the world."}, "34": {"title": "XOR Exchange", "week": 11, "objective": "Use known plaintext to recover a repeating XOR key."}, "35": {"title": "RSA Rooftop", "week": 11, "objective": "Break RSA that uses tiny primes: factor, find the private key, decrypt."}, "36": {"title": "Four Base Vault", "week": 10, "objective": "Read a password stored as bytes in four different number bases."}, "37": {"title": "Shuffle Safe", "week": 10, "objective": "Undo a position shuffle by probing it with a known input."}, "38": {"title": "Chant Hall", "week": 10, "objective": "Inject a command into input that a program treats as code."}, "39": {"title": "Binary Search Bank", "week": 10, "objective": "Find a number from 1 to 1,000,000 in 20 guesses with binary search."}, "40": {"title": "Mansion Heist", "week": 12, "objective": "Chain three skills: decode, crack, then decrypt with what you cracked."}}, "weeks": ["First Flags", "Talking to Servers", "What the Browser Hides", "Break the Login", "Codebreakers", "Digital Detective", "Take It Apart", "Deeper into the Web", "Hidden in Plain Sight", "Open the Vault", "Cipher Workshop", "Final Boss"]};
+const RANKS = [["Script Kiddie",0],["Packet Pusher",600],["Code Breaker",1800],["Shell Runner",3600],["Root Hunter",6000],["Zero Day",9000],["Apex Legend",12500]];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+const ds = [...D.districts].sort((a, b) => a.order - b.order);
+
+// Map: north is up (-z). Districts are 372 studs square around their centres.
+const svg = document.getElementById("map");
+const roads = [-600, -200, 200, 600].map(v =>
+  `<line x1="-614" y1="${v}" x2="614" y2="${v}"/><line x1="${v}" y1="-614" x2="${v}" y2="614"/>`).join("");
+const tiles = ds.map(d => `
+  <a class="d" href="#${slug(d.name)}" aria-label="${esc(d.name)}">
+    <rect x="${d.cx - 180}" y="${d.cz - 180}" width="360" height="360" rx="26" fill="#160e2e"/>
+    <rect x="${d.cx - 180}" y="${d.cz - 180}" width="360" height="360" rx="26" fill="${d.color}" fill-opacity=".16" stroke="${d.color}" stroke-width="3"/>
+    <circle cx="${d.cx - 130}" cy="${d.cz - 130}" r="34" fill="${d.color}"/>
+    <text x="${d.cx - 130}" y="${d.cz - 118}" text-anchor="middle" font-size="36" font-weight="900" fill="#120b26">${d.order}</text>
+    <text x="${d.cx}" y="${d.cz + 6}" text-anchor="middle" font-size="40" font-weight="900" fill="${d.color}">${esc(d.name)}</text>
+    <text x="${d.cx}" y="${d.cz + 56}" text-anchor="middle" font-size="27" fill="#d9d0f5">Jobs ${d.first} to ${d.first + 4}</text>
+    <text x="${d.cx}" y="${d.cz + 96}" text-anchor="middle" font-size="27" fill="#d9d0f5">Boss: ${esc(d.boss)}</text>
+  </a>`).join("");
+svg.innerHTML = `
+  <rect x="-640" y="-640" width="1280" height="1480" fill="#0c0720"/>
+  <g stroke="#3d2f6e" stroke-width="22" stroke-linecap="round">${roads}<line x1="0" y1="-614" x2="0" y2="800" stroke-width="34"/></g>
+  ${tiles}
+  <circle cx="0" cy="0" r="78" fill="#ff283c" fill-opacity=".22" stroke="#ff283c" stroke-width="4"/>
+  <circle cx="0" cy="0" r="26" fill="#ff283c"/>
+  <text x="0" y="-96" text-anchor="middle" font-size="34" font-weight="900" fill="#ff6070">APEX TOWER</text>
+  <text x="0" y="122" text-anchor="middle" font-size="25" fill="#d9d0f5">final boss</text>
+  <rect x="-160" y="626" width="320" height="186" rx="22" fill="#160e2e"/>
+  <rect x="-160" y="626" width="320" height="186" rx="22" fill="#00e6ff" fill-opacity=".14" stroke="#00e6ff" stroke-width="3"/>
+  <text x="0" y="690" text-anchor="middle" font-size="32" font-weight="900" fill="#00e6ff">YOU SPAWN HERE</text>
+  <text x="0" y="770" text-anchor="middle" font-size="27" fill="#d9d0f5">Cyber HQ</text>
+  <text x="560" y="-570" text-anchor="middle" font-size="34" font-weight="900" fill="#d9d0f5">N</text>
+  <path d="M560 -640 l-16 34 h32 z" fill="#d9d0f5"/>`;
+
+document.getElementById("nav").innerHTML =
+  ["controls", "commands", "think"].map((id, i) => `<a href="#${id}">${["Controls", "Commands", "How to think"][i]}</a>`).join("") +
+  ds.map(d => `<a href="#${slug(d.name)}" style="box-shadow:inset 0 -3px ${d.color}">${esc(d.name)}</a>`).join("") +
+  `<a href="#apex">Apex Tower</a><a href="#ranks">Ranks</a>`;
+
+const row = (id, boss) => {
+  const l = D.levels[id];
+  return `<div class="lv${boss ? " boss" : ""}"><div class="n">${boss ? "BOSS" : esc(id)}</div><div>
+    <div class="t">${esc(l.title)}</div><div>${esc(l.objective)}</div>
+    <div class="w">Course week ${l.week}: ${esc(D.weeks[l.week - 1])}</div></div></div>`;
+};
+const f = D.levels.F;
+document.getElementById("list").innerHTML = ds.map(d => `
+  <article class="district" id="${slug(d.name)}" style="--c:${d.color}">
+    <header><h3 style="color:${d.color};font-size:26px">${d.order}. ${esc(d.name)}</h3><span>${esc(d.theme)}, along ${esc(d.street)}</span></header>
+    ${[0, 1, 2, 3, 4].map(i => row(String(d.first + i))).join("")}
+    ${row("B" + d.order, true)}
+  </article>`).join("") + `
+  <article class="district" id="apex" style="--c:#ff4a5c">
+    <header><h3 style="color:#ff4a5c;font-size:26px">Apex Tower</h3><span>The Core, at the north end of Root Boulevard</span></header>
+    <div class="lv boss"><div class="n">FINAL</div><div><div class="t">${esc(f.title)}</div><div>${esc(f.objective)}</div>
+    <div class="w">Course week ${f.week}: ${esc(D.weeks[f.week - 1])}. Needs all eight district bosses.</div></div></div>
+  </article>`;
+
+const top = RANKS[RANKS.length - 1][1];
+document.getElementById("rk").innerHTML = RANKS.map(([n, xp]) =>
+  `<div class="rank"><span>${n}</span><span><i style="width:${Math.max(2, xp / top * 100)}%"></i></span><span>${xp.toLocaleString()} XP</span></div>`).join("");
+
+addEventListener("claude:export", e => e.detail.setRows("#list",
+  ds.flatMap(d => [0, 1, 2, 3, 4].map(i => String(d.first + i)).concat("B" + d.order).map(id => ({
+    District: d.name, Job: id, Title: D.levels[id].title, "What you learn": D.levels[id].objective, Week: D.weeks[D.levels[id].week - 1]
+  })))));
+}
+</script>
+</body>
+</html>

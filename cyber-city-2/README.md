@@ -57,6 +57,12 @@ Studio cannot fetch from GitHub (the Studio assistant's HTTP allowlist), so scri
 into the place and then proved identical: run `ServerStorage.CC2Tests.checksum` in Studio, save
 its output to a file and run `python tools/checksum.py that-file.txt`.
 
+## Player field guide
+
+`docs/player/index.html` is the guide for players: map, controls, commands and what each job
+teaches, never answers. Rebuild it after any title, week or objective change with
+`python tools/build_player_page.py` (it reads Layout.luau and the level modules).
+
 ## The look
 
 Night-time cyberpunk: purple haze, neon kerbs, lit windows, cyan and magenta street lamps, holo

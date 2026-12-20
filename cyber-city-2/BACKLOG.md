@@ -69,6 +69,10 @@ Rounds: plan, build, verify, document, commit, save, review. Review findings lan
   evidence board, deposit boxes...), neon cove and skirting strips, a district light, a rug and
   a status screen over the door. Terminal desks got a neon edge. Geometry 0 problems.
 
+- Player field guide (21 Dec 2026): docs/player/index.html, built from the repo by
+  tools/build_player_page.py (map, controls, commands, how to think, all 49 jobs with what each
+  teaches and its course week; no answers). Private artifact "Cyber City field guide".
+
 ## Next
 
 - Polish (user, 20 Dec: "make it feel alive and real, cyberpunk style"): positional sounds (neon hum, plaza music), puddle reflections, lightning.
@@ -80,7 +84,6 @@ Rounds: plan, build, verify, document, commit, save, review. Review findings lan
 - Cars, rocket car, Cyber Circuit race track (east of the Vault District) with saved lap times,
   getaway drones, the cave under a ridge north of the city, secret rooms (slot 8 decor lots),
   batsuit for R6 and R15, the mansion as Level 40 (export it from the old place read-only).
-- Player page (artifact): map, controls, folded hint walkthroughs, no answers.
 - GUIDE.md: one section per challenge once levels exist.
 
 ## Review findings
