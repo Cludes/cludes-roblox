@@ -66,22 +66,10 @@ function MapDraw.draw(L, parent: GuiObject, opts: { [string]: any }?)
 	rect("Sea", X0, Z0, -640, Z1, Color3.fromRGB(40, 90, 150))
 	for _, d in L.Districts do
 		local h = L.HALF
-		local f = rect(d.key, d.cx - h, d.cz - h, d.cx + h, d.cz + h, d.color:Lerp(Color3.new(0.1, 0.1, 0.12), 0.55))
-		local name = text(f, "Name", string.upper(d.name), d.color:Lerp(Color3.new(1, 1, 1), 0.35), Enum.Font.GothamBlack)
-		name.Size = UDim2.fromScale(0.9, 0.13)
-		name.Position = UDim2.fromScale(0.05, 0.03)
-		name.ZIndex = 4
-		local range = text(f, "Range", string.format("Levels %d-%d", d.first, d.first + 4), Color3.new(0.9, 0.9, 0.9))
-		range.Size = UDim2.fromScale(0.9, 0.08)
-		range.Position = UDim2.fromScale(0.05, 0.88)
-		range.ZIndex = 4
+		rect(d.key, d.cx - h, d.cz - h, d.cx + h, d.cz + h, d.color:Lerp(Color3.new(0.1, 0.1, 0.12), 0.55))
 	end
 	local core = L.Core
-	local cf = rect("core", -L.HALF, -L.HALF, L.HALF, L.HALF, core.color:Lerp(Color3.new(0.1, 0.1, 0.12), 0.6))
-	local cn = text(cf, "Name", "THE CORE", core.color:Lerp(Color3.new(1, 1, 1), 0.35), Enum.Font.GothamBlack)
-	cn.Size = UDim2.fromScale(0.9, 0.13)
-	cn.Position = UDim2.fromScale(0.05, 0.03)
-	cn.ZIndex = 4
+	rect("core", -L.HALF, -L.HALF, L.HALF, L.HALF, core.color:Lerp(Color3.new(0.1, 0.1, 0.12), 0.6))
 	local P = L.Spawn.plaza
 	rect("Plaza", P.x0, P.z0, P.x1, P.z1, Color3.fromRGB(110, 116, 126))
 
@@ -94,6 +82,22 @@ function MapDraw.draw(L, parent: GuiObject, opts: { [string]: any }?)
 			rect("Road", s.at - w / 2, s.from, s.at + w / 2, s.to, road).ZIndex = 2
 		end
 	end
+	-- District names go on the canvas after the roads, so roads never cross them.
+	local function caption(name, str, color, cx, cz, dz, height, font)
+		local h = L.HALF
+		local t = text(canvas, name, str, color, font)
+		t.Position = UDim2.fromScale((cx - h * 0.9 - X0) / W, (cz + dz - Z0) / H)
+		t.Size = UDim2.fromScale(h * 1.8 / W, height / H)
+		t.ZIndex = 4
+		local s = Instance.new("UIStroke")
+		s.Thickness = 1.5
+		s.Parent = t
+	end
+	for _, d in L.Districts do
+		caption(d.key .. "Name", string.upper(d.name), d.color:Lerp(Color3.new(1, 1, 1), 0.35), d.cx, d.cz, -L.HALF + 6, 46, Enum.Font.GothamBlack)
+		caption(d.key .. "Range", string.format("Levels %d-%d", d.first, d.first + 4), Color3.new(0.92, 0.92, 0.92), d.cx, d.cz, L.HALF - 34, 28)
+	end
+	caption("coreName", "THE CORE", core.color:Lerp(Color3.new(1, 1, 1), 0.35), 0, 0, -L.HALF + 6, 46, Enum.Font.GothamBlack)
 	local R = core.ringOuter
 	rect("ApexSquare", -R, -R, R, R, road).ZIndex = 2
 	rect("Island", -core.ringInner, -core.ringInner, core.ringInner, core.ringInner, core.color:Lerp(Color3.new(0, 0, 0), 0.4)).ZIndex = 3

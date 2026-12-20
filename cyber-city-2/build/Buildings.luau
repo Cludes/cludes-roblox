@@ -135,7 +135,7 @@ function B.run(Kit, L)
 				Kit.label(sidePanel, sx < 0 and Enum.NormalId.Left or Enum.NormalId.Right, tostring(n), { color = d.color, pps = 12, maxDistance = 2500, brightness = 2 })
 			end
 			local week = L.Weeks[info.week]
-			B.doorSign(Kit, m, cf, w, "LEVEL " .. n, string.format("%s\n%s  |  Week %d: %s\n%d %s", info.title, d.name, info.week, week, n, d.ew), d.color)
+			B.doorSign(Kit, m, cf, w, "LEVEL " .. n, string.format("%s\nWeek %d: %s\n%d %s", info.title, info.week, week, n, d.ew), d.color)
 			-- Path from the sidewalk to the door.
 			Kit.box(m, "Path", Vector3.new(10, 0.1, L.FRONT_SETBACK), cf * CFrame.new(0, 0.05, -w / 2 - L.FRONT_SETBACK / 2), Kit.C.walk:Lerp(Color3.new(1, 1, 1), 0.2), Enum.Material.Concrete)
 			B.beacon(Kit, m, pos + Vector3.new(0, h + 2, 0), d.color, tostring(n))

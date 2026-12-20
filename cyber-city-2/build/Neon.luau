@@ -54,16 +54,21 @@ return function(Kit, L)
 		sky.CelestialBodiesShown = true
 	end
 
-	-- 2. Lit windows: about four in ten window bands glow.
+	-- 2. Lit windows: about four in ten window bands glow. The band's built colour is kept in an
+	--    attribute, so running this stage again gives the same result.
 	for i, b in city:GetDescendants() do
 		if b:IsA("BasePart") and b.Name == "Band" then
+			local base = b:GetAttribute("BaseColor") or b.Color
+			b:SetAttribute("BaseColor", base)
 			if rng:NextNumber() < 0.42 then
 				local warm = rng:NextNumber() < 0.5
 				b.Material = Enum.Material.Neon
 				b.Color = (warm and Color3.fromRGB(150, 110, 70) or Color3.fromRGB(70, 110, 160)):Lerp(Color3.new(0, 0, 0), rng:NextNumber(0, 0.35))
 				b.Transparency = 0.15
 			else
-				b.Color = b.Color:Lerp(Color3.fromRGB(10, 10, 20), 0.5)
+				b.Material = Enum.Material.Glass
+				b.Color = base:Lerp(Color3.fromRGB(10, 10, 20), 0.5)
+				b.Transparency = 0
 			end
 		end
 		if i % 2000 == 0 then task.wait() end

@@ -12,25 +12,19 @@ Rounds: plan, build, verify, document, commit, save, review. Review findings lan
   skyline fillers; district plazas (metro stop, map board, totem) and parks; spawn plaza with Cyber
   HQ, welcome arch, big map board and Central metro stop; cyberpunk night look (user request).
 
-## Next (round 2: core systems)
+- Round 2 (20 Dec 2026): core systems. Server shell with a virtual filesystem, built-ins, hints,
+  step proof and lockouts; terminals bound to tagged screens (type, length, rate, proximity
+  checks); progress store with safe loads; per-server, per-player secrets and flags; cheat log;
+  movement guard; owner commands; HQ hand-in with copied-flag and no-proof refusal; metro with
+  a stop at every plaza; client HUD, terminal window (history, tab completion), map screen (M via
+  the Input Action System), beacons, waypoint beam, district tint, toasts; Level 1 as the
+  vertical slice. Solve harness, cheat suite and 49 unit tests, all passing.
 
-- Terminal: server-side command shell, one RemoteEvent for a line of text, typed, length-capped,
-  rate-limited and proximity-checked; output streamed back. Better UI than City 1 (history, tab
-  completion, scroll).
-- Progress: DataStore `CyberCity2_v1`, keys `User_<userId>`, userIds passed for RTBF, never saved over a
-  failed load, retries, autosave, BindToClose; Studio uses `CyberCity2_test`.
-- Proof and gating: per-session step tracking, flags only count if uncovered by that player in
-  the level, bosses need their 5 levels, Apex needs all 8 bosses.
-- Secrets: random per server, per player where a level allows; never in scripts, attributes or repo.
-- Anti-cheat: movement sanity checks (impossible speed, teleport) that flag to a cheat log; owner
-  commands `secrets`, `cheatlog`, `progress <player>` checked against game.CreatorId.
-- Map screen (M) drawn with MapDraw, with per-player status colours.
-- Beacons shown per player (client) for unlocked, unfinished levels.
-- Waypoint: pick a mission, a beam and an arrow guide to the door.
-- Metro: prompt on each kiosk, pick a stop, ride with a screen fade; server moves the player
-  and whitelists the move in the movement checks.
-- District lighting tint on the client when entering a district.
-- Solve harness, cheat test suite and unit tests in `tools/`.
+## Next (round 3: Downtown)
+
+- Levels 2-5 and Boss 1 (Uplink Tower), each with clue trail, 3 hints, a fair trap and lesson;
+  harness solvers and cheat checks for each.
+- Traps need a visible, explained effect (lockout timer on the terminal, a cage or alarm light).
 
 ## Later
 
@@ -43,6 +37,17 @@ Rounds: plan, build, verify, document, commit, save, review. Review findings lan
 - GUIDE.md: one section per challenge once levels exist.
 
 ## Review findings
+
+- Round 2: the map screen drew only its background (a ScreenGui made in code uses Global
+  z-ordering); fixed with Sibling ordering, which then put roads over the district names, so the
+  names are now drawn on top. Re-running the Neon stage darkened unlit windows twice; it now keeps
+  each window's base colour. The load retry waited after its last attempt (8 s wasted on join).
+- Studio API access is off for this place, so Studio cannot test a real save round trip. Turning it
+  on (Game Settings > Security) would let the harness verify saves; the test store keeps live saves
+  safe either way. Ask the owner when batching requests.
+- The metro is a fade and a move; a visible train on an elevated line would add life.
+- Door sign "Week 5: Codebreakers" still wraps onto two lines on narrow panels: fine, but a wider
+  panel would read better.
 
 - Round 1: sight-line check caught door-sign posts poking through the sign face and rooftop
   numbers hidden by their own roofs (both fixed); gate pillar feet nipped the sidewalks (moved).

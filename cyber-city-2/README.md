@@ -5,8 +5,9 @@ learns cyber security by breaking into buildings with an in-game terminal: 40 le
 districts, a boss tower per district and Apex Tower as the final boss. It replaces
 [Cyber City 1](../cyber-city), which stays in this repo as it was.
 
-Status: round 1 done (city layout, streets, signs, districts, buildings, spawn, cyberpunk look).
-The terminal, progress, anti-cheat and levels come next: see [BACKLOG.md](BACKLOG.md).
+Status: round 2 done. The city is built (round 1) and the core systems work (round 2): terminals,
+progress, anti-cheat, metro, map, beacons, waypoint, and Level 1 end to end. Levels 2 to 40, the
+bosses and Apex Tower come next: see [BACKLOG.md](BACKLOG.md).
 
 ## Docs
 
@@ -15,6 +16,7 @@ The terminal, progress, anti-cheat and levels come next: see [BACKLOG.md](BACKLO
 | [LAYOUT.md](LAYOUT.md) | The city plan with coordinates: districts, streets, every level's building |
 | [BACKLOG.md](BACKLOG.md) | What is built, what is next, and the review findings |
 | [VERIFY.md](VERIFY.md) | What was checked and when it last passed |
+| [GUIDE.md](GUIDE.md) | Owner's guide: systems, owner commands, anti-cheat, every challenge's method |
 
 ## How it is built
 
@@ -24,9 +26,11 @@ Everything is code. Nothing is placed by hand, so the city can be rebuilt from t
 |---|---|---|
 | `src/shared` | `ReplicatedStorage.CC2` | `Layout` (the one source of truth for positions, names and levels) and `MapDraw` (the map, drawn on boards and the map screen) |
 | `build` | `ServerStorage.CC2Build` | Edit-time build stages. Each one replaces its own `workspace.City.<Stage>` model |
-| `tools` | `ServerStorage.CC2Tests` | Checks: `checksum` (place matches repo) and `geometry_check` (roads, doors, overlaps, walkways, sight lines) |
+| `src/server` | `ServerScriptService.CC2` | The game: `Main` (wiring), `Shell` (terminal engine), `Terminals`, `Levels/*` (one module per challenge), `Progress`, `Secrets`, `Rules`, `Net`, `Guard`, `CheatLog`, `Metro` |
+| `src/client` | `StarterPlayerScripts.CC2Client` | `Main`: HUD, terminal window, map screen, beacons, waypoint, metro menu, district tint |
+| `tools` | `ServerStorage.CC2Tests` | Checks: `checksum`, `geometry_check`, `harness` (solves every challenge from clues), `cheats` (tries every shortcut), `UnitTest` |
 
-Build order: `Ground`, `Streets`, `Gates`, `Buildings` (call `.run`), `Towers`, `Plazas`, `Neon`.
+Build order: `Ground`, `Streets`, `Gates`, `Buildings` (call `.run`), `Towers`, `Plazas`, `Stations`, `Neon`.
 Run them from Studio's command bar or the MCP `execute_luau` tool. Clone each module before
 requiring it, so an edited module is not served from the require cache:
 
@@ -42,6 +46,7 @@ fresh(SS.CC2Build.Gates)(Kit, L, MapDraw)
 B.run(Kit, L)
 fresh(SS.CC2Build.Towers)(Kit, L, B)
 fresh(SS.CC2Build.Plazas)(Kit, L, B, MapDraw)
+fresh(SS.CC2Build.Stations)(Kit, L)
 fresh(SS.CC2Build.Neon)(Kit, L)
 print(fresh(SS.CC2Tests.geometry_check))
 tmp:Destroy()
@@ -56,3 +61,16 @@ its output to a file and run `python tools/checksum.py that-file.txt`.
 Night-time cyberpunk: purple haze, neon kerbs, lit windows, cyan and magenta street lamps, holo
 billboards (every brand is made up), steam vents and a hologram over each district plaza. Signs
 ignore scene lighting, so every name and number stays readable at night.
+
+## Tests
+
+In a Studio playtest (Play), run on the Server with the MCP `execute_luau` tool:
+
+```lua
+require(game.ServerStorage.CC2Tests.UnitTest.RunUnitTest)()        -- unit tests
+game.ServerStorage.CC2TestHook:Invoke("harness")                    -- solve every challenge
+game.ServerStorage.CC2TestHook:Invoke("cheats")                     -- try every shortcut
+```
+
+`CC2TestHook` only exists in Studio. The harness gets a player-level API (use a terminal, type,
+walk to a station, read in-world text, ride the metro) and cannot reach the secrets.
