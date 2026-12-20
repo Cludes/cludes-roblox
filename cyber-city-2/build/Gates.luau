@@ -55,9 +55,10 @@ return function(Kit, L, MapDraw)
 			Kit.box(m, "PillarFoot", Vector3.new(4.2, 1.2, 4.2), cf * CFrame.new(sx * lat, 0.6, 0), C.dark, Enum.Material.Metal)
 		end
 		local span = lat * 2 + 3.2
-		local beam = Kit.box(m, "Beam", Vector3.new(span, 6.4, 2.4), cf * CFrame.new(0, 26 + 3.2 - 0.6, 0), C.navy, Enum.Material.SmoothPlastic)
-		Kit.box(m, "BeamGlow", Vector3.new(span, 0.4, 2.6), cf * CFrame.new(0, 25.6 - 0.6, 0), trim, Enum.Material.Neon)
-		Kit.box(m, "BeamTop", Vector3.new(span + 0.4, 0.4, 2.6), cf * CFrame.new(0, 31.8, 0), trim, Enum.Material.Neon)
+		-- Beam, glow and top overhang the pillars by different amounts, so no two end faces share a plane.
+		local beam = Kit.box(m, "Beam", Vector3.new(span + 0.4, 6.4, 2.4), cf * CFrame.new(0, 26 + 3.2 - 0.6, 0), C.navy, Enum.Material.SmoothPlastic)
+		Kit.box(m, "BeamGlow", Vector3.new(span + 0.8, 0.4, 2.6), cf * CFrame.new(0, 25.6 - 0.6, 0), trim, Enum.Material.Neon)
+		Kit.box(m, "BeamTop", Vector3.new(span + 1.2, 0.4, 2.6), cf * CFrame.new(0, 31.8, 0), trim, Enum.Material.Neon)
 		for _, f in { Enum.NormalId.Front, Enum.NormalId.Back } do
 			Kit.label2(beam, f, string.upper(d.name), theme .. "  |  " .. rangeText, trim, 0.6, { pps = 30, maxDistance = 2000 })
 		end

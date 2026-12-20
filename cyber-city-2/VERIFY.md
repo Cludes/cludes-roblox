@@ -7,10 +7,11 @@ checks below run every round.
 
 | Check | Tool | Last passed | Result |
 |---|---|---|---|
-| Repo and place scripts identical | `tools/checksum.luau` + `tools/checksum.py` | 21 Dec 2026 | 105 of 105 match (place version 34) |
+| Repo and place scripts identical | `tools/checksum.luau` + `tools/checksum.py` | 21 Dec 2026 | 106 of 106 match (place version 36) |
 | Roads clear for driving (14 studs) | `tools/geometry_check.luau` | 21 Dec 2026 | 132 road parts, 0 blocked |
 | Doorways clear inside and out | `tools/geometry_check.luau` | 21 Dec 2026 | 50 doors, 0 blocked |
 | No overlaps between models | `tools/geometry_check.luau` | 21 Dec 2026 | 3260 solid parts, 0 overlaps (48 dressed interiors, Cyber Circuit) |
+| No z-fighting (flickering coplanar faces) | `tools/zfight_check.luau` | 21 Dec 2026 | 10,727 visible parts, 61,350 faces, 0 overlapping coplanar pairs (was 1,581); both car types 0 |
 | Sidewalks free of obstacles | `tools/geometry_check.luau` | 21 Dec 2026 | 164 bands, 0 blocked |
 | Signs and clues visible | `tools/geometry_check.luau` | 21 Dec 2026 | 204 signs, notices and clues, 0 hidden |
 | Unit tests (Rules, Secrets, Net, Progress, Guard, Shell) | `tools/UnitTest` | 21 Dec 2026 | 88 of 88 pass (Cipher, Sql, RevEng, CryptoKit, Vault, Race added; Secrets checks digits are not runs) |

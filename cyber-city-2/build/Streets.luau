@@ -81,12 +81,12 @@ return function(Kit, L)
 			local a, b = seg[1], seg[2]
 			along(folder, "Road", s, a, b, 0, s.width, 0, RT, C.asphalt, Enum.Material.Asphalt)
 			if s.kind == "arterial" then
-				along(lines, "Line", s, a + 2, b - 2, -0.35, 0.25, RT, RT + 0.02, C.yellow, Enum.Material.SmoothPlastic)
-				along(lines, "Line", s, a + 2, b - 2, 0.35, 0.25, RT, RT + 0.02, C.yellow, Enum.Material.SmoothPlastic)
+				along(lines, "Line", s, a + 2, b - 2, -0.35, 0.25, RT, RT + 0.06, C.yellow, Enum.Material.SmoothPlastic)
+				along(lines, "Line", s, a + 2, b - 2, 0.35, 0.25, RT, RT + 0.06, C.yellow, Enum.Material.SmoothPlastic)
 			elseif s.kind == "local" then
 				local t = a + 4
 				while t + 5 < b - 3 do
-					along(lines, "Dash", s, t, t + 5, 0, 0.25, RT, RT + 0.02, C.white, Enum.Material.SmoothPlastic)
+					along(lines, "Dash", s, t, t + 5, 0, 0.25, RT, RT + 0.06, C.white, Enum.Material.SmoothPlastic)
 					t += 12
 				end
 			elseif s.kind == "boulevard" and b - a > 20 then

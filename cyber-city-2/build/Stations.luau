@@ -30,7 +30,7 @@ return function(Kit, L)
 	-- A wall notice with a heading and body text. cf: centre, LookVector out of the wall.
 	local function notice(parent, cf: CFrame, w, h, head, body, accent)
 		local p = Kit.box(parent, "Notice", Vector3.new(w, h, 0.2), cf, Color3.fromRGB(16, 20, 34), Enum.Material.SmoothPlastic)
-		Kit.ghost(Kit.box(parent, "NoticeTrim", Vector3.new(w, 0.2, 0.25), cf * CFrame.new(0, h / 2 - 0.1, 0), accent, Enum.Material.Neon))
+		Kit.ghost(Kit.box(parent, "NoticeTrim", Vector3.new(w + 0.1, 0.24, 0.25), cf * CFrame.new(0, h / 2 - 0.08, 0), accent, Enum.Material.Neon))
 		local g = Kit.label2(p, Enum.NormalId.Front, head, body, accent, 0.24, { pps = 50, maxDistance = 80 })
 		g:FindFirstChild("Small").TextXAlignment = Enum.TextXAlignment.Left
 		return p

@@ -36,7 +36,7 @@ return function(Kit, L, B)
 			local face = Kit.cyl(m, "ClockFace", 0.6, 9, rot * CFrame.new(0, 125, -19.4) * CFrame.Angles(math.rad(90), 0, 0), Color3.fromRGB(250, 244, 226), Enum.Material.SmoothPlastic)
 			Kit.ghost(face)
 			Kit.ghost(Kit.box(m, "HourHand", Vector3.new(0.8, 5, 0.3), rot * CFrame.new(1.2, 126.5, -19.9) * CFrame.Angles(0, 0, math.rad(-35)), C.dark))
-			Kit.ghost(Kit.box(m, "MinuteHand", Vector3.new(0.6, 7.5, 0.3), rot * CFrame.new(0, 128.2, -19.9), C.dark))
+			Kit.ghost(Kit.box(m, "MinuteHand", Vector3.new(0.6, 7.5, 0.3), rot * CFrame.new(0, 128.2, -20.05), C.dark))
 			Kit.ghost(Kit.cyl(m, "Ring", 0.4, 9.6, rot * CFrame.new(0, 125, -19.2) * CFrame.Angles(math.rad(90), 0, 0), col, Enum.Material.Neon))
 		end
 		local y = 136
@@ -54,7 +54,7 @@ return function(Kit, L, B)
 			Kit.box(m, "Tier" .. i, Vector3.new(s, hgt, s), cf * CFrame.new(0, y + hgt / 2, 0), st.wall, st.wmat)
 			for _, sx in { -1, 1 } do
 				for _, sz in { -1, 1 } do
-					Kit.ghost(Kit.box(m, "WebLine", Vector3.new(0.6, hgt, 0.6), cf * CFrame.new(sx * (s / 2 + 0.2), y + hgt / 2, sz * (s / 2 + 0.2)), col, Enum.Material.Neon))
+					Kit.ghost(Kit.box(m, "WebLine", Vector3.new(0.5, hgt - 0.1, 0.5), cf * CFrame.new(sx * (s / 2 + 0.2), y + hgt / 2, sz * (s / 2 + 0.2)), col, Enum.Material.Neon))
 				end
 			end
 			Kit.ghost(Kit.box(m, "TierGlow", Vector3.new(s + 1, 0.6, s + 1), cf * CFrame.new(0, y + hgt, 0), col, Enum.Material.Neon))
@@ -130,7 +130,7 @@ return function(Kit, L, B)
 		Kit.ghost(door)
 		Kit.ghost(Kit.cyl(m, "VaultRing", 1, 14.2, cf * CFrame.new(0, 56, -W / 2 - 0.6) * CFrame.Angles(math.rad(90), 0, 0), col, Enum.Material.Neon))
 		for i = 0, 2 do
-			Kit.ghost(Kit.box(m, "Spoke", Vector3.new(16, 1, 0.6), cf * CFrame.new(0, 56, -W / 2 - 1.5) * CFrame.Angles(0, 0, math.rad(60 * i)), C.dark, Enum.Material.Metal))
+			Kit.ghost(Kit.box(m, "Spoke", Vector3.new(16, 1, 0.6), cf * CFrame.new(0, 56, -W / 2 - 1.5 - i * 0.05) * CFrame.Angles(0, 0, math.rad(60 * i)), C.dark, Enum.Material.Metal))
 		end
 		bigLabels(m, cf, 84, 18, 26, "B8", col)
 		return 118
@@ -144,7 +144,8 @@ return function(Kit, L, B)
 		m:SetAttribute("Boss", i)
 		m:SetAttribute("District", d.key)
 		B.shell(Kit, m, cf, W, W, 16, st)
-		Kit.box(m, "GroundRoof", Vector3.new(W, 1, W), cf * CFrame.new(0, 16.5, 0), st.wall, st.wmat)
+		-- The lobby ceiling sits 0.05 below the tower body, so only it is seen from inside.
+		Kit.box(m, "GroundRoof", Vector3.new(W - 0.2, 1, W - 0.2), cf * CFrame.new(0, 16.45, 0), st.wall, st.wmat)
 		local top = Top[d.key](m, cf, st, d.color)
 		-- Over the ground floor's roof edge, above the door.
 		local front = Kit.box(m, "FrontSign", Vector3.new(30, 9, 0.6), cf * CFrame.new(0, 21.5, -W / 2 - 1.2), Kit.C.navy, Enum.Material.SmoothPlastic)

@@ -75,6 +75,13 @@ Rounds: plan, build, verify, document, commit, save, review. Review findings lan
   District with a start gate, grandstand, floodlights and a best-laps board; laps are timed on
   the server from 10 ordered checkpoints, need a city car, and best laps save with progress.
 
+- Z-fighting pass (user request, 21 Dec 2026): new tools/zfight_check.luau finds visible faces
+  that share a plane with an overlapping face pointing the same way. It found 1,581 pairs: road
+  markings 0.02 above the road, gate and arch beams ending flush with their pillars, notice trims
+  flush with the notice, track segments overlapping on one plane, interior strips crossing at
+  corners, books level with the shelf top, a tower ceiling flush with the body above it. All
+  fixed with real gaps of 0.04 to 0.06 studs or overhangs; now 0. Run it with geometry_check.
+
 - Player field guide (21 Dec 2026): docs/player/index.html, built from the repo by
   tools/build_player_page.py (map, controls, commands, how to think, all 49 jobs with what each
   teaches and its course week; no answers). Private artifact "Cyber City field guide".
@@ -92,6 +99,10 @@ Rounds: plan, build, verify, document, commit, save, review. Review findings lan
 - GUIDE.md: one section per challenge once levels exist.
 
 ## Review findings
+
+- Z-fighting pass: the first detector run under-counted (pairs keyed by full name, and many parts
+  share one), and also flagged faces nobody can see (a pillar foot inside a lawn); it now keys by
+  part and skips spots buried in another opaque part.
 
 - Round 14: the first pad layout parked cars nose to tail, so a driven car went straight into
   the parked one in front; pads now stand side by side facing open ground.

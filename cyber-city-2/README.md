@@ -51,6 +51,7 @@ fresh(SS.CC2Build.Interiors)(Kit, L)
 fresh(SS.CC2Build.Circuit)(Kit, L)
 fresh(SS.CC2Build.Neon)(Kit, L)
 print(fresh(SS.CC2Tests.geometry_check))
+print(require(SS.CC2Tests.zfight_check:Clone())())
 tmp:Destroy()
 ```
 

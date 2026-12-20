@@ -19,10 +19,13 @@ return function(Kit, L)
 		local mid = (p0 + p1) / 2
 		local cf = CFrame.lookAt(mid, mid + (p1 - p0))
 		local seg = (p1 - p0).Magnitude
-		Kit.box(track, "Asphalt", Vector3.new(c.width, 0.3, seg + 0.8), cf * CFrame.new(0, 0.15, 0), Kit.C.asphalt, Enum.Material.Asphalt)
-		local col = i % 2 == 0 and CYAN or PINK
+		-- Segments overlap by 0.8 studs to close the gaps on bends; every other one sits 0.05 higher
+		-- and 0.05 narrower each side, so overlapping faces never share a plane (no flicker).
+		local odd = i % 2 == 1
+		Kit.box(track, "Asphalt", Vector3.new(c.width - (odd and 0.1 or 0), 0.3, seg + 0.8), cf * CFrame.new(0, odd and 0.2 or 0.15, 0), Kit.C.asphalt, Enum.Material.Asphalt)
+		local col = odd and PINK or CYAN
 		for _, side in { -1, 1 } do
-			Kit.ghost(Kit.box(edges, "Edge", Vector3.new(0.8, 0.15, seg + 0.8), cf * CFrame.new(side * (c.width / 2 + 0.4), 0.08, 0), col, Enum.Material.Neon))
+			Kit.ghost(Kit.box(edges, "Edge", Vector3.new(odd and 0.7 or 0.8, 0.15, seg + 0.8), cf * CFrame.new(side * (c.width / 2 + 0.4), odd and 0.12 or 0.08, 0), col, Enum.Material.Neon))
 		end
 	end
 
@@ -32,17 +35,17 @@ return function(Kit, L)
 	local gate = Kit.model(S, "StartGate")
 	for k = 0, 9 do
 		for row = 0, 1 do
-			Kit.ghost(Kit.box(gate, "Chequer", Vector3.new(c.width / 10, 0.05, 1.5), scf * CFrame.new(-c.width / 2 + (k + 0.5) * c.width / 10, 0.33, (row - 0.5) * 1.5), (k + row) % 2 == 0 and Color3.new(1, 1, 1) or Color3.new(0, 0, 0), Enum.Material.SmoothPlastic))
+			Kit.ghost(Kit.box(gate, "Chequer", Vector3.new(c.width / 10, 0.05, 1.5), scf * CFrame.new(-c.width / 2 + (k + 0.5) * c.width / 10, 0.38, (row - 0.5) * 1.5), (k + row) % 2 == 0 and Color3.new(1, 1, 1) or Color3.new(0, 0, 0), Enum.Material.SmoothPlastic))
 		end
 	end
 	for _, side in { -1, 1 } do
 		Kit.box(gate, "Pillar", Vector3.new(2, 22, 2), scf * CFrame.new(side * (c.width / 2 + 4), 11, 0), Color3.fromRGB(30, 30, 40), Enum.Material.Metal)
 	end
-	local beam = Kit.box(gate, "GateBeam", Vector3.new(c.width + 10, 5, 1.5), scf * CFrame.new(0, 24.5, 0), Color3.fromRGB(14, 12, 28), Enum.Material.SmoothPlastic)
+	local beam = Kit.box(gate, "GateBeam", Vector3.new(c.width + 10.4, 5, 1.5), scf * CFrame.new(0, 24.5, 0), Color3.fromRGB(14, 12, 28), Enum.Material.SmoothPlastic)
 	for _, f in { Enum.NormalId.Front, Enum.NormalId.Back } do
 		Kit.label2(beam, f, "CYBER CIRCUIT", "START / FINISH  |  laps are timed", CYAN, 0.62, { pps = 24, maxDistance = 900 })
 	end
-	Kit.ghost(Kit.box(gate, "GateGlow", Vector3.new(c.width + 10, 0.3, 1.6), scf * CFrame.new(0, 21.9, 0), PINK, Enum.Material.Neon))
+	Kit.ghost(Kit.box(gate, "GateGlow", Vector3.new(c.width + 8, 0.3, 1.6), scf * CFrame.new(0, 21.9, 0), PINK, Enum.Material.Neon))
 
 	-- Best-laps board on the outside of the start straight, facing the track.
 	local outside = scf * CFrame.new(-(c.width / 2 + 16), 0, 20)
@@ -67,7 +70,7 @@ return function(Kit, L)
 	local sx = c.cx - c.radius - c.width / 2 - 40
 	for step = 0, 3 do
 		Kit.box(stand, "Step", Vector3.new(6, 1.5 + step * 1.5, 120), CFrame.new(sx - step * 6, (1.5 + step * 1.5) / 2, c.cz - 40), Color3.fromRGB(60, 62, 74), Enum.Material.Concrete)
-		Kit.ghost(Kit.box(stand, "StepGlow", Vector3.new(0.2, 0.15, 120), CFrame.new(sx - step * 6 + 3.05, 1.5 + step * 1.5 - 0.1, c.cz - 40), PINK, Enum.Material.Neon))
+		Kit.ghost(Kit.box(stand, "StepGlow", Vector3.new(0.2, 0.15, 119.6), CFrame.new(sx - step * 6 + 3.05, 1.5 + step * 1.5 - 0.1, c.cz - 40), PINK, Enum.Material.Neon))
 	end
 	local lights = Kit.model(S, "Floodlights")
 	for _, q in { { -1, -1 }, { 1, -1 }, { -1, 1 }, { 1, 1 } } do

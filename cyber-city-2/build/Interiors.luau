@@ -25,12 +25,12 @@ return function(Kit, L)
 	end
 	function Props.shelf(m, b, accent)
 		Kit.box(m, "Bookshelf", Vector3.new(5, 4.4, 1.6), b * CFrame.new(0, 2.2, 0), WOOD, Enum.Material.Wood)
-		Kit.ghost(Kit.box(m, "ShelfGlow", Vector3.new(5, 0.12, 0.05), b * CFrame.new(0, 4.35, -0.83), accent, Enum.Material.Neon))
+		Kit.ghost(Kit.box(m, "ShelfGlow", Vector3.new(5, 0.12, 0.05), b * CFrame.new(0, 4.32, -0.83), accent, Enum.Material.Neon))
 		local spines = { Color3.fromRGB(160, 40, 40), Color3.fromRGB(40, 90, 160), Color3.fromRGB(200, 160, 60), Color3.fromRGB(60, 130, 80), accent }
 		for row = 0, 2 do
 			for i = 0, 6 do
 				local h = 0.9 + ((row * 7 + i) % 3) * 0.15
-				Kit.ghost(Kit.box(m, "Book", Vector3.new(0.5, h, 0.2), b * CFrame.new(-1.8 + i * 0.6, 0.9 + row * 1.3 + h / 2, -0.85), spines[(row + i) % #spines + 1], Enum.Material.SmoothPlastic))
+				Kit.ghost(Kit.box(m, "Book", Vector3.new(0.5, h, 0.2), b * CFrame.new(-1.8 + i * 0.6, 0.55 + row * 1.2 + h / 2, -0.85), spines[(row + i) % #spines + 1], Enum.Material.SmoothPlastic))
 			end
 		end
 	end
@@ -76,7 +76,7 @@ return function(Kit, L)
 			Kit.ghost(Kit.box(m, "Photo", Vector3.new(0.8, 0.9, 0.05), b * CFrame.new(-1.8 + i * 0.9, 2.6 + (i % 2) * 0.9, 0.37), Color3.fromRGB(235, 235, 225), Enum.Material.SmoothPlastic))
 		end
 		Kit.ghost(Kit.box(m, "RedString", Vector3.new(3.8, 0.06, 0.05), b * CFrame.new(0, 3.05, 0.34) * CFrame.Angles(0, 0, math.rad(12)), Color3.fromRGB(220, 30, 30), Enum.Material.Neon))
-		Kit.ghost(Kit.box(m, "RedString", Vector3.new(3.8, 0.06, 0.05), b * CFrame.new(0, 3.05, 0.34) * CFrame.Angles(0, 0, math.rad(-12)), accent, Enum.Material.Neon))
+		Kit.ghost(Kit.box(m, "RedString", Vector3.new(3.8, 0.06, 0.05), b * CFrame.new(0, 3.05, 0.29) * CFrame.Angles(0, 0, math.rad(-12)), accent, Enum.Material.Neon))
 	end
 	function Props.safe(m, b, accent)
 		Kit.box(m, "DepositBoxes", Vector3.new(5, 4.4, 1.6), b * CFrame.new(0, 2.2, 0), STEEL, Enum.Material.DiamondPlate)
@@ -85,7 +85,7 @@ return function(Kit, L)
 				Kit.ghost(Kit.box(m, "BoxDoor", Vector3.new(0.85, 0.85, 0.05), b * CFrame.new(-1.9 + col * 0.95, 0.75 + row * 1, -0.83), Color3.fromRGB(200, 170, 70), Enum.Material.Metal))
 			end
 		end
-		Kit.ghost(Kit.box(m, "SafeTrim", Vector3.new(5, 0.15, 0.1), b * CFrame.new(0, 4.35, -0.83), accent, Enum.Material.Neon))
+		Kit.ghost(Kit.box(m, "SafeTrim", Vector3.new(5.1, 0.15, 0.1), b * CFrame.new(0, 4.35, -0.83), accent, Enum.Material.Neon))
 	end
 
 	local Theme = {
@@ -107,16 +107,17 @@ return function(Kit, L)
 		local y = 15.3
 		Kit.ghost(Kit.box(m, "Cove", Vector3.new(0.2, 0.25, 2 * half), cf * CFrame.new(-(half - 0.15), y, 0), accent, Enum.Material.Neon))
 		Kit.ghost(Kit.box(m, "Cove", Vector3.new(0.2, 0.25, 2 * half), cf * CFrame.new(half - 0.15, y, 0), accent, Enum.Material.Neon))
-		Kit.ghost(Kit.box(m, "Cove", Vector3.new(2 * half, 0.25, 0.2), cf * CFrame.new(0, y, half - 0.15), accent, Enum.Material.Neon))
-		Kit.ghost(Kit.box(m, "Cove", Vector3.new(2 * half, 0.25, 0.2), cf * CFrame.new(0, y, -(half - 0.15)), accent, Enum.Material.Neon))
+		-- The front and back strips stop short of the side strips, so the corners do not overlap.
+		Kit.ghost(Kit.box(m, "Cove", Vector3.new(2 * half - 0.6, 0.25, 0.2), cf * CFrame.new(0, y, half - 0.15), accent, Enum.Material.Neon))
+		Kit.ghost(Kit.box(m, "Cove", Vector3.new(2 * half - 0.6, 0.25, 0.2), cf * CFrame.new(0, y, -(half - 0.15)), accent, Enum.Material.Neon))
 		-- Neon skirting at floor level (split at the doorway), so a dark room still reads at night
 		-- on every graphics setting, including ones that switch local lights off.
 		local sy = 0.65
 		Kit.ghost(Kit.box(m, "Skirting", Vector3.new(0.15, 0.2, 2 * half), cf * CFrame.new(-(half - 0.1), sy, 0), accent, Enum.Material.Neon))
 		Kit.ghost(Kit.box(m, "Skirting", Vector3.new(0.15, 0.2, 2 * half), cf * CFrame.new(half - 0.1, sy, 0), accent, Enum.Material.Neon))
-		Kit.ghost(Kit.box(m, "Skirting", Vector3.new(2 * half, 0.2, 0.15), cf * CFrame.new(0, sy, half - 0.1), accent, Enum.Material.Neon))
+		Kit.ghost(Kit.box(m, "Skirting", Vector3.new(2 * half - 0.4, 0.2, 0.15), cf * CFrame.new(0, sy, half - 0.1), accent, Enum.Material.Neon))
 		for _, sx in { -1, 1 } do
-			Kit.ghost(Kit.box(m, "Skirting", Vector3.new(half - 5, 0.2, 0.15), cf * CFrame.new(sx * (5 + (half - 5) / 2), sy, -(half - 0.1)), accent, Enum.Material.Neon))
+			Kit.ghost(Kit.box(m, "Skirting", Vector3.new(half - 5.4, 0.2, 0.15), cf * CFrame.new(sx * (5 + (half - 5.4) / 2), sy, -(half - 0.1)), accent, Enum.Material.Neon))
 		end
 		-- A warm light in the district colour, a rug and a status screen over the door.
 		local glow = Kit.ghost(Kit.box(m, "Glow", Vector3.new(1, 0.2, 1), cf * CFrame.new(0, 14.5, 6), accent, Enum.Material.SmoothPlastic, { Transparency = 1 }))
