@@ -22,6 +22,7 @@ local Race = require(CC2.Race)
 local Caches = require(CC2.Caches)
 local Drones = require(CC2.Drones)
 local Suit = require(CC2.Suit)
+local Scores = require(CC2.Scores)
 
 local levels = {}
 for _, m in CC2.Levels:GetChildren() do
@@ -36,6 +37,8 @@ local store, storeName = Progress.liveStore()
 local progress = Progress.new(store)
 local cheatStore = DataStoreService:GetDataStore(RunService:IsStudio() and "CyberCity2_cheatlog_test" or "CyberCity2_cheatlog_v1")
 local remotes = Net.setup()
+local creatorId = game.CreatorType == Enum.CreatorType.User and game.CreatorId or 0
+local refreshScores: (() -> ())? = nil
 
 -- Every server-to-client message goes through send, so the Studio test harness can read what a
 -- player would see.
@@ -52,6 +55,7 @@ local function pushState(uid: number)
 	local status = {}
 	for _, id in Rules.Chain do status[id] = Rules.status(id, d) end
 	send(player, "state", { status = status, xp = d.xp, rank = Rules.rank(d.xp), next = Rules.next(d), saved = progress.loaded[uid] == true })
+	if refreshScores then refreshScores() end
 end
 
 local shell = Shell.new({
@@ -62,7 +66,7 @@ local shell = Shell.new({
 	Levels = levels,
 	Weeks = Layout.Weeks,
 	Layout = Layout,
-	creatorId = game.CreatorType == Enum.CreatorType.User and game.CreatorId or 0,
+	creatorId = creatorId,
 	cheatStore = cheatStore,
 	onChange = pushState,
 })
@@ -89,6 +93,7 @@ Players.PlayerRemoving:Connect(function(player)
 	progress:save(player.UserId)
 	progress:release(player.UserId)
 	shell:forget(player)
+	if refreshScores then refreshScores() end
 end)
 
 task.spawn(function()
@@ -130,7 +135,8 @@ end
 Guard.start(CheatLog)
 local metroRide = Metro.start({ send = send, Guard = Guard, CheatLog = CheatLog, Layout = Layout })
 Cars.start({ Layout = Layout })
-Race.start({ Layout = Layout, send = send, Progress = progress, CheatLog = CheatLog })
+refreshScores = Scores.start({ Layout = Layout, Progress = progress, creatorId = creatorId })
+Race.start({ Layout = Layout, send = send, Progress = progress, CheatLog = CheatLog, Scores = Scores, creatorId = creatorId })
 Caches.start({ Progress = progress, send = send, onChange = pushState })
 Drones.start({ Layout = Layout, Progress = progress, Guard = Guard, send = send })
 Suit.start({ Layout = Layout, Progress = progress, send = send })

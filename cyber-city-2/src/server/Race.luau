@@ -41,12 +41,12 @@ function Race.checkpoints(Layout): { Vector3 }
 	return cps
 end
 
--- deps: Layout, send, Progress, CheatLog
+-- deps: Layout, send, Progress, CheatLog, Scores, creatorId
 function Race.start(deps)
 	local Players = game:GetService("Players")
 	local cps = Race.checkpoints(deps.Layout)
 	local laps: { [Player]: Lap } = {}
-	local board: { { name: string, t: number } } = {}
+	local board: { { uid: number, name: string, t: number } } = {}
 
 	local function drawBoard()
 		local city = workspace:FindFirstChild("City")
@@ -54,7 +54,7 @@ function Race.start(deps)
 		local label = part and part:FindFirstChild("LabelFront") and part.LabelFront:FindFirstChild("Text")
 		if not label then return end
 		local lines = { "BEST LAPS THIS SERVER", "" }
-		for i, e in board do
+		for i, e in deps.Scores.laps(board, deps.creatorId) do
 			if i > 5 then break end
 			table.insert(lines, string.format("%d.  %s   %.2f s", i, e.name, e.t))
 		end
@@ -77,12 +77,12 @@ function Race.start(deps)
 		end
 		local found = false
 		for _, e in board do
-			if e.name == p.DisplayName then
+			if e.uid == p.UserId then
 				found = true
 				if t < e.t then e.t = t end
 			end
 		end
-		if not found then table.insert(board, { name = p.DisplayName, t = t }) end
+		if not found then table.insert(board, { uid = p.UserId, name = p.DisplayName, t = t }) end
 		table.sort(board, function(a, b) return a.t < b.t end)
 		drawBoard()
 		deps.send(p, "toast", string.format("Lap %.2f s%s", t, isBest and "   NEW PERSONAL BEST" or string.format("   (best %.2f s)", best or t)))
