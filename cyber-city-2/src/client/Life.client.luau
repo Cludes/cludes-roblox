@@ -6,6 +6,7 @@
 -- the camera and flickering holo signs. Everything moves in one BulkMoveTo per frame.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Layout = require(ReplicatedStorage:WaitForChild("CC2"):WaitForChild("Layout"))
 
@@ -14,6 +15,11 @@ local folder = Instance.new("Folder")
 folder.Name = "CC2Life"
 folder.Parent = workspace
 local rng = Random.new()
+-- Phones and tablets get half of everything, so weaker devices stay smooth.
+local LITE = UserInputService.PreferredInput == Enum.PreferredInput.Touch
+local function count(n: number): number
+	return LITE and math.max(1, math.floor(n / 2)) or n
+end
 
 local NEON = {
 	Color3.fromRGB(0, 230, 255), Color3.fromRGB(255, 40, 200), Color3.fromRGB(150, 80, 255),
@@ -200,7 +206,7 @@ end
 
 -- Populate. Ground traffic keeps left: the inner lane runs one way, the outer lane the other.
 local ROAD_Y = Layout.ROAD_TOP
-for _, ring in { { h = 200, n = 7 }, { h = 600, n = 18 } } do
+for _, ring in { { h = 200, n = count(7) }, { h = 600, n = count(18) } } do
 	for _, lane in { { off = -4, cw = true }, { off = 4, cw = false } } do
 		local r = square(ring.h + lane.off, ROAD_Y, lane.cw)
 		for i = 1, ring.n do
@@ -210,8 +216,9 @@ for _, ring in { { h = 200, n = 7 }, { h = 600, n = 18 } } do
 end
 for _, lane in { { h = 200, y = 46, cw = true, n = 6 }, { h = 200, y = 58, cw = false, n = 6 }, { h = 600, y = 52, cw = false, n = 12 }, { h = 600, y = 70, cw = true, n = 12 } } do
 	local r = square(lane.h, lane.y, lane.cw)
-	for i = 1, lane.n do
-		flyer(r, r.total * (i + rng:NextNumber() * 0.5) / lane.n, rng:NextNumber(70, 110))
+	local n = count(lane.n)
+	for i = 1, n do
+		flyer(r, r.total * (i + rng:NextNumber() * 0.5) / n, rng:NextNumber(70, 110))
 	end
 end
 for _, d in Layout.Districts do
@@ -223,8 +230,9 @@ for _, d in Layout.Districts do
 	local x0, x1 = d.cx - 165, d.cx + 165
 	local y = Layout.WALK_TOP
 	local walk = route({ Vector3.new(x0, y, d.cz - lat), Vector3.new(x1, y, d.cz - lat), Vector3.new(x1, y, d.cz + lat), Vector3.new(x0, y, d.cz + lat) })
-	for i = 1, 6 do
-		person(walk, walk.total * (i + rng:NextNumber() * 0.6) / 6, rng:NextNumber(5, 8))
+	local n = count(6)
+	for i = 1, n do
+		person(walk, walk.total * (i + rng:NextNumber() * 0.6) / n, rng:NextNumber(5, 8))
 	end
 end
 do -- the spawn plaza, kept to its front half (Cyber HQ stands at the back)
@@ -239,7 +247,7 @@ end
 -- Rain: thin falling streaks recycled around the camera (a particle texture would need an
 -- uploaded image; plain parts look right and cost one BulkMoveTo entry each). Under a roof the
 -- streaks are hidden so it does not rain indoors.
-local DROPS, FALL = 260, 130
+local DROPS, FALL = count(260), 130
 local drops: { { p: BasePart, pos: Vector3 } } = {}
 for i = 1, DROPS do
 	local d = part(Vector3.new(0.07, 3.2, 0.07), Color3.fromRGB(170, 200, 255), Enum.Material.Glass)

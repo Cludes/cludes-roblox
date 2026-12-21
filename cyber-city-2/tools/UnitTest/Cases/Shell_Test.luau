@@ -18,6 +18,7 @@ return function(t)
 		}
 		local level = {
 			id = "1", slug = "test", title = "Test", hints = { "one", "two", "three" },
+			week = 1, briefing = "Find the badge.", objective = "Read files.",
 			stations = {
 				desk = {
 					fs = function()
@@ -36,7 +37,7 @@ return function(t)
 		local shell = Shell.new({
 			Rules = Rules, Secrets = Secrets.new("unit"), Progress = progress, Levels = { ["1"] = level },
 			CheatLog = { add = function(p, kind, detail) table.insert(log, { uid = p.UserId, kind = kind, detail = detail }) end, list = function() return {} end },
-			creatorId = 100,
+			creatorId = 100, Weeks = { "First Flags" },
 		})
 		return shell, log, data
 	end
@@ -145,5 +146,18 @@ return function(t)
 		local shell = make()
 		shell:lock(alice, "1.desk", 30)
 		expect.contains(run(shell, alice, "ls"), "LOCKED OUT")
+	end)
+
+	-- The briefing shows the first time a job's terminal opens, not every time, and brief repeats it.
+	t.test("briefing shows once per session and on brief", function()
+		local shell = make()
+		local p = { UserId = 7, Name = "Seven" }
+		local first = table.concat(shell:open(p, "1.desk"), "\n")
+		expect.truthy(string.find(first, "MISSION: Test", 1, true) ~= nil)
+		expect.truthy(string.find(first, "course week 1: First Flags", 1, true) ~= nil)
+		expect.truthy(string.find(first, "Goal: Read files.", 1, true) ~= nil)
+		local again = table.concat(shell:open(p, "1.desk"), "\n")
+		expect.equal(string.find(again, "MISSION", 1, true), nil)
+		expect.truthy(string.find(run(shell, p, "brief"), "Find the badge.", 1, true) ~= nil)
 	end)
 end

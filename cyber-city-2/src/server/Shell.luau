@@ -151,7 +151,7 @@ Builtins.help = function(ctx, _args)
 	ctx:say("Commands here:")
 	local names = {}
 	for name, f in Builtins do
-		if not (ctx.station == "hq.desk" and name == "hint") then table.insert(names, name) end
+		if not (ctx.station == "hq.desk" and (name == "hint" or name == "brief")) then table.insert(names, name) end
 	end
 	for name in ctx.def.commands or {} do table.insert(names, name) end
 	table.sort(names)
@@ -203,6 +203,22 @@ end
 
 Builtins.clear = function(ctx, _args)
 	ctx.clear = true
+end
+
+-- The job's briefing and goal (also shown the first time one of its terminals opens).
+local function briefing(ctx)
+	local lvl = ctx.level
+	if not lvl.briefing then return false end
+	local weeks = ctx.shell.deps.Weeks
+	local week = lvl.week and weeks and weeks[lvl.week]
+	ctx:say(string.format("MISSION: %s%s", lvl.title or lvl.id, week and string.format("   (course week %d: %s)", lvl.week, week) or ""))
+	ctx:say(lvl.briefing)
+	if lvl.objective then ctx:say("Goal: " .. lvl.objective) end
+	return true
+end
+
+Builtins.brief = function(ctx, _args)
+	if not briefing(ctx) then ctx:say("No briefing here.") end
 end
 
 Builtins.hint = function(ctx, _args)
@@ -323,8 +339,13 @@ function Shell.open(self: any, player: any, sid: string): { string }
 		sess.shells[sid] = term
 	end
 	local ctx = self:ctx(player, st, term, sess)
+	sess.briefed = sess.briefed or {}
+	if not sess.briefed[st.level.id] and briefing(ctx) then
+		sess.briefed[st.level.id] = true
+		ctx:say("")
+	end
 	if st.def.banner then ctx:say(st.def.banner) end
-	ctx:say("Type help to see the commands.")
+	ctx:say("Type help to see the commands. brief shows the mission again.")
 	return ctx.out
 end
 

@@ -42,14 +42,15 @@ local function labelOf(id: string): string
 		local d = Layout.Districts[tonumber(string.sub(id, 2))]
 		return "BOSS " .. string.sub(id, 2) .. ": " .. d.boss
 	end
-	return "LEVEL " .. id .. ": " .. Layout.Levels[tonumber(id)].title
+	local lv = Layout.Levels[tonumber(id) or 0]
+	return lv and ("LEVEL " .. id .. ": " .. lv.title) or tostring(id)
 end
 
 -- Toasts and fade ------------------------------------------------------------------------------
 local toast = make("TextLabel", {
 	AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -110), Size = UDim2.new(0, 560, 0, 44),
 	BackgroundColor3 = PANEL, BackgroundTransparency = 0.1, TextColor3 = Color3.new(1, 1, 1), Font = Enum.Font.GothamBold,
-	TextScaled = true, TextWrapped = true, Visible = false, ZIndex = 50,
+	TextScaled = true, TextWrapped = true, Visible = false, ZIndex = 15, -- under an open terminal, map or menu
 }, gui)
 corner(toast)
 stroke(toast, CYAN)
@@ -137,8 +138,9 @@ task.spawn(function()
 		local root = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
 		if wp.id and root and wp.a1 then
 			if (wp.a1.WorldPosition - Vector3.new(0, 30, 0) - root.Position).Magnitude < 14 then
+				local id = wp.id -- clearWaypoint forgets it
 				clearWaypoint()
-				showToast("You have arrived: " .. labelOf(wp.id or "") .. ". Walk in and use the terminal.")
+				showToast("You have arrived: " .. labelOf(id) .. ". Walk in and use the terminal.")
 			end
 		end
 	end
@@ -251,6 +253,24 @@ copyDone.Activated:Connect(function()
 	tInput:CaptureFocus()
 end)
 
+-- Command history (Up, or PREV on touch) and completion of the command name (Tab, or TAB).
+local function recall(d: number)
+	term.hpos = math.clamp(term.hpos + d, 1, #term.history + 1)
+	tInput.Text = term.history[term.hpos] or ""
+	tInput.CursorPosition = #tInput.Text + 1
+end
+local function complete()
+	local text = string.gsub(tInput.Text, "\t", "")
+	local word = string.match(text, "^(%S*)$")
+	if word and #word > 0 then
+		local hits = {}
+		for _, c in term.cmds do if string.sub(c, 1, #word) == word then table.insert(hits, c) end end
+		if #hits == 1 then text = hits[1] .. " " elseif #hits > 1 then addLine(table.concat(hits, "  ")) end
+	end
+	tInput.Text = text
+	tInput.CursorPosition = #text + 1
+end
+
 local function closeTerminal(tellServer: boolean)
 	if term.station and tellServer then Req:FireServer("close") end
 	term.station = nil
@@ -286,24 +306,34 @@ UserInputService.InputBegan:Connect(function(input)
 	end
 	if UserInputService:GetFocusedTextBox() ~= tInput then return end
 	if input.KeyCode == Enum.KeyCode.Up or input.KeyCode == Enum.KeyCode.Down then
-		local d = input.KeyCode == Enum.KeyCode.Up and -1 or 1
-		term.hpos = math.clamp(term.hpos + d, 1, #term.history + 1)
-		tInput.Text = term.history[term.hpos] or ""
-		tInput.CursorPosition = #tInput.Text + 1
+		recall(input.KeyCode == Enum.KeyCode.Up and -1 or 1)
 	elseif input.KeyCode == Enum.KeyCode.Tab then
-		task.defer(function()
-			local text = string.gsub(tInput.Text, "\t", "")
-			local word = string.match(text, "^(%S*)$")
-			if word and #word > 0 then
-				local hits = {}
-				for _, c in term.cmds do if string.sub(c, 1, #word) == word then table.insert(hits, c) end end
-				if #hits == 1 then text = hits[1] .. " " elseif #hits > 1 then addLine(table.concat(hits, "  ")) end
-			end
-			tInput.Text = text
-			tInput.CursorPosition = #text + 1
-		end)
+		task.defer(complete)
 	end
 end)
+
+-- Touch: PREV and TAB buttons stand in for the Up and Tab keys, the terminal moves to the top
+-- of the screen so the on-screen keyboard cannot cover it, and key names leave the labels.
+local tPrev = make("TextButton", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -78, 1, -40), Size = UDim2.new(0, 62, 0, 30), BackgroundColor3 = Color3.fromRGB(40, 70, 100), Text = "PREV", TextColor3 = Color3.new(1, 1, 1), Font = Enum.Font.GothamBold, TextScaled = true, Visible = false, ZIndex = 22 }, tw)
+local tTab = make("TextButton", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 1, -40), Size = UDim2.new(0, 62, 0, 30), BackgroundColor3 = Color3.fromRGB(40, 70, 100), Text = "TAB", TextColor3 = Color3.new(1, 1, 1), Font = Enum.Font.GothamBold, TextScaled = true, Visible = false, ZIndex = 22 }, tw)
+tPrev.Activated:Connect(function() recall(-1) end)
+tTab.Activated:Connect(complete)
+local function applyLayout()
+	local touch = UserInputService.PreferredInput == Enum.PreferredInput.Touch
+	mapButton.Text = touch and "MAP" or "MAP (M)"
+	tPrev.Visible, tTab.Visible = touch, touch
+	if touch then
+		tw.AnchorPoint, tw.Position, tw.Size = Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 6), UDim2.new(0.96, 0, 0.56, 0)
+		tInput.Size = UDim2.new(1, -160, 0, 30)
+		tInput.PlaceholderText = "tap here to type a command"
+	else
+		tw.AnchorPoint, tw.Position, tw.Size = Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -16), UDim2.new(0.62, 0, 0.5, 0)
+		tInput.Size = UDim2.new(1, -20, 0, 30)
+		tInput.PlaceholderText = "type a command and press Enter (Ctrl+V pastes)"
+	end
+end
+applyLayout()
+UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(applyLayout)
 
 -- Map screen -----------------------------------------------------------------------------------
 local mapOverlay = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.35, Visible = false, ZIndex = 30, Active = true }, gui)

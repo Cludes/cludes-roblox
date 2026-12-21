@@ -37,14 +37,14 @@ function Terminals.start(deps)
 		local d = deps.Progress:get(player.UserId)
 		if deps.Rules.isId(id) and d and deps.Rules.status(id, d) == "locked" then
 			local nxt = deps.Rules.next(d)
-			send(player, "toast", string.format("This terminal is locked for you. Your next mission is %s: type missions at Cyber HQ or press M.", tostring(nxt)))
+			send(player, "toast", string.format("This terminal is locked for you. Your next mission is %s: type missions at Cyber HQ or open the MAP.", tostring(nxt)))
 			return
 		end
 		shell:session(player).openAt = sid
 		local lines = shell:open(player, sid)
 		local names = {}
 		for name in st.def.commands or {} do table.insert(names, name) end
-		for _, n in { "help", "ls", "cd", "cat", "pwd", "clear", "whoami", "hint" } do table.insert(names, n) end
+		for _, n in { "help", "ls", "cd", "cat", "pwd", "clear", "whoami", "hint", "brief" } do table.insert(names, n) end
 		send(player, "open", { station = sid, title = part:GetAttribute("Title") or sid, lines = lines, cmds = names })
 	end
 	Terminals.open = open

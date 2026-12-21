@@ -57,6 +57,7 @@ local shell = Shell.new({
 	Progress = progress,
 	CheatLog = CheatLog,
 	Levels = levels,
+	Weeks = Layout.Weeks,
 	creatorId = game.CreatorType == Enum.CreatorType.User and game.CreatorId or 0,
 	cheatStore = cheatStore,
 	onChange = pushState,

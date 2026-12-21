@@ -82,6 +82,12 @@ Rounds: plan, build, verify, document, commit, save, review. Review findings lan
   corners, books level with the shelf top, a tower ceiling flush with the body above it. All
   fixed with real gaps of 0.04 to 0.06 studs or overhangs; now 0. Run it with geometry_check.
 
+- Round 15 (21 Dec 2026, user: "do it all"): the mission briefing and goal now show the first
+  time a job's terminal opens each session, and brief shows them again. Phones and tablets: the
+  terminal moves to the top on touch with PREV and TAB buttons, key names leave the labels,
+  toasts stay under the terminal, and city life halves. tools/make_patch.py turns uncommitted
+  script changes into one checked Studio patch.
+
 - Player field guide (21 Dec 2026): docs/player/index.html, built from the repo by
   tools/build_player_page.py (map, controls, commands, how to think, all 49 jobs with what each
   teaches and its course week; no answers). Private artifact "Cyber City field guide".
@@ -99,6 +105,11 @@ Rounds: plan, build, verify, document, commit, save, review. Review findings lan
 - GUIDE.md: one section per challenge once levels exist.
 
 ## Review findings
+
+- Round 15: the arrival toast had crashed the client since round 2 (clearWaypoint forgot the id
+  before the toast read it): "attempt to index nil with 'title'". Fixed, and labelOf now accepts
+  any id. Found by reading the console during the phone test, so read get_console_output after
+  every playtest.
 
 - Z-fighting pass: the first detector run under-counted (pairs keyed by full name, and many parts
   share one), and also flagged faces nobody can see (a pillar foot inside a lawn); it now keys by
