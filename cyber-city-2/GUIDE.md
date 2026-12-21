@@ -67,8 +67,19 @@ Anyone else typing these gets "permission denied" and a cheat log entry.
 - Saves: DataStore `CyberCity2_v1`, key `User_<userId>`, written with the user id for
   right-to-be-forgotten. If a load fails the player can still play but nothing is saved, so a
   real save is never overwritten. Saves retry, autosave every 60 seconds and on shutdown.
-- Studio uses `CyberCity2_test` and `CyberCity2_cheatlog_test`, never the live stores. Studio API
-  access is currently off for this place, so in Studio every load fails safely and nothing saves.
+- Studio uses `CyberCity2_test`, `CyberCity2_cheatlog_test` and `CyberCity2_xp_test`, never the
+  live stores. Studio API access is on (File > Experience Settings > Security).
+- All-time scores: ordered store `CyberCity2_xp_v1` (live), key = the UserId, value = XP. The
+  owner's entry is kept one above the highest other entry. Register it in Creator Hub >
+  Leaderboard to get the player list's Friends and Global tabs.
+
+## Daily mission
+
+`daily` at any terminal shows one decoding puzzle per player per day (UTC): Caesar shift, Base64,
+hex, binary or reversed text, with a tip. The answer is an invented word plus two digits.
+`daily <answer>` pays 100 XP plus 25 per day of streak (top reward from day 7); a missed day resets
+the streak. The puzzle is the same on every server all day. Saved fields: `daily` (day number),
+`streak`.
 
 ## Cyber HQ
 
@@ -76,6 +87,7 @@ Anyone else typing these gets "permission denied" and a cheat log entry.
 - Terminal: `hq.desk` on the desk facing the door. Commands: `submit <flag>`, `missions`
   (next job, where it is, its course week and briefing), `rank`, and the files `readme.txt` and
   `ranks.txt`.
+- TOP HACKERS board on the right-hand wall: this server and all time, the owner always first.
 
 ## Level 1: Welcome Desk
 

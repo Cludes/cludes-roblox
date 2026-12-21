@@ -113,6 +113,7 @@ HQ.stations = {
 				if not nxt then
 					ctx:say("Every mission is done. Legend.")
 					ctx:say(cacheLine)
+					if deps.Daily and d.daily ~= deps.Daily.day(os.time()) then ctx:say("Daily mission waiting: type  daily  at any terminal.") end
 					return
 				end
 				local lvl = deps.Levels[nxt]
@@ -129,6 +130,7 @@ HQ.stations = {
 				for _, id in deps.Rules.Chain do if d.handed[id] then done += 1 end end
 				ctx:say(string.format("Progress: %d of %d handed in. Open the MAP to see them all.", done, #deps.Rules.Chain))
 				ctx:say(cacheLine)
+				if deps.Daily and d.daily ~= deps.Daily.day(os.time()) then ctx:say("Daily mission waiting: type  daily  at any terminal.") end
 			end,
 			rank = function(ctx, _args)
 				local d = ctx.shell.deps.Progress:get(ctx.uid)

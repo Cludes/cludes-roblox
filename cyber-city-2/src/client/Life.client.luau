@@ -2,8 +2,9 @@
 -- Life: client-only ambience that makes the city feel lived in. Nothing here is gameplay. Every
 -- part exists only on this player's screen and cannot be touched, collided with or raycast, so it
 -- cannot block, help or be used to cheat. Ground traffic on both ring roads, flying traffic in
--- the canyons above them, patrol drones over the plazas, people on the high streets, rain around
--- the camera and flickering holo signs. Everything moves in one BulkMoveTo per frame.
+-- the canyons above them, metro trains on the elevated line, patrol drones over the plazas,
+-- people on the high streets, rain around the camera and flickering holo signs. Everything moves
+-- in one BulkMoveTo per frame.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
@@ -219,6 +220,26 @@ for _, lane in { { h = 200, y = 46, cw = true, n = 6 }, { h = 200, y = 58, cw = 
 	local n = count(lane.n)
 	for i = 1, n do
 		flyer(r, r.total * (i + rng:NextNumber() * 0.5) / n, rng:NextNumber(70, 110))
+	end
+end
+-- The metro: two five-car trains on the elevated line (build stage Rail), half a loop apart.
+local rail = route(Layout.railPoints())
+local function trainCar(s: number, front: boolean, back: boolean)
+	local parts, offsets = {}, {}
+	local function put(p: BasePart, cf: CFrame)
+		table.insert(parts, p)
+		table.insert(offsets, cf)
+	end
+	put(part(Vector3.new(7, 5.5, 21), Color3.fromRGB(205, 210, 222), Enum.Material.Metal), CFrame.new(0, 3.6, 0))
+	put(part(Vector3.new(7.2, 1.6, 18), Color3.fromRGB(10, 14, 22), Enum.Material.Glass), CFrame.new(0, 4.4, 0))
+	put(part(Vector3.new(7.2, 0.3, 20), Color3.fromRGB(0, 230, 255), Enum.Material.Neon), CFrame.new(0, 2.2, 0))
+	if front then put(part(Vector3.new(5, 0.8, 0.2), Color3.fromRGB(255, 250, 230), Enum.Material.Neon), CFrame.new(0, 2.8, -10.6)) end
+	if back then put(part(Vector3.new(5, 0.8, 0.2), Color3.fromRGB(255, 30, 40), Enum.Material.Neon), CFrame.new(0, 2.8, 10.6)) end
+	add({ parts = parts, offsets = offsets, r = rail, s = s, speed = 60, bob = 0, phase = 0, far = false })
+end
+for t = 0, 1 do
+	for k = 0, 4 do
+		trainCar(rail.total * t / 2 - k * 22.5, k == 0, k == 4)
 	end
 end
 for _, d in Layout.Districts do

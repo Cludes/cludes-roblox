@@ -247,6 +247,31 @@ Builtins.hint = function(ctx, _args)
 	ctx:say(string.format("(Each hint takes 10%% off this level's XP. Reward now: %d XP.)", ctx.shell.deps.Rules.reward(lvl.id, used)))
 end
 
+-- The daily mission (any terminal): `daily` shows today's puzzle, `daily <answer>` solves it.
+Builtins.daily = function(ctx, args)
+	local Daily = ctx.shell.deps.Daily
+	local d = ctx.shell.deps.Progress:get(ctx.uid)
+	if not Daily or not d then ctx:say("The daily mission is not available right now.") return end
+	local day = Daily.day(os.time())
+	if args[1] then
+		for _, line in Daily.claim(d, ctx.uid, day, args[1]) do ctx:say(line) end
+		if d.daily == day then
+			ctx.shell.deps.Progress:mark(ctx.uid)
+			if ctx.shell.deps.onChange then ctx.shell.deps.onChange(ctx.uid) end
+		end
+		return
+	end
+	if d.daily == day then
+		for _, line in Daily.claim(d, ctx.uid, day, "") do ctx:say(line) end
+		return
+	end
+	local text, tip = Daily.puzzle(ctx.uid, day)
+	ctx:say("DAILY MISSION: decode this to get the password.")
+	ctx:say("  " .. text)
+	ctx:say("Tip: " .. tip)
+	ctx:say(string.format("Answer with:  daily <password>   (streak now: %d)", Daily.streak(d, day)))
+end
+
 -- Owner-only commands (game.CreatorId). Anyone else trying them is logged.
 local Owner = {}
 
@@ -317,7 +342,7 @@ local function report(ctx, player)
 	ctx:say("  found, not handed in: " .. (#found > 0 and table.concat(found, " ") or "none"))
 	local caches = 0
 	for _ in d.bonus do caches += 1 end
-	ctx:say(string.format("  data caches: %d of 9   best lap: %s", caches, d.bestLap and string.format("%.2f s", d.bestLap) or "none"))
+	ctx:say(string.format("  data caches: %d of 9   best lap: %s   daily streak: %d", caches, d.bestLap and string.format("%.2f s", d.bestLap) or "none", deps.Daily and deps.Daily.streak(d, deps.Daily.day(os.time())) or 0))
 	ctx:say(string.format("  cheat log entries this server: %d", deps.CheatLog.count(nil, player.UserId)))
 end
 

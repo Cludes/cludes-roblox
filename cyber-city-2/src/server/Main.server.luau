@@ -23,6 +23,8 @@ local Caches = require(CC2.Caches)
 local Drones = require(CC2.Drones)
 local Suit = require(CC2.Suit)
 local Scores = require(CC2.Scores)
+local Daily = require(CC2.Daily)
+local Badges = require(CC2.Badges)
 
 local levels = {}
 for _, m in CC2.Levels:GetChildren() do
@@ -38,7 +40,7 @@ local progress = Progress.new(store)
 local cheatStore = DataStoreService:GetDataStore(RunService:IsStudio() and "CyberCity2_cheatlog_test" or "CyberCity2_cheatlog_v1")
 local remotes = Net.setup()
 local creatorId = game.CreatorType == Enum.CreatorType.User and game.CreatorId or 0
-local refreshScores: (() -> ())? = nil
+local scores: any = nil
 
 -- Every server-to-client message goes through send, so the Studio test harness can read what a
 -- player would see.
@@ -55,7 +57,8 @@ local function pushState(uid: number)
 	local status = {}
 	for _, id in Rules.Chain do status[id] = Rules.status(id, d) end
 	send(player, "state", { status = status, xp = d.xp, rank = Rules.rank(d.xp), next = Rules.next(d), saved = progress.loaded[uid] == true })
-	if refreshScores then refreshScores() end
+	if scores then scores.refresh() end
+	Badges.check(player, d)
 end
 
 local shell = Shell.new({
@@ -67,6 +70,7 @@ local shell = Shell.new({
 	Weeks = Layout.Weeks,
 	Layout = Layout,
 	creatorId = creatorId,
+	Daily = Daily,
 	cheatStore = cheatStore,
 	onChange = pushState,
 })
@@ -91,15 +95,17 @@ for _, p in Players:GetPlayers() do task.spawn(onJoin, p) end
 
 Players.PlayerRemoving:Connect(function(player)
 	progress:save(player.UserId)
+	if scores then scores.push(player.UserId) end
 	progress:release(player.UserId)
 	shell:forget(player)
-	if refreshScores then refreshScores() end
+	if scores then scores.refresh() end
 end)
 
 task.spawn(function()
 	while true do
 		task.wait(60)
 		for _, p in Players:GetPlayers() do progress:save(p.UserId) end
+		if scores then scores.pushAll() end
 		CheatLog.flush(cheatStore)
 	end
 end)
@@ -135,7 +141,12 @@ end
 Guard.start(CheatLog)
 local metroRide = Metro.start({ send = send, Guard = Guard, CheatLog = CheatLog, Layout = Layout })
 Cars.start({ Layout = Layout })
-refreshScores = Scores.start({ Layout = Layout, Progress = progress, creatorId = creatorId })
+scores = Scores.start({
+	Layout = Layout,
+	Progress = progress,
+	creatorId = creatorId,
+	allTime = DataStoreService:GetOrderedDataStore(RunService:IsStudio() and "CyberCity2_xp_test" or "CyberCity2_xp_v1"),
+})
 Race.start({ Layout = Layout, send = send, Progress = progress, CheatLog = CheatLog, Scores = Scores, creatorId = creatorId })
 Caches.start({ Progress = progress, send = send, onChange = pushState })
 Drones.start({ Layout = Layout, Progress = progress, Guard = Guard, send = send })

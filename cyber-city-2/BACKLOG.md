@@ -166,7 +166,9 @@ Rounds: plan, build, verify, document, commit, save, review. Review findings lan
   each window's base colour. The load retry waited after its last attempt (8 s wasted on join).
 - Studio API access is now on (File > Experience Settings > Security). The real save round trip
   passed on 21 Dec 2026 against the test store.
-- The metro is a fade and a move; a visible train on an elevated line would add life.
+- Round 16: two five-car trains now circle the city on an elevated line (decor; riding is still
+  the kiosk fade). Badges: code in src/server/Badges.luau awards nothing until IDS is filled with
+  real badge ids (5 free per day per game, then 100 Robux each; never create without asking).
 - Door sign "Week 5: Codebreakers" still wraps onto two lines on narrow panels: fine, but a wider
   panel would read better.
 

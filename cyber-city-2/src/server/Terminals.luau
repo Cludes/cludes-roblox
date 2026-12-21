@@ -44,7 +44,7 @@ function Terminals.start(deps)
 		local lines = shell:open(player, sid)
 		local names = {}
 		for name in st.def.commands or {} do table.insert(names, name) end
-		for _, n in { "help", "ls", "cd", "cat", "pwd", "clear", "whoami", "hint", "brief" } do table.insert(names, n) end
+		for _, n in { "help", "ls", "cd", "cat", "pwd", "clear", "whoami", "hint", "brief", "daily" } do table.insert(names, n) end
 		send(player, "open", { station = sid, title = part:GetAttribute("Title") or sid, lines = lines, cmds = names })
 	end
 	Terminals.open = open

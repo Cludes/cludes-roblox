@@ -215,6 +215,23 @@ function Layout.metroStops()
 	return stops
 end
 
+-- The elevated metro line: a rounded square just outside the ring roads, deck top at y = deck.
+-- Points run clockwise seen from above (NE, SE, SW, NW corners), each corner split into 12 steps.
+Layout.Rail = { half = 640, radius = 60, deck = 30, width = 10 }
+
+function Layout.railPoints(): { Vector3 }
+	local R = Layout.Rail
+	local c = R.half - R.radius
+	local pts = {}
+	for k, centre in { Vector2.new(c, -c), Vector2.new(c, c), Vector2.new(-c, c), Vector2.new(-c, -c) } do
+		for i = 0, 12 do
+			local a = math.rad(90 * (k - 1) + 7.5 * i)
+			table.insert(pts, Vector3.new(centre.X + math.sin(a) * R.radius, R.deck, centre.Y - math.cos(a) * R.radius))
+		end
+	end
+	return pts
+end
+
 -- Cyber Circuit: a race track on the open ground east of the Vault District. Its centre line is
 -- two straights joined by half circles; laps run north up the west straight from the start line.
 Layout.Circuit = { cx = 970, cz = 400, half = 180, radius = 210, width = 30 }
