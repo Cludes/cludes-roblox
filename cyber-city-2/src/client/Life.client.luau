@@ -278,6 +278,74 @@ end
 local rainSound = loop("rbxassetid://9112854469", 0.35) -- Rain On Water 1 (SFX)
 loop("rbxassetid://9112784654", 0.12) -- Freeway Traffic 1 (SFX)
 
+-- Positional sound: a quiet ambient bed at every plaza and a neon hum by each plaza hologram.
+-- One AudioPlayer feeds many AudioEmitters; the place's camera listener hears them in 3D.
+local function emitterAt(pos: Vector3, source: AudioPlayer, curve: { [number]: number })
+	local holder = part(Vector3.new(1, 1, 1), Color3.new(), nil)
+	holder.Transparency = 1
+	holder.CFrame = CFrame.new(pos)
+	local emitter = Instance.new("AudioEmitter")
+	emitter.Parent = holder
+	emitter:SetDistanceAttenuation(curve)
+	local wire = Instance.new("Wire")
+	wire.SourceInstance = source
+	wire.TargetInstance = emitter
+	wire.Parent = emitter
+end
+local function source(asset: string, volume: number): AudioPlayer
+	local player = Instance.new("AudioPlayer")
+	player.Asset = asset
+	player.Looping = true
+	player.Volume = volume
+	player.AutoPlay = true
+	player.Parent = folder
+	return player
+end
+local bed = source("rbxassetid://139860228956398", 0.5) -- Intense Focus Coding Ambient (instrumental)
+local hum = source("rbxassetid://9112823813", 0.35) -- Light Bulb Buzz 2 (SFX)
+local spots = { Layout.Spawn.pos }
+for _, d in Layout.Districts do
+	local p = Layout.slot(d, 7)
+	table.insert(spots, p)
+end
+for _, pos in spots do
+	emitterAt(pos + Vector3.new(0, 8, 0), bed, { [0] = 1, [40] = 0.6, [110] = 0 })
+end
+for _, d in Layout.Districts do
+	local p, f = Layout.slot(d, 7)
+	local holo = CFrame.lookAt(p, p + f) * CFrame.new(26, 28, 4)
+	emitterAt(holo.Position, hum, { [0] = 1, [10] = 0.5, [25] = 0 })
+end
+
+-- Lightning: now and then a double flash through the colour grade, thunder a moment later.
+local Lighting = game:GetService("Lighting")
+local thunder = Instance.new("AudioPlayer")
+thunder.Asset = "rbxassetid://9120016037" -- Thunder Cracks Big Rumbling Blasts Booming 1 (SFX)
+thunder.Parent = folder
+local thunderWire = Instance.new("Wire")
+thunderWire.SourceInstance = thunder
+thunderWire.TargetInstance = output
+thunderWire.Parent = thunder
+task.spawn(function()
+	while true do
+		task.wait(rng:NextNumber(45, 110))
+		local grade = Lighting:FindFirstChildOfClass("ColorCorrectionEffect")
+		if grade then
+			local base = grade.Brightness
+			for _ = 1, 2 do
+				grade.Brightness = base + 0.35
+				task.wait(0.07)
+				grade.Brightness = base
+				task.wait(0.12)
+			end
+		end
+		task.wait(rng:NextNumber(0.6, 2))
+		thunder.Volume = raining and 0.6 or 0.25
+		thunder.TimePosition = 0
+		thunder:Play()
+	end
+end)
+
 -- Holo signs: gradients drift and now and then a board flickers.
 local holos: { { gui: SurfaceGui, grad: UIGradient?, phase: number } } = {}
 local rings: { BasePart } = {}

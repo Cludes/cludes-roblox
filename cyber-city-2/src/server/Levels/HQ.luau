@@ -107,7 +107,14 @@ HQ.stations = {
 				local d = deps.Progress:get(ctx.uid)
 				if not d then ctx:say("Your save is still loading.") return end
 				local nxt = deps.Rules.next(d)
-				if not nxt then ctx:say("Every mission is done. Legend.") return end
+				local caches = 0
+				for _ in d.bonus do caches += 1 end
+				local cacheLine = string.format("Data caches found: %d of 9. They are hidden around the city; explore to find them.", caches)
+				if not nxt then
+					ctx:say("Every mission is done. Legend.")
+					ctx:say(cacheLine)
+					return
+				end
 				local lvl = deps.Levels[nxt]
 				ctx:say(string.format("NEXT: %s %s", label(nxt), titleOf(deps.Levels, nxt)))
 				ctx:say("Where: " .. whereIs(nxt))
@@ -120,7 +127,8 @@ HQ.stations = {
 				end
 				local done = 0
 				for _, id in deps.Rules.Chain do if d.handed[id] then done += 1 end end
-				ctx:say(string.format("Progress: %d of %d handed in. Press M for the map.", done, #deps.Rules.Chain))
+				ctx:say(string.format("Progress: %d of %d handed in. Open the MAP to see them all.", done, #deps.Rules.Chain))
+				ctx:say(cacheLine)
 			end,
 			rank = function(ctx, _args)
 				local d = ctx.shell.deps.Progress:get(ctx.uid)

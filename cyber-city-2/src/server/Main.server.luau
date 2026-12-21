@@ -19,6 +19,9 @@ local Terminals = require(CC2.Terminals)
 local Metro = require(CC2.Metro)
 local Cars = require(CC2.Cars)
 local Race = require(CC2.Race)
+local Caches = require(CC2.Caches)
+local Drones = require(CC2.Drones)
+local Suit = require(CC2.Suit)
 
 local levels = {}
 for _, m in CC2.Levels:GetChildren() do
@@ -58,6 +61,7 @@ local shell = Shell.new({
 	CheatLog = CheatLog,
 	Levels = levels,
 	Weeks = Layout.Weeks,
+	Layout = Layout,
 	creatorId = game.CreatorType == Enum.CreatorType.User and game.CreatorId or 0,
 	cheatStore = cheatStore,
 	onChange = pushState,
@@ -127,6 +131,9 @@ Guard.start(CheatLog)
 local metroRide = Metro.start({ send = send, Guard = Guard, CheatLog = CheatLog, Layout = Layout })
 Cars.start({ Layout = Layout })
 Race.start({ Layout = Layout, send = send, Progress = progress, CheatLog = CheatLog })
+Caches.start({ Progress = progress, send = send, onChange = pushState })
+Drones.start({ Layout = Layout, Progress = progress, Guard = Guard, send = send })
+Suit.start({ Layout = Layout, Progress = progress, send = send })
 Terminals.start({
 	Shell = shell,
 	Net = Net,

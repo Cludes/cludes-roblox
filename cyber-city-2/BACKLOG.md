@@ -88,6 +88,14 @@ Rounds: plan, build, verify, document, commit, save, review. Review findings lan
   toasts stay under the terminal, and city life halves. tools/make_patch.py turns uncommitted
   script changes into one checked Studio patch.
 
+- Round 15b (21 Dec 2026): a utility shed with a data cache in every district park (doorway away
+  from the street) and a cave in a rock ridge north of the city with the ninth; each cache pays
+  +50 XP once with a true security fact. Getaway drones in every boss tower fly a player who beat
+  that boss to Cyber HQ (server flown, Guard told first). A cyber suit rack in Cyber HQ, unlocked
+  by the first boss, works on R15 and R6. Positional sound (an instrumental bed at the plazas, a
+  neon hum at the holograms) and lightning with thunder. Owner progress is a full mentor report.
+  Car steering and rocket boost verified with real keys. tools/cheatlog_dump reads the live log.
+
 - Player field guide (21 Dec 2026): docs/player/index.html, built from the repo by
   tools/build_player_page.py (map, controls, commands, how to think, all 49 jobs with what each
   teaches and its course week; no answers). Private artifact "Cyber City field guide".
@@ -100,11 +108,16 @@ Rounds: plan, build, verify, document, commit, save, review. Review findings lan
 
 - Levels 1-40 in district order, 5 to 10 per round; then the bosses; then Apex Tower.
 - Client cosmetics: billboard flicker and scrolling, flying traffic lanes over the arterials, rain.
-- Getaway drones, the cave under a ridge north of the city, secret rooms (slot 8 decor lots),
-  batsuit for R6 and R15, the mansion as Level 40 (export it from the old place read-only).
+- Done in round 15b: getaway drones, the cave, secret rooms (slot 8 decor lots) and a generic
+  cyber suit for R6 and R15 (no Batman look). Level 40 is an original mansion heist (round 10).
 - GUIDE.md: one section per challenge once levels exist.
 
 ## Review findings
+
+- Round 15b: checking the Guard from the command bar proves nothing (it reads its own copy of
+  CheatLog and Guard; Guard.allow there never reaches the server's). tools/cheatlog_dump reads
+  the live log through the test hook. Music was chosen only from described tracks: untitled or
+  undescribed library songs might carry lyrics unsuited to a young player, so they were skipped.
 
 - Round 15: the arrival toast had crashed the client since round 2 (clearWaypoint forgot the id
   before the toast read it): "attempt to index nil with 'title'". Fixed, and labelOf now accepts

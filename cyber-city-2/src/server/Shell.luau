@@ -286,21 +286,61 @@ Owner.cheatlog = function(ctx, args)
 	for i = from, #list do ctx:say(ctx.shell.deps.CheatLog.format(list[i])) end
 end
 
+-- The mentor's view of a player: progress by district, hints used, bonus finds, best lap and the
+-- cheat log count. With no name, one line per player on the server.
+local function report(ctx, player)
+	local deps = ctx.shell.deps
+	local d = deps.Progress:get(player.UserId)
+	if not d then ctx:say(player.Name .. ": no data loaded.") return end
+	local done = 0
+	for _, id in deps.Rules.Chain do if d.handed[id] then done += 1 end end
+	ctx:say(string.format("%s: %d XP (%s), %d of %d handed in, next %s", player.Name, d.xp, deps.Rules.rank(d.xp), done, #deps.Rules.Chain, tostring(deps.Rules.next(d))))
+	local Layout = deps.Layout
+	if Layout then
+		for i, dist in Layout.Districts do
+			local n = 0
+			for k = dist.first, dist.first + 4 do if d.handed[tostring(k)] then n += 1 end end
+			local boss = d.handed["B" .. i] and "boss beaten" or (d.found["B" .. i] and "boss flag found" or "boss not yet")
+			ctx:say(string.format("  %-15s %d of 5, %s", dist.name, n, boss))
+		end
+		ctx:say("  Apex Tower: " .. (d.handed.F and "beaten" or (d.found.F and "flag found" or "not yet")))
+	end
+	local hints = {}
+	for _, id in deps.Rules.Chain do
+		if (d.hints[id] or 0) > 0 then table.insert(hints, string.format("%s x%d", id, d.hints[id])) end
+	end
+	ctx:say("  hints used: " .. (#hints > 0 and table.concat(hints, ", ") or "none"))
+	local found = {}
+	for _, id in deps.Rules.Chain do
+		if d.found[id] and not d.handed[id] then table.insert(found, id) end
+	end
+	ctx:say("  found, not handed in: " .. (#found > 0 and table.concat(found, " ") or "none"))
+	local caches = 0
+	for _ in d.bonus do caches += 1 end
+	ctx:say(string.format("  data caches: %d of 9   best lap: %s", caches, d.bestLap and string.format("%.2f s", d.bestLap) or "none"))
+	ctx:say(string.format("  cheat log entries this server: %d", deps.CheatLog.count(nil, player.UserId)))
+end
+
 Owner.progress = function(ctx, args)
 	local name = args[1]
-	if not name then ctx:say("usage: progress <player>") return end
+	if not name then
+		local any = false
+		for _, s in ctx.shell.sessions do
+			any = true
+			local d = ctx.shell.deps.Progress:get(s.player.UserId)
+			if d then
+				local done = 0
+				for _, id in ctx.shell.deps.Rules.Chain do if d.handed[id] then done += 1 end end
+				ctx:say(string.format("%s: %d XP, %d handed in, next %s", s.player.Name, d.xp, done, tostring(ctx.shell.deps.Rules.next(d))))
+			end
+		end
+		if not any then ctx:say("Nobody else is on this server.") end
+		ctx:say("progress <player> shows the full report.")
+		return
+	end
 	for _, s in ctx.shell.sessions do
 		if string.lower(s.player.Name) == string.lower(name) then
-			local d = ctx.shell.deps.Progress:get(s.player.UserId)
-			if not d then ctx:say("No data loaded.") return end
-			local handed, found = {}, {}
-			for _, id in ctx.shell.deps.Rules.Chain do
-				if d.handed[id] then table.insert(handed, id) elseif d.found[id] then table.insert(found, id) end
-			end
-			ctx:say(string.format("%s: %d XP (%s)", s.player.Name, d.xp, ctx.shell.deps.Rules.rank(d.xp)))
-			ctx:say("  handed in: " .. (#handed > 0 and table.concat(handed, " ") or "none"))
-			ctx:say("  found, not handed in: " .. (#found > 0 and table.concat(found, " ") or "none"))
-			ctx:say("  next: " .. tostring(ctx.shell.deps.Rules.next(d)))
+			report(ctx, s.player)
 			return
 		end
 	end
