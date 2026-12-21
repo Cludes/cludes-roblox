@@ -7,7 +7,7 @@ checks below run every round.
 
 | Check | Tool | Last passed | Result |
 |---|---|---|---|
-| Repo and place scripts identical | `tools/checksum.luau` + `tools/checksum.py` | 21 Dec 2026 | 112 of 112 match (place version 41) |
+| Repo and place scripts identical | `tools/checksum.luau` + `tools/checksum.py` | 21 Dec 2026 | 113 of 113 match (place version 42) |
 | Roads clear for driving (14 studs) | `tools/geometry_check.luau` | 21 Dec 2026 | 132 road parts, 0 blocked |
 | Doorways clear inside and out | `tools/geometry_check.luau` | 21 Dec 2026 | 50 doors, 0 blocked |
 | No overlaps between models | `tools/geometry_check.luau` | 21 Dec 2026 | 3328 solid parts, 0 overlaps (48 dressed interiors, Cyber Circuit, 8 sheds, cave) |
@@ -24,7 +24,7 @@ checks below run every round.
 | Mentor report | owner progress command through the live shell | 21 Dec 2026 | progress lists every player; progress <name> shows XP, rank, each district's 5 jobs and boss, Apex, hints used per job, found-not-handed-in, caches, best lap and cheat log count; missions shows the cache count, also for a finished player |
 | Client UI | Studio playtest capture | 20 Dec 2026 | terminal window, map screen with status colours, waypoint beam, district tint, HUD |
 | Terminal scrolling and copy | Studio playtest, real mouse and keys | 20 Dec 2026 | wheel scrolls (416 to 116), new output does not move a scrolled-up view, PageUp moves one page, a mouse drag selects a whole line, COPY ALL focuses one box with all 29 lines selected, edits to a line snap back. Not automatable: the OS clipboard itself (simulated Ctrl+C/Ctrl+V do not reach it, even in a normal input box) |
-| Save safety against the real DataStore | Studio playtest | 20 Dec 2026 | Studio API access is off: every load failed, the player got a blank unsaved record and nothing was written |
+| Save safety against the real DataStore | Studio playtest | 21 Dec 2026 | Studio API access is off: every load failed, the player got a blank unsaved record and nothing was written. tools/save_roundtrip.luau (write, reload with a second Progress, compare XP, a cache and the best lap, restore; test store only) is ready and reports SKIPPED until API access is on |
 | Screenshots of districts and entrances | Studio capture | 20 Dec 2026 | spawn, city overview, Downtown street, Level 1 door, Old Town gate, Harbour, Web, Factory, Crypto/Vault, Apex, map board close-up |
 
 ## Challenges
