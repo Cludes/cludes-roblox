@@ -164,9 +164,8 @@ Rounds: plan, build, verify, document, commit, save, review. Review findings lan
   z-ordering); fixed with Sibling ordering, which then put roads over the district names, so the
   names are now drawn on top. Re-running the Neon stage darkened unlit windows twice; it now keeps
   each window's base colour. The load retry waited after its last attempt (8 s wasted on join).
-- Studio API access is off for this place, so Studio cannot test a real save round trip. Turning it
-  on (Game Settings > Security) would let the harness verify saves; the test store keeps live saves
-  safe either way. Ask the owner when batching requests.
+- Studio API access is now on (File > Experience Settings > Security). The real save round trip
+  passed on 21 Dec 2026 against the test store.
 - The metro is a fade and a move; a visible train on an elevated line would add life.
 - Door sign "Week 5: Codebreakers" still wraps onto two lines on narrow panels: fine, but a wider
   panel would read better.
