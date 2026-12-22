@@ -167,8 +167,9 @@ Rounds: plan, build, verify, document, commit, save, review. Review findings lan
 - Studio API access is now on (File > Experience Settings > Security). The real save round trip
   passed on 21 Dec 2026 against the test store.
 - Round 16: two five-car trains now circle the city on an elevated line (decor; riding is still
-  the kiosk fade). Badges: code in src/server/Badges.luau awards nothing until IDS is filled with
-  real badge ids (5 free per day per game, then 100 Robux each; never create without asking).
+  the kiosk fade). Badges: B1 to B5 created free on 22 Dec 2026 (ids in src/server/Badges.luau,
+  awarding verified in Studio). B6, B7, B8 and F still to create once the free quota resets
+  (5 per day per game, midnight UTC; past that 100 Robux each, so always pass expectedCost 0).
 - Door sign "Week 5: Codebreakers" still wraps onto two lines on narrow panels: fine, but a wider
   panel would read better.
 
