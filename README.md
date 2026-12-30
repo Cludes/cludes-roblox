@@ -10,3 +10,7 @@ Roblox projects, one folder each.
 | [garage-door](garage-door) | A standalone garage with a slow-closing door, status lamps and a safety stop, built by pasting one script into Studio's Command Bar. |
 
 Each folder has its own README with setup steps.
+
+## Licence
+
+Copyright (c) 2026 Cludes. All rights reserved. This project is not open source: you may read the code and run it privately for yourself, but you may not copy, re-host, rebrand or reuse any part of it without written permission. Third-party material stays under its owners' terms. See [LICENSE](LICENSE) for the full terms.
